@@ -48,11 +48,11 @@ final class RedisConnectionTest extends TestCase
     public function testARejectedPasswordFailsTheConnection(): void
     {
         try {
-            (new RedisConnection(host: $this->host, port: $this->port, password: 'not-the-password'))->open();
+            (new RedisConnection(host: $this->host, port: $this->port, password: 'wrong-pw'))->open();
             self::fail('a rejected AUTH must fail the connection');
         } catch (ConnectionException $e) {
             self::assertSame(ConnectionException::CONNECTION_FAILED, $e->getCode());
-            self::assertStringNotContainsString('not-the-password', $e->getMessage());
+            self::assertStringNotContainsString('wrong-pw', $e->getMessage());
         }
     }
 

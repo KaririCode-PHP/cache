@@ -15,6 +15,6 @@ return (new PhpCsFixer\Config())
     ])
     ->setFinder(
         PhpCsFixer\Finder::create()
-            ->in([__DIR__ . '/src', __DIR__ . '/tests', __DIR__ . '/benchmark', __DIR__ . '/tools'])
+            ->in([__DIR__ . '/src', __DIR__ . '/tests', __DIR__ . '/benchmark'])
             ->append([__FILE__, __DIR__ . '/devkit.php']),
     );

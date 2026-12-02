@@ -11,8 +11,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Enforces the measurable rules of the KaririCode Specification V4.3.3:
- * §13 budgets and §30 named arguments (through tools/complexity.php),
- * §18 banned names, §29.2 magic methods and mutable static state.
+ * §30 named arguments, §18 banned names, §29.2 magic methods and mutable
+ * static state. The §13 budgets are `composer complexity` (kcode complexity).
  *
  * Interpretation recorded in CONTRIBUTING: constructors of classes in
  * ValueObject/ and Configuration/ are exempt from the four-parameter
@@ -65,13 +65,26 @@ final class CodeBudgetConformanceTest extends TestCase
         }
     }
 
-    public function testMethodBudgetsAndNamedArguments(): void
+    public function testCallsWithThreeOrMoreArgumentsUseNames(): void
     {
-        $root = dirname(__DIR__, 2);
-        exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg("{$root}/tools/complexity.php") . ' ' . escapeshellarg("{$root}/src") . ' 2>&1', $output, $exit);
+        $calls = [Node\Expr\MethodCall::class, Node\Expr\NullsafeMethodCall::class, Node\Expr\StaticCall::class, Node\Expr\New_::class];
+        $positional = [];
 
-        self::assertSame(0, $exit, implode("\n", $output));
-        self::assertMatchesRegularExpression('/complexity: \d{3,} methods within budgets/', implode("\n", $output));
+        foreach (self::classes() as ['file' => $file, 'class' => $class]) {
+            foreach ((new NodeFinder())->findInstanceOf($class, Node\Expr\CallLike::class) as $call) {
+                if (!in_array(needle: $call::class, haystack: $calls, strict: true) || $call->isFirstClassCallable()) {
+                    continue;
+                }
+
+                $args = $call->getArgs();
+
+                if (count($args) > 2 && array_all($args, static fn(Node\Arg $arg): bool => null === $arg->name && !$arg->unpack)) {
+                    $positional[] = "{$file}:{$call->getStartLine()}";
+                }
+            }
+        }
+
+        self::assertSame([], $positional, '§30: method, static and constructor calls with three or more arguments use names');
     }
 
     /**

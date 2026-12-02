@@ -73,7 +73,7 @@ Through `Psr6Bridge` and `Psr16Bridge` (ADR-011). Verified by
 
 | Rule | Status |
 |---|---|
-| §13 budgets | `composer complexity` (`tools/complexity.php`): cyclomatic ≤ 10 (a `switch`/`match` is one decision; closures count toward their method), nesting ≤ 3, parameters ≤ 4 except constructors of readonly classes whose parameters are all promoted; cognitive ≤ 15 through PHPStan (`tomasvotruba/cognitive-complexity`). The soft budget of 10 public methods is reported, never failing; it is exceeded only by classes implementing the two 11-method contracts (`Cache`, `CacheAdapter`), up to 13 with their own extras |
+| §13 budgets | `composer complexity` (`kcode complexity`): cyclomatic ≤ 10 (each `case` is a decision, a `match` counts once; closures count toward their method), nesting ≤ 3, parameters ≤ 4 except constructors of readonly classes whose parameters are all promoted; cognitive ≤ 15 through PHPStan (`tomasvotruba/cognitive-complexity`). The soft budget of 10 public methods is reported, never failing; it is exceeded only by classes implementing the two 11-method contracts (`Cache`, `CacheAdapter`), up to 13 with their own extras |
 | §17 docblocks C1–C5 | every type: role, ARFA and Spec lines, `Preconditions:`, `Thread-safety:`, `Side effects:`, `Example:`, `References:`, `@see`; no `@package`, `@author`, `@license`, `@since` — enforced by `ArfaConformanceTest` |
 | §18 banned names | fixed in 4.1.0: `CacheManager` → `CacheRegistry`, `EvictionPolicyFactory` → `EvictionStrategy::createPolicy()` |
 | §19.1 test layers | tests touching Redis, APCu or the filesystem live in `tests/Integration` |
@@ -81,7 +81,7 @@ Through `Psr6Bridge` and `Psr16Bridge` (ADR-011). Verified by
 | §19.4 mutation testing | Infection, MSI and covered MSI ≥ 80 % (result in §13) |
 | §24 security gate | `composer security`; threat model and ASVS scope in `SECURITY.md` |
 | §29.1 gate commands | `phpstan`, `psalm`, `complexity`, `test`, `test-integration`, `test-conformance`, `infection`, `security`, `sbom`, `check` in `composer.json`; CI runs `check`, `test-integration`, `infection`, `sbom` |
-| §30 named arguments | method, static and constructor calls with three or more arguments use names — 0 positional calls, checked by `tools/complexity.php` |
+| §30 named arguments | method, static and constructor calls with three or more arguments use names — 0 positional calls, checked by `CodeBudgetConformanceTest` |
 | §31 coupling | runtime `require`: `php`, `kariricode/contract`, `psr/clock` — checked by `ArfaConformanceTest` |
 | §32 supply chain | actions pinned by commit SHA, service image by digest, `persist-credentials: false`; CycloneDX 1.5 SBOM; `composer.lock` not committed while the contract comes from a path repository; signed releases at release time |
 | E-040 value objects | derived values are query methods (`CacheEntry::isExpiredAt()`, `AdapterStats::hitRatio()`); hooks only on non-readonly classes (`NullEvictionPolicy::$capacity`) |
@@ -313,7 +313,7 @@ Measured on 2026-10-02 with PHP 8.4.26, Redis 7.0.15 and APCu, 1 vCPU.
 |---|---|---|
 | Whole gate | `composer check` | passes: cs-check, phpstan, psalm, complexity, test, test-conformance, security |
 | Tests | Unit + Integration + Conformance | 503 tests, 29 689 assertions, all passing; Redis and APCu exercised, nothing skipped |
-| Static analysis | `composer phpstan` (level max, phpstan-strict-rules, cognitive ≤ 15; `src/` and `tools/complexity.php`) | 0 errors, no baseline, no inline ignores |
+| Static analysis | `composer phpstan` (level max, phpstan-strict-rules, cognitive ≤ 15; `src/`) | 0 errors, no baseline, no inline ignores |
 | Static analysis | `composer psalm` (error level 1) | 0 errors; types inferred for 97.7 %; exemptions in `psalm.xml`: `MixedAssignment`/`MixedReturnStatement` (a cached value is `mixed` by nature), and `RedundantCondition`/`TypeDoesNotContainType` in `RedisAdapter` only (Psalm's phpredis stubs omit the `false` and `Redis` returns) |
 | Complexity (§13, §30) | `composer complexity` | 376 methods within budgets; 0 calls with three or more positional arguments |
 | Code style | `composer cs-check` (`@PER-CS3x0`) | 0 of 124 files to fix |

@@ -5,6 +5,15 @@ outside this repository or at release time. No score is assigned.
 
 Measured on 2026-10-02 with PHP 8.4.26, Redis 7.0.15 and APCu, 1 vCPU.
 
+Toolchain amended 2026-12-02: the complexity check, the secret scan and
+the SBOM run from KaririCode Devkit 1.3.1 (`kcode complexity`,
+`kcode secret:scan` with its self-test, `kcode sbom`), and CI pins kcode
+1.3.1 by version and SHA-256. The copies in `tools/` are gone; the tool
+versions pinned in `devkit.php` do not change. The §30 named-argument
+check that `tools/complexity.php` also ran is now
+`CodeBudgetConformanceTest::testCallsWithThreeOrMoreArgumentsUseNames`;
+`kcode complexity` reports the same 376 methods within the §13 budgets.
+
 ## Evidence
 
 | Rule | Requirement | Evidence | Status |

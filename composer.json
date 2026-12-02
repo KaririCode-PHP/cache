@@ -54,7 +54,7 @@
         "psalm": "kcode run psalm --no-cache --no-progress",
         "cs-check": "kcode cs:fix --check",
         "cs-fix": "kcode cs:fix",
-        "complexity": "@php tools/complexity.php src",
+        "complexity": "kcode complexity src tools/complexity-baseline.json",
         "infection": [
             "Composer\\Config::disableProcessTimeout",
             "kcode run infection --threads=max --no-progress"
@@ -63,11 +63,11 @@
             "@composer validate --strict --no-check-publish",
             "@composer audit --locked",
             "@composer audit --locked --working-dir=.kcode",
-            "@php tools/secret-scan.php --self-test",
-            "@php tools/secret-scan.php",
+            "kcode secret:scan",
+            "kcode secret:scan --self-test",
             "kcode test --group=security"
         ],
-        "sbom": "@php tools/sbom.php",
+        "sbom": "kcode sbom sbom.cdx.json",
         "check": [
             "@cs-check",
             "@phpstan",

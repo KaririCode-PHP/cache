@@ -19,7 +19,7 @@ kcode init         # the toolchain devkit.php pins, into .kcode/
 
 [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`)
 installs the tools and runs this repository's configs (ADR-015). Install
-1.2.1 and check it against its published SHA-256, as the README shows. APCu
+1.3.1 and check it against its published SHA-256, as the README shows. APCu
 needs `apc.enable_cli=1` in `php.ini` for the CLI.
 
 ## Quality Gates
@@ -37,7 +37,7 @@ composer infection         # MSI and covered MSI >= 80 %
 | Code style | `composer cs-check` (`composer cs-fix` applies) | `.php-cs-fixer.dist.php` — `@PER-CS3x0`, strict types, alphabetical imports, no unused imports |
 | Static analysis | `composer phpstan` | `phpstan.neon` — level max, phpstan-strict-rules, cognitive complexity ≤ 15; no baseline, no inline ignores |
 | Static analysis | `composer psalm` | `psalm.xml` — error level 1; every exemption is justified in the file |
-| Budgets | `composer complexity` | `tools/complexity.php` — §13 budgets and §30 named arguments |
+| Budgets | `composer complexity` | `kcode complexity` — §13 budgets; §30 named arguments in `CodeBudgetConformanceTest` |
 | Tests | `composer test`, `test-integration`, `test-conformance` | `phpunit.xml.dist`; APCu needs `apc.enable_cli=1` in `php.ini` |
 | Security | `composer security` | `validate --strict`, `audit` of the runtime and the toolchain, secret scan with self-test, `security` test group |
 | Mutation | `composer infection` | `infection.json5` — `src/`, Unit and Integration suites |
@@ -81,9 +81,8 @@ The package follows ARFA 1.3 and the KaririCode Specification V4:
     in `src/` outside the exceptions listed in ADR-014.
 12. `#[\Override]` on every method that implements or overrides another.
 
-Rules 7 and 10 are enforced by `tools/complexity.php` (also run by
-`CodeBudgetConformanceTest`) and PHPStan; rules 8 and 9 by
-`CodeBudgetConformanceTest`.
+Rule 7 is enforced by `kcode complexity` and PHPStan, rule 10 by
+`CodeBudgetConformanceTest`; rules 8 and 9 by `CodeBudgetConformanceTest`.
 
 ### Documentation
 

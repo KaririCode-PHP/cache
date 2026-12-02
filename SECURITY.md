@@ -83,7 +83,7 @@ properties above:
 | CI actions pinned by commit SHA, Redis image by digest | done (`.github/workflows/ci.yml`) |
 | `persist-credentials: false` on checkout | done |
 | Dependency advisories | `composer audit` of the runtime and of the toolchain, in `composer security` |
-| Secret scanning | `tools/secret-scan.php`, with a self-test of every pattern |
+| Secret scanning | `kcode secret:scan`, with its self-test |
 | SBOM | `composer sbom` → CycloneDX 1.5 `sbom.cdx.json` (CI artifact) |
 | Lock file | committed with the runtime only (kariricode/contract 2.12.0, psr/clock 1.0.0); the toolchain is pinned in `devkit.php` and audited from `.kcode/composer.lock` (ADR-015) |
 | Signed releases and tags | pending — release time |
