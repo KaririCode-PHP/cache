@@ -1,6 +1,45 @@
-# KaririCode\Cache
+# KaririCode Cache
 
-## 1. Overview
+[![CI](https://github.com/KaririCode-PHP/cache/actions/workflows/ci.yml/badge.svg)](https://github.com/KaririCode-PHP/cache/actions/workflows/ci.yml)
+[![Packagist](https://img.shields.io/packagist/v/kariricode/cache)](https://packagist.org/packages/kariricode/cache)
+[![PHP](https://img.shields.io/badge/PHP-%5E8.4-777BB4)](composer.json)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
+[![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
+
+Multi-tier cache with SIEVE eviction, early recomputation, stale-while-revalidate, tags and PSR-6 and PSR-16 bridges.
+
+## Contents
+
+- [Overview](#overview)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Adapters](#adapters)
+- [TTL and delete semantics](#ttl-and-delete-semantics)
+- [Fetch-or-compute with XFetch](#fetch-or-compute-with-xfetch)
+- [Stale-while-revalidate](#stale-while-revalidate)
+- [Tags](#tags)
+- [Multi-tier layering](#multi-tier-layering)
+- [Scoping](#scoping)
+- [Eviction policies](#eviction-policies)
+- [Serialization and compression](#serialization-and-compression)
+- [Observation hooks](#observation-hooks)
+- [Cache warming](#cache-warming)
+- [Several stores](#several-stores)
+- [Container integration](#container-integration)
+- [Time and randomness](#time-and-randomness)
+- [Architecture](#architecture)
+- [Errors](#errors)
+- [Conformance](#conformance)
+- [Development](#development)
+- [Documentation](#documentation)
+- [Security](#security)
+- [Contributing](#contributing)
+- [Changelog](#changelog)
+- [License](#license)
+
+## Overview
 
 Cache library for PHP 8.4+. One `CacheAdapter` port with five adapters
 (memory, APCu, Redis, filesystem, null) and, on top of it:
@@ -22,7 +61,7 @@ long-running workers.
 objects, P4 adapters behind one port, P5 observation hooks. P2 and P3 are
 not claimed.
 
-## 2. Requirements
+## Requirements
 
 | Package | Required for |
 |---|---|
@@ -36,7 +75,7 @@ not claimed.
 | `psr/simple-cache` ^3.0 | `Psr16Bridge` |
 | `psr/cache` ^3.0 | `Psr6Bridge` |
 
-## 3. Installation
+## Installation
 
 ```bash
 composer require kariricode/cache
@@ -45,30 +84,7 @@ composer require kariricode/cache
 The runtime needs `kariricode/contract` ^2.11 and `psr/clock` ^1.0, both
 interface packages; Composer installs them from Packagist.
 
-## 4. Architecture
-
-```
-Cache ──────────── CacheAdapter ── ArrayAdapter | ApcuAdapter | RedisAdapter | FilesystemAdapter | NullAdapter
- │  EvictionPolicy     │ (Redis, Filesystem) PayloadCodec: Serializer → Compressor
- │  StampedePrevention (XFetch draws from Random\Randomizer)
- │  CacheEventListener
- │  ClockInterface (PSR-20; SystemClock by default)
-TagAwareCache ──── CacheAdapter
-LayeredCache ───── CacheAdapter × n (fastest first)
-ScopedCache ────── any Cache
-Psr16Bridge / Psr6Bridge ── any Cache
-CacheServiceProvider ── CacheRegistry → default store as Cache, PSR-16, PSR-6
-```
-
-```
-remember($key, $factory, $ttl)
-  └─ read envelope (value, logical expiry, recompute cost δ)
-       ├─ present and the strategy says "keep" → return value (hit)
-       └─ missing, or selected to recompute
-            └─ run $factory, measure δ (hrtime) → store new envelope → return value
-```
-
-## 5. Quick Start
+## Usage
 
 ```php
 use KaririCode\Cache\Adapter\RedisAdapter;
@@ -83,9 +99,7 @@ $user = $cache->get('user:42');                       // ['name' => 'Walmir']
 $report = $cache->remember('report:daily', fn (): array => buildReport(), ttl: 600);
 ```
 
-## 6. Features
-
-### 6.1 Adapters
+## Adapters
 
 | Adapter | Use | `flush()` removes |
 |---|---|---|
@@ -101,7 +115,7 @@ unreachable or refuses the password or database index raises
 `ConfigurationException` (8641) when the adapter is built. An entry that
 cannot be decoded is deleted and treated as a miss.
 
-### 6.2 TTL and delete semantics
+## TTL and delete semantics
 
 | TTL | Effect |
 |---|---|
@@ -111,7 +125,7 @@ cannot be decoded is deleted and treated as a miss.
 
 `delete()` is idempotent: it returns `true` for a missing key.
 
-### 6.3 Fetch-or-compute with XFetch
+## Fetch-or-compute with XFetch
 
 `remember()` stores the value with its logical expiry and the measured
 recompute cost δ. Before expiry, each caller recomputes with probability
@@ -127,7 +141,7 @@ $cache = new Cache($adapter, stampedePrevention: new XFetchPrevention(beta: 1.0)
 XFetch is not single-flight: after expiry every caller recomputes until one
 of them stores the new value.
 
-### 6.4 Stale-while-revalidate
+## Stale-while-revalidate
 
 ```php
 $stats = $cache->rememberStale('dashboard', fn (): array => loadStats(), freshTtl: 60, staleTtl: 600);
@@ -140,7 +154,7 @@ while the others get the stored value, inside one process (long-running
 workers). Recomputation is synchronous; there is no refresh after the
 response.
 
-### 6.5 Tags
+## Tags
 
 ```php
 use KaririCode\Cache\Tag\TagAwareCache;
@@ -156,7 +170,7 @@ $tagged->invalidateTags(['user:42']);                 // both entries become mis
 Each read of an entry with *n* tags costs 1 + *n* backend reads. Keys must
 not start with `__tag_version:`.
 
-### 6.6 Multi-tier layering
+## Multi-tier layering
 
 ```php
 use KaririCode\Cache\Adapter\ApcuAdapter;
@@ -171,7 +185,7 @@ Hits in a slower layer are copied to the faster ones for
 min(layer TTL, time left on the entry); an explicit TTL is written unchanged
 to every layer.
 
-### 6.7 Scoping
+## Scoping
 
 ```php
 $tenant = $cache->withScope('tenant:42');
@@ -181,7 +195,7 @@ $tenant->set('settings', $settings);                  // stored as "tenant:42:se
 `clear()` on a scope clears the whole underlying cache. To drop one tenant,
 give it its own adapter prefix.
 
-### 6.8 Eviction policies
+## Eviction policies
 
 ```php
 use KaririCode\Cache\Adapter\ArrayAdapter;
@@ -205,7 +219,7 @@ workloads and 14–18% lower with bursts of one-time keys, but up to 14%
 more. Results by workload are in SPEC-001 §10; run the script on your own
 access pattern before switching policies.
 
-### 6.9 Serialization and compression
+## Serialization and compression
 
 ```php
 use KaririCode\Cache\Compression\ZlibCompressor;
@@ -227,7 +241,7 @@ allowlist, objects of other classes come back as `__PHP_Incomplete_Class`;
 the package's own envelopes are always allowed. Do not point the cache at a
 backend that untrusted parties can write to.
 
-### 6.10 Observation hooks
+## Observation hooks
 
 ```php
 use KaririCode\Cache\Contract\CacheEventListener;
@@ -248,7 +262,7 @@ $cache = new Cache($adapter, eventListener: new MetricsListener());
 Hooks run synchronously and are fired by `Cache` (not yet by
 `TagAwareCache` or `LayeredCache`).
 
-### 6.11 Cache warming
+## Cache warming
 
 ```php
 use KaririCode\Cache\Warming\CacheWarmerRunner;
@@ -258,7 +272,7 @@ foreach ((new CacheWarmerRunner($cache, [new ProductCatalogWarmer()]))->warmAll(
 }
 ```
 
-### 6.12 Several stores
+## Several stores
 
 ```php
 use KaririCode\Cache\Registry\CacheRegistry;
@@ -274,7 +288,7 @@ $caches->store()->get('user:42');                     // default store
 An unknown store raises `StoreNotFoundException` 8620 (family `NotFound`);
 call `has()` first when absence is expected.
 
-### 6.13 Container integration
+## Container integration
 
 ```php
 use KaririCode\Cache\Provider\CacheServiceProvider;
@@ -302,7 +316,7 @@ runs on the first resolution.
 Other components should type against the PSR interfaces and receive the
 cache this way, instead of duck-typing a cache object.
 
-### 6.14 Time and randomness
+## Time and randomness
 
 Every "now" comes from a PSR-20 clock (`SystemClock` by default): memory and
 file expiry, XFetch decisions, envelope timestamps and PSR TTL conversion.
@@ -326,28 +340,30 @@ measured with `hrtime()` (monotonic; wall time can jump), and the
 filesystem GC sampling and temporary file names use PHP's random functions,
 which change when work happens, never a result.
 
-## 7. PSR-6 / PSR-16 Conformance
+## Architecture
 
-```php
-use KaririCode\Cache\Bridge\Psr16Bridge;
-use KaririCode\Cache\Bridge\Psr6Bridge;
-
-$simpleCache = new Psr16Bridge($cache);               // Psr\SimpleCache\CacheInterface
-$pool = new Psr6Bridge($cache);                       // Psr\Cache\CacheItemPoolInterface
+```
+Cache ──────────── CacheAdapter ── ArrayAdapter | ApcuAdapter | RedisAdapter | FilesystemAdapter | NullAdapter
+ │  EvictionPolicy     │ (Redis, Filesystem) PayloadCodec: Serializer → Compressor
+ │  StampedePrevention (XFetch draws from Random\Randomizer)
+ │  CacheEventListener
+ │  ClockInterface (PSR-20; SystemClock by default)
+TagAwareCache ──── CacheAdapter
+LayeredCache ───── CacheAdapter × n (fastest first)
+ScopedCache ────── any Cache
+Psr16Bridge / Psr6Bridge ── any Cache
+CacheServiceProvider ── CacheRegistry → default store as Cache, PSR-16, PSR-6
 ```
 
-| Rule | Behaviour |
-|---|---|
-| Reserved key characters | `{}()/\@:` rejected with the PSR `InvalidArgumentException` |
-| Other failures | PSR `CacheException` (original kept as previous) |
-| TTL ≤ 0 (int or `DateInterval`) | deletes |
-| Cached `null` | a hit |
-| PSR-6 deferred items | visible before `commit()`, committed on destruction |
+```
+remember($key, $factory, $ttl)
+  └─ read envelope (value, logical expiry, recompute cost δ)
+       ├─ present and the strategy says "keep" → return value (hit)
+       └─ missing, or selected to recompute
+            └─ run $factory, measure δ (hrtime) → store new envelope → return value
+```
 
-The native API also accepts `:` in keys (used by scoping). Covered by
-`tests/Conformance/Psr6ConformanceTest.php` and `Psr16ConformanceTest.php`.
-
-## 8. Error Codes
+## Errors
 
 | Code | Exception | Family | Meaning |
 |---|---|---|---|
@@ -371,7 +387,41 @@ The 4.0 codes (1001–1005, 2001, 3001–3002) collided with other KaririCode
 packages and are retired. The 8400–8499 block used by 4.1.0 drafts moved to
 8600–8699 because `kariricode/authenticator` registered 8400–8599 (ADR-013).
 
-## 9. Testing and Quality Gates
+## Conformance
+
+| Standard | Declared in `composer.json` |
+|---|---|
+| KaririCode Specification | V4.3.3 |
+| ARFA | 1.3, level 1 |
+| OWASP ASVS | 5.0, level 1 |
+| Error codes | 8600–8699 |
+
+### PSR-6 / PSR-16 conformance
+
+```php
+use KaririCode\Cache\Bridge\Psr16Bridge;
+use KaririCode\Cache\Bridge\Psr6Bridge;
+
+$simpleCache = new Psr16Bridge($cache);               // Psr\SimpleCache\CacheInterface
+$pool = new Psr6Bridge($cache);                       // Psr\Cache\CacheItemPoolInterface
+```
+
+| Rule | Behaviour |
+|---|---|
+| Reserved key characters | `{}()/\@:` rejected with the PSR `InvalidArgumentException` |
+| Other failures | PSR `CacheException` (original kept as previous) |
+| TTL ≤ 0 (int or `DateInterval`) | deletes |
+| Cached `null` | a hit |
+| PSR-6 deferred items | visible before `commit()`, committed on destruction |
+
+The native API also accepts `:` in keys (used by scoping). Covered by
+`tests/Conformance/Psr6ConformanceTest.php` and `Psr16ConformanceTest.php`.
+
+The ASVS 5.0 requirements, one by one, with the tests behind them:
+[SECURITY.md](SECURITY.md#asvs-50-requirement-map). The quality gates and their
+latest results: [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
+
+## Development
 
 The toolchain is installed by [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
 (`kcode`) at the versions `devkit.php` pins, and runs with the configs at the
@@ -415,22 +465,31 @@ coverage 95.5 % (1142 of 1196), methods 87.4 %; PHPStan level max + strict
 methods within; mutation score 88.4 % MSI and covered MSI (1 444 mutants,
 minimum 80 %).
 
-## 10. Contributing
+## Documentation
+
+- [SPEC-001: KaririCode Cache](docs/spec/SPEC-001-cache-component.md)
+- [Architecture decision records](docs/adr) (15)
+- [QD-V433 Compliance Report — KaririCode Cache 4.1.0](docs/quality/QD-V433-COMPLIANCE.md)
+
+## Security
+
+Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes;
+please do not open a public issue.
+
+## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests must pass
 `composer check`, `composer test-integration` and `composer infection`.
 Security policy and threat model: [SECURITY.md](SECURITY.md).
 
-## 11. Changelog
+Questions and bug reports go to
+[GitHub issues](https://github.com/KaririCode-PHP/cache/issues).
+
+## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md). 4.1.0 contains breaking changes and an
 upgrade table.
 
-## 12. License
+## License
 
-MIT — see [LICENSE](LICENSE).
-
-## 13. About KaririCode
-
-Part of the [KaririCode Framework](https://kariricode.org) ecosystem, built on
-the ARFA 1.3 specification and the KaririCode Code Quality Specification V4.
+[MIT](LICENSE) © Walmir Silva
