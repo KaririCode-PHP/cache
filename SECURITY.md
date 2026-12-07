@@ -33,8 +33,27 @@ ASVS 5.0 areas that apply to a cache library:
 | V15.3 Defensive Coding | strict types, PHPStan level max and Psalm level 1, no extension exception leaks |
 
 Transport security (ASVS V12) is a deployment decision: the package does not
-configure TLS for Redis. A mapping to individual ASVS requirement IDs is not
-produced yet.
+configure TLS for Redis.
+
+### ASVS 5.0 requirement map
+
+The target is level 1; level 2 rows are listed where the package already
+helps. ASVS verifies applications, so each row names what the package does
+and what stays with the application. Requirement texts:
+[OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0).
+
+| Requirement | Level | What the package does | Left to the application | Evidence |
+|---|---|---|---|---|
+| V1.2.4 parameterized NoSQL access | 1 | Redis keys and values are sent as command arguments, never interpolated into a command; `flush()` escapes glob characters in the prefix | — | `testGlobCharactersInThePrefixAreEscaped`, `testFlushWithPrefixRemovesOnlyThatPrefixEvenAmongManyKeys` |
+| V1.5.2 safe deserialization | 2 | `PhpSerializer(allowedClasses: [...])` restricts what `unserialize()` builds, admitting the package's envelopes; an entry that cannot be decoded is deleted and read as a miss | pass an allowlist (the default `true` admits any class); avoid igbinary, which has none, on shared backends | `testClassesOutsideTheAllowlistStayIncomplete`, `testAllowlistAlwaysAdmitsThePackageEnvelopes`, `testUndecodablePayloadIsAMissAndIsDeleted`, `testCorruptOrForeignEntriesAreMisses` |
+| V2.2.1 input validation | 1 | every keyed operation validates the key (8630–8632), tags follow the same rules, the PSR bridges apply the full PSR reserved set, and options fail fast (8640) | — | `testEveryKeyedOperationValidatesTheKey`, `testTagsFollowTheKeyRules`, `testIllegalKeysRaiseThePsrInvalidArgumentException` |
+| V5.3.2 file paths | 1 | `FilesystemAdapter` names files after a hash of the key, never the key itself; `flush()` deletes only files it named | keep the cache directory private to the application | `testFlushRemovesOnlyItsOwnFiles` |
+| V8.4.1 cross-tenant controls | 2 | `withScope()` and adapter prefixes keep each tenant's keys apart on one backend; scope names are validated | give each tenant its own scope; do not share an unauthenticated backend | `ScopedCacheTest::testScopesIsolateKeysOverOneBackend`, `testInvalidScopesAreRejected` |
+| V13.3.1 secrets management | 2 | the Redis password is private to `RedisConnection` and `#[\SensitiveParameter]` | read it from a secret store | `RedisConnection` |
+| V15.1.2 SBOM | 2 | `composer.lock` committed; `composer sbom` writes CycloneDX 1.5; both locks audited | keep the application's own inventory | `composer security`, `composer sbom` |
+| V15.2.2 resource-demanding functionality | 2 | eviction policies enforce a capacity (10,000 entries by default) and `ArrayAdapter` a `maxItems` | set backend limits where processes share a backend | `testCapacityIsEnforcedThroughThePolicyAndReported`, `testDefaultCapacityIsTenThousand` |
+| V16.5.1 generic error messages | 2 | messages never echo a key, a rejected value or a store name (E-047); `\RedisException` never leaks, it stays the previous exception | answer clients without exception messages | `ExceptionTest::testMessagesNeverEchoARejectedValue` |
+| V16.5.3 fail securely | 2 | a refused database index or password fails the connection instead of falling back to database 0; an unreadable entry is a miss, never a partial value; a failing layer does not stop the others | — | `testAMissingDatabaseFailsInsteadOfUsingDatabaseZero`, `testARejectedPasswordFailsTheConnection`, `testLayersAreAllWrittenRemovedAndFlushedEvenWhenOneFails` |
 
 ## Assets and Trust Boundaries
 
