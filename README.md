@@ -30,6 +30,7 @@ Multi-tier cache with SIEVE eviction, early recomputation, stale-while-revalidat
 - [Container integration](#container-integration)
 - [Time and randomness](#time-and-randomness)
 - [Architecture](#architecture)
+- [Limits](#limits)
 - [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
@@ -384,6 +385,12 @@ remember($key, $factory, $ttl)
        └─ missing, or selected to recompute
             └─ run $factory, measure δ (hrtime) → store new envelope → return value
 ```
+
+## Limits
+
+- XFetch spreads recomputation before expiry; it is not single-flight after it, so several workers may recompute an expired key at once unless you add the locking strategy ([ADR-002](docs/adr/ADR-002-xfetch-stampede-prevention.md), [ADR-008](docs/adr/ADR-008-locking-stampede-prevention.md)).
+- `clear()` is not scoped to a namespace: to drop one tenant, give it its own adapter ([ADR-006](docs/adr/ADR-006-namespace-scoping.md)).
+- `ArrayAdapter` and `ApcuAdapter` store PHP values natively, so compression does not apply to them ([ADR-005](docs/adr/ADR-005-composable-compression.md)).
 
 ## Errors
 
