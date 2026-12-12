@@ -87,6 +87,7 @@ interface packages; Composer installs them from Packagist.
 ## Usage
 
 ```php
+// illustrative — needs the setup of your application
 use KaririCode\Cache\Adapter\RedisAdapter;
 use KaririCode\Cache\Cache;
 use KaririCode\Cache\Configuration\RedisConnection;
@@ -133,6 +134,7 @@ exp(−gap/(δ·β)) (Vattani et al., VLDB 2015), so hot keys are usually
 refreshed before they expire, without locks.
 
 ```php
+// illustrative — a fragment: it needs the imports of the full example
 use KaririCode\Cache\Stampede\XFetchPrevention;
 
 $cache = new Cache($adapter, stampedePrevention: new XFetchPrevention(beta: 1.0));
@@ -144,6 +146,7 @@ of them stores the new value.
 ## Stale-while-revalidate
 
 ```php
+// illustrative — $cache comes from your application or an earlier example
 $stats = $cache->rememberStale('dashboard', fn (): array => loadStats(), freshTtl: 60, staleTtl: 600);
 ```
 
@@ -157,7 +160,9 @@ response.
 ## Tags
 
 ```php
+// illustrative — needs the setup of your application
 use KaririCode\Cache\Tag\TagAwareCache;
+use KaririCode\Cache\Adapter\RedisAdapter;
 
 $tagged = new TagAwareCache(new RedisAdapter(prefix: 'tags:'));
 
@@ -173,8 +178,10 @@ not start with `__tag_version:`.
 ## Multi-tier layering
 
 ```php
+// illustrative — needs the setup of your application
 use KaririCode\Cache\Adapter\ApcuAdapter;
 use KaririCode\Cache\Layered\LayeredCache;
+use KaririCode\Cache\Adapter\RedisAdapter;
 
 $layered = (new LayeredCache())
     ->addLayer(new ApcuAdapter(prefix: 'l1:'), ttl: 60)
@@ -188,6 +195,7 @@ to every layer.
 ## Scoping
 
 ```php
+// illustrative — $cache comes from your application or an earlier example
 $tenant = $cache->withScope('tenant:42');
 $tenant->set('settings', $settings);                  // stored as "tenant:42:settings"
 ```
@@ -198,6 +206,7 @@ give it its own adapter prefix.
 ## Eviction policies
 
 ```php
+// illustrative — a fragment: it needs the imports of the full example
 use KaririCode\Cache\Adapter\ArrayAdapter;
 use KaririCode\Cache\Enum\EvictionStrategy;
 use KaririCode\Cache\Eviction\LruPolicy;
@@ -222,9 +231,11 @@ access pattern before switching policies.
 ## Serialization and compression
 
 ```php
+// illustrative — needs the setup of your application
 use KaririCode\Cache\Compression\ZlibCompressor;
 use KaririCode\Cache\Serialization\PayloadCodec;
 use KaririCode\Cache\Serialization\PhpSerializer;
+use KaririCode\Cache\Adapter\RedisAdapter;
 
 $adapter = new RedisAdapter(
     prefix: 'app:',
@@ -244,6 +255,7 @@ backend that untrusted parties can write to.
 ## Observation hooks
 
 ```php
+// illustrative — a fragment: it needs the imports of the full example
 use KaririCode\Cache\Contract\CacheEventListener;
 
 final class MetricsListener implements CacheEventListener
@@ -265,6 +277,7 @@ Hooks run synchronously and are fired by `Cache` (not yet by
 ## Cache warming
 
 ```php
+// illustrative — $cache comes from your application or an earlier example
 use KaririCode\Cache\Warming\CacheWarmerRunner;
 
 foreach ((new CacheWarmerRunner($cache, [new ProductCatalogWarmer()]))->warmAll() as $result) {
@@ -275,7 +288,9 @@ foreach ((new CacheWarmerRunner($cache, [new ProductCatalogWarmer()]))->warmAll(
 ## Several stores
 
 ```php
+// illustrative — $cache comes from your application or an earlier example
 use KaririCode\Cache\Registry\CacheRegistry;
+use KaririCode\Cache\Adapter\RedisAdapter;
 
 $caches = (new CacheRegistry(defaultStore: 'default'))
     ->register('default', $cache)
@@ -291,8 +306,11 @@ call `has()` first when absence is expected.
 ## Container integration
 
 ```php
+// illustrative — $container comes from your application or an earlier example
 use KaririCode\Cache\Provider\CacheServiceProvider;
 use Psr\SimpleCache\CacheInterface;
+use KaririCode\Cache\Registry\CacheRegistry;
+use KaririCode\Cache\Adapter\RedisAdapter;
 
 $provider = new CacheServiceProvider(static fn (): CacheRegistry => (new CacheRegistry())
     ->register('default', new Cache(new RedisAdapter(prefix: 'app:'))));
@@ -325,8 +343,11 @@ XFetch draws, tag versions and layer TTL jitter come from
 deterministic and benchmark runs reproducible:
 
 ```php
+// illustrative — a fragment: it needs the imports of the full example
 use Random\Engine\Mt19937;
 use Random\Randomizer;
+use KaririCode\Cache\Adapter\ArrayAdapter;
+use KaririCode\Cache\Stampede\XFetchPrevention;
 
 $cache = new Cache(
     new ArrayAdapter(clock: $clock),
@@ -399,6 +420,7 @@ packages and are retired. The 8400–8499 block used by 4.1.0 drafts moved to
 ### PSR-6 / PSR-16 conformance
 
 ```php
+// illustrative — needs the SimpleCache PSR package
 use KaririCode\Cache\Bridge\Psr16Bridge;
 use KaririCode\Cache\Bridge\Psr6Bridge;
 
