@@ -418,6 +418,8 @@ packages and are retired. The 8400–8499 block used by 4.1.0 drafts moved to
 
 ## Conformance
 
+This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+
 | Standard | Declared in `composer.json` |
 |---|---|
 | KaririCode Specification | V4.3.3 |
