@@ -23,6 +23,8 @@ use KaririCode\Cache\Contract\Compressor;
  * References: ADR-005.
  *
  * @see https://en.wikipedia.org/wiki/Null_object_pattern
+ *
+ * @api
  */
 final readonly class NullCompressor implements Compressor
 {

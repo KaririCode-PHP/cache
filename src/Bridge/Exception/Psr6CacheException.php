@@ -29,6 +29,8 @@ use KaririCode\Contract\Exception\Runtime;
  * References: ADR-011; SPEC-001 §2.3, §11.
  *
  * @see https://www.php-fig.org/psr-6/
+ *
+ * @api
  */
 final class Psr6CacheException extends \RuntimeException implements CacheException, Runtime, \Psr\Cache\CacheException
 {

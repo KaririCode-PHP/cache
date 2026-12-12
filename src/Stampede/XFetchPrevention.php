@@ -33,6 +33,8 @@ use Random\Randomizer;
  * References: ADR-002; SPEC-001 §9.
  *
  * @see https://www.vldb.org/pvldb/vol8/p886-vattani.pdf
+ *
+ * @api
  */
 final readonly class XFetchPrevention implements StampedePrevention
 {

@@ -21,6 +21,8 @@ namespace KaririCode\Cache\Eviction\Node;
  * References: ADR-001.
  *
  * @see https://www.usenix.org/conference/nsdi24/presentation/zhang-yazhuo
+ *
+ * @api
  */
 final class SieveNode
 {

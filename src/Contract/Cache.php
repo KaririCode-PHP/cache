@@ -31,6 +31,8 @@ use KaririCode\Cache\Exception\InvalidKeyException;
  * References: SPEC-001 §5, §6.
  *
  * @see https://www.php-fig.org/psr/psr-16/
+ *
+ * @api
  */
 interface Cache
 {

@@ -32,6 +32,8 @@ use KaririCode\Cache\Exception\BackendException;
  * References: ADR-005; ADR-009; SPEC-001 §7.
  *
  * @see https://www.php.net/manual/en/function.unserialize.php
+ *
+ * @api
  */
 final readonly class PayloadCodec
 {

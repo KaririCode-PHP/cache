@@ -37,6 +37,8 @@ use KaririCode\Cache\ValueObject\TaggedEntry;
  * References: ADR-009; SPEC-001 §2.2.
  *
  * @see https://www.php.net/manual/en/function.unserialize.php
+ *
+ * @api
  */
 final readonly class PhpSerializer implements Serializer
 {

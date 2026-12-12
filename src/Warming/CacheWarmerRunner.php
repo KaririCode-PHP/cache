@@ -29,6 +29,8 @@ use KaririCode\Cache\ValueObject\WarmupResult;
  * References: SPEC-001 §8.
  *
  * @see https://symfony.com/doc/current/reference/dic_tags.html#kernel-cache-warmer
+ *
+ * @api
  */
 final class CacheWarmerRunner
 {

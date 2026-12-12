@@ -26,6 +26,8 @@ namespace KaririCode\Cache\ValueObject;
  * References: ADR-012.
  *
  * @see https://www.vldb.org/pvldb/vol8/p886-vattani.pdf
+ *
+ * @api
  */
 final readonly class TaggedEntry
 {

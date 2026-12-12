@@ -30,6 +30,8 @@ use KaririCode\Cache\Exception\ConnectionException;
  * References: ADR-013; SPEC-001 §7.
  *
  * @see https://github.com/phpredis/phpredis#connect-open
+ *
+ * @api
  */
 final readonly class RedisConnection
 {

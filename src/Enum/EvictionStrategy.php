@@ -31,6 +31,8 @@ use KaririCode\Cache\Eviction\SievePolicy;
  * References: ADR-001.
  *
  * @see https://www.usenix.org/conference/nsdi24/presentation/zhang-yazhuo
+ *
+ * @api
  */
 enum EvictionStrategy
 {

@@ -30,6 +30,8 @@ use KaririCode\Cache\Exception\StoreNotFoundException;
  * References: ADR-013; SPEC-001 §8.
  *
  * @see https://martinfowler.com/eaaCatalog/registry.html
+ *
+ * @api
  */
 final class CacheRegistry
 {

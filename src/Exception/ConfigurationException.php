@@ -28,6 +28,8 @@ use KaririCode\Contract\Exception\Configuration;
  * References: ADR-010; SPEC-001 §11.
  *
  * @see https://martinfowler.com/ieeeSoftware/failFast.pdf
+ *
+ * @api
  */
 final class ConfigurationException extends \LogicException implements CacheException, Configuration
 {

@@ -24,6 +24,8 @@ namespace KaririCode\Cache\ValueObject;
  * References: ADR-007; SPEC-001 §7.
  *
  * @see https://opentelemetry.io/docs/specs/otel/metrics/data-model/
+ *
+ * @api
  */
 final readonly class AdapterStats
 {

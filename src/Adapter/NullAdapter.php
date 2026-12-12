@@ -26,6 +26,8 @@ use KaririCode\Cache\ValueObject\AdapterStats;
  * References: SPEC-001 §7.
  *
  * @see https://en.wikipedia.org/wiki/Null_object_pattern
+ *
+ * @api
  */
 final class NullAdapter implements CacheAdapter
 {

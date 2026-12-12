@@ -42,6 +42,8 @@ use Psr\Clock\ClockInterface;
  * References: ADR-010; SPEC-001 §7.
  *
  * @see https://www.php.net/manual/en/function.rename.php
+ *
+ * @api
  */
 final class FilesystemAdapter implements CacheAdapter
 {

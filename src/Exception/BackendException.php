@@ -28,6 +28,8 @@ use KaririCode\Contract\Exception\Runtime;
  * References: ADR-013; SPEC-001 §11.
  *
  * @see https://www.php.net/manual/en/class.runtimeexception.php
+ *
+ * @api
  */
 final class BackendException extends \RuntimeException implements CacheException, Runtime
 {

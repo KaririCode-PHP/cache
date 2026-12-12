@@ -31,6 +31,8 @@ use KaririCode\Cache\Exception\ConfigurationException;
  * References: ADR-005; SPEC-001 §7.
  *
  * @see https://www.php.net/manual/en/function.gzencode.php
+ *
+ * @api
  */
 final readonly class ZlibCompressor implements Compressor
 {

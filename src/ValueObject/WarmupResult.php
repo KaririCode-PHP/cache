@@ -24,6 +24,8 @@ namespace KaririCode\Cache\ValueObject;
  * References: SPEC-001 §8.
  *
  * @see https://www.php.net/manual/en/function.hrtime.php
+ *
+ * @api
  */
 final readonly class WarmupResult
 {

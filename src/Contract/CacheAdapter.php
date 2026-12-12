@@ -32,6 +32,8 @@ use KaririCode\Cache\ValueObject\AdapterStats;
  * References: ADR-010; SPEC-001 §5, §7.
  *
  * @see https://alistair.cockburn.us/hexagonal-architecture/
+ *
+ * @api
  */
 interface CacheAdapter
 {

@@ -23,6 +23,8 @@ use KaririCode\Cache\Contract\CacheEventListener;
  * References: ADR-007.
  *
  * @see https://en.wikipedia.org/wiki/Null_object_pattern
+ *
+ * @api
  */
 final readonly class NullEventListener implements CacheEventListener
 {

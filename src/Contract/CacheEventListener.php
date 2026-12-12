@@ -26,6 +26,8 @@ namespace KaririCode\Cache\Contract;
  * References: ADR-007.
  *
  * @see https://opentelemetry.io/docs/specs/semconv/
+ *
+ * @api
  */
 interface CacheEventListener
 {

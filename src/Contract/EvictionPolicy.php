@@ -30,6 +30,8 @@ use KaririCode\Cache\ValueObject\EvictionResult;
  * References: ADR-001; ADR-010.
  *
  * @see https://www.usenix.org/conference/nsdi24/presentation/zhang-yazhuo
+ *
+ * @api
  */
 interface EvictionPolicy
 {

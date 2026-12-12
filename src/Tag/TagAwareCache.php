@@ -44,6 +44,8 @@ use Random\Randomizer;
  * References: ADR-012; SPEC-001 §8.
  *
  * @see https://symfony.com/doc/current/components/cache/cache_invalidation.html
+ *
+ * @api
  */
 final readonly class TagAwareCache implements TagAwareCacheContract
 {

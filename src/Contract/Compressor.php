@@ -24,6 +24,8 @@ namespace KaririCode\Cache\Contract;
  * References: ADR-005.
  *
  * @see https://www.rfc-editor.org/rfc/rfc1952
+ *
+ * @api
  */
 interface Compressor
 {

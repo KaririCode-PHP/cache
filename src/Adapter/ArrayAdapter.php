@@ -33,6 +33,8 @@ use Psr\Clock\ClockInterface;
  * References: ADR-010; SPEC-001 §7.
  *
  * @see https://www.php.net/manual/en/language.types.array.php
+ *
+ * @api
  */
 final class ArrayAdapter implements CacheAdapter
 {

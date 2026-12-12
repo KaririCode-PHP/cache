@@ -28,6 +28,8 @@ use KaririCode\Cache\Exception\ConfigurationException;
  * References: ADR-010; SPEC-001 §7.
  *
  * @see https://www.php.net/manual/en/function.chmod.php
+ *
+ * @api
  */
 final readonly class FilesystemOptions
 {

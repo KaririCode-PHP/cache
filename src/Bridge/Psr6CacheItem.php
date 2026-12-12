@@ -31,6 +31,8 @@ use Psr\Clock\ClockInterface;
  * References: ADR-011.
  *
  * @see https://www.php-fig.org/psr/psr-6/#cacheiteminterface
+ *
+ * @api
  */
 final class Psr6CacheItem implements CacheItemInterface
 {
