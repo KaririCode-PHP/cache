@@ -26,6 +26,8 @@ namespace KaririCode\Cache\Contract;
  * References: ADR-002; ADR-008.
  *
  * @see https://www.vldb.org/pvldb/vol8/p886-vattani.pdf
+ *
+ * @api
  */
 interface StampedePrevention
 {

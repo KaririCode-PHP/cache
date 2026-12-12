@@ -24,6 +24,8 @@ use KaririCode\Contract\Exception\NotFound;
  * References: ADR-013; SPEC-001 §8, §11.
  *
  * @see https://www.php.net/manual/en/class.outofboundsexception.php
+ *
+ * @api
  */
 final class StoreNotFoundException extends \OutOfBoundsException implements CacheException, NotFound
 {

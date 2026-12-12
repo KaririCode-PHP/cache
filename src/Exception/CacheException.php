@@ -42,5 +42,7 @@ use KaririCode\Contract\Exception\ExceptionInterface;
  * References: ADR-013; SPEC-001 §11.
  *
  * @see https://www.php.net/manual/en/class.throwable.php
+ *
+ * @api
  */
 interface CacheException extends ExceptionInterface {}

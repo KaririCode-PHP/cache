@@ -25,6 +25,8 @@ use KaririCode\Cache\ValueObject\EvictionResult;
  * References: ADR-010.
  *
  * @see https://en.wikipedia.org/wiki/Null_object_pattern
+ *
+ * @api
  */
 final class NullEvictionPolicy implements EvictionPolicy
 {

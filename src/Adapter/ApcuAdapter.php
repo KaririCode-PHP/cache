@@ -32,6 +32,8 @@ use KaririCode\Cache\ValueObject\AdapterStats;
  * References: ADR-010; SPEC-001 §7.
  *
  * @see https://www.php.net/manual/en/function.apcu-store.php
+ *
+ * @api
  */
 final class ApcuAdapter implements CacheAdapter
 {

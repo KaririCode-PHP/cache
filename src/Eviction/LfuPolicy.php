@@ -31,6 +31,8 @@ use KaririCode\Cache\ValueObject\EvictionResult;
  * References: ADR-001; SPEC-001 §10.
  *
  * @see http://dhruvbird.com/lfu.pdf
+ *
+ * @api
  */
 final class LfuPolicy implements EvictionPolicy
 {

@@ -37,6 +37,8 @@ use KaririCode\Cache\ValueObject\AdapterStats;
  * References: ADR-005; ADR-010; SPEC-001 §7.
  *
  * @see https://redis.io/docs/latest/commands/scan/
+ *
+ * @api
  */
 final class RedisAdapter implements CacheAdapter
 {

@@ -28,6 +28,8 @@ use KaririCode\Cache\ValueObject\EvictionResult;
  * References: ADR-001; SPEC-001 §10.
  *
  * @see https://en.wikipedia.org/wiki/Cache_replacement_policies#Least_recently_used_(LRU)
+ *
+ * @api
  */
 final class LruPolicy implements EvictionPolicy
 {

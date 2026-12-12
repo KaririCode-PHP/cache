@@ -24,6 +24,8 @@ use KaririCode\Contract\Exception\Runtime;
  * References: ADR-013; SPEC-001 §7, §11.
  *
  * @see https://www.php.net/manual/en/class.runtimeexception.php
+ *
+ * @api
  */
 final class ConnectionException extends \RuntimeException implements CacheException, Runtime
 {

@@ -24,6 +24,8 @@ namespace KaririCode\Cache\Contract;
  * References: SPEC-001 §8.
  *
  * @see https://symfony.com/doc/current/reference/dic_tags.html#kernel-cache-warmer
+ *
+ * @api
  */
 interface CacheWarmer
 {

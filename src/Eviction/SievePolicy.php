@@ -42,6 +42,8 @@ use KaririCode\Cache\ValueObject\EvictionResult;
  * References: ADR-001; SPEC-001 §10.
  *
  * @see https://www.usenix.org/conference/nsdi24/presentation/zhang-yazhuo
+ *
+ * @api
  */
 final class SievePolicy implements EvictionPolicy
 {

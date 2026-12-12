@@ -40,6 +40,8 @@ use Random\Randomizer;
  * References: ADR-009; SPEC-001 §8.
  *
  * @see https://symfony.com/doc/current/components/cache/adapters/chain_adapter.html
+ *
+ * @api
  */
 final class LayeredCache implements LayeredCacheContract
 {

@@ -22,6 +22,8 @@ namespace KaririCode\Cache\ValueObject;
  * References: SPEC-001 §10.
  *
  * @see https://www.usenix.org/conference/nsdi24/presentation/zhang-yazhuo
+ *
+ * @api
  */
 final readonly class EvictionResult
 {

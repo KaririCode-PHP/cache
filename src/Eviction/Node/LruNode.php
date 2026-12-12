@@ -21,6 +21,8 @@ namespace KaririCode\Cache\Eviction\Node;
  * References: SPEC-001 §10.
  *
  * @see https://en.wikipedia.org/wiki/Doubly_linked_list
+ *
+ * @api
  */
 final class LruNode
 {

@@ -31,6 +31,8 @@ use KaririCode\Cache\ValueObject\EvictionResult;
  * References: ADR-001; SPEC-001 §10.
  *
  * @see https://en.wikipedia.org/wiki/Cache_replacement_policies#First_in_first_out_(FIFO)
+ *
+ * @api
  */
 final class FifoPolicy implements EvictionPolicy
 {

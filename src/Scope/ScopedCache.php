@@ -30,6 +30,8 @@ use KaririCode\Cache\Exception\InvalidKeyException;
  * References: ADR-006.
  *
  * @see https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/storage-data#shared-multitenant-databases-and-file-stores
+ *
+ * @api
  */
 final readonly class ScopedCache implements Cache
 {

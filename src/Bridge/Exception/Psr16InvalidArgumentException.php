@@ -30,6 +30,8 @@ use KaririCode\Contract\Exception\Validation;
  * References: ADR-011; SPEC-001 §2.3, §11.
  *
  * @see https://www.php-fig.org/psr-16/
+ *
+ * @api
  */
 final class Psr16InvalidArgumentException extends \InvalidArgumentException implements CacheException, Validation, \Psr\SimpleCache\InvalidArgumentException
 {

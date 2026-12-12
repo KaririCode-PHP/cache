@@ -37,6 +37,8 @@ use Psr\Clock\ClockInterface;
  * References: ADR-011; SPEC-001 §2.3.
  *
  * @see https://www.php-fig.org/psr/psr-6/
+ *
+ * @api
  */
 final class Psr6Bridge implements CacheItemPoolInterface
 {

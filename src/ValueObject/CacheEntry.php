@@ -29,6 +29,8 @@ namespace KaririCode\Cache\ValueObject;
  * References: ADR-009; SPEC-001 §6.
  *
  * @see https://www.vldb.org/pvldb/vol8/p886-vattani.pdf
+ *
+ * @api
  */
 final readonly class CacheEntry
 {

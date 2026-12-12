@@ -29,6 +29,8 @@ use KaririCode\Cache\Exception\ConfigurationException;
  * References: ADR-009; SPEC-001 §2.2.
  *
  * @see https://github.com/igbinary/igbinary
+ *
+ * @api
  */
 final readonly class IgbinarySerializer implements Serializer
 {

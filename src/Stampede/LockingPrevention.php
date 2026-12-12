@@ -31,6 +31,8 @@ use KaririCode\Cache\Exception\ConfigurationException;
  * References: ADR-008.
  *
  * @see https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+ *
+ * @api
  */
 final class LockingPrevention implements StampedePrevention
 {

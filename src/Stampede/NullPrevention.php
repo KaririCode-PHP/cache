@@ -24,6 +24,8 @@ use KaririCode\Cache\Contract\StampedePrevention;
  * References: ADR-002.
  *
  * @see https://en.wikipedia.org/wiki/Null_object_pattern
+ *
+ * @api
  */
 final readonly class NullPrevention implements StampedePrevention
 {

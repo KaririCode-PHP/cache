@@ -28,6 +28,8 @@ use KaririCode\Contract\Exception\Validation;
  * References: ADR-011; SPEC-001 §6, §11.
  *
  * @see https://www.php-fig.org/psr/psr-16/#12-definitions
+ *
+ * @api
  */
 final class InvalidKeyException extends \InvalidArgumentException implements CacheException, Validation
 {

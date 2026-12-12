@@ -34,6 +34,8 @@ use KaririCode\Contract\DI\ServiceProvider;
  * References: ADR-013; SPEC-001 §8.
  *
  * @see https://www.php-fig.org/psr/psr-16/
+ *
+ * @api
  */
 final readonly class CacheServiceProvider implements ServiceProvider
 {
