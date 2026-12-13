@@ -9,6 +9,7 @@ declare(strict_types=1);
 // need them for Bridge\Psr6Bridge and Bridge\Psr16Bridge, which users enable
 // by installing the interface package (suggest).
 return [
+    'quality_profile' => 'kariricode',
     'root_configs' => true,
     'tools' => [
         'phpunit' => '12.5.37',
