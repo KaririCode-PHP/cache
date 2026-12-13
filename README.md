@@ -29,8 +29,8 @@ Multi-tier cache with SIEVE eviction, early recomputation, stale-while-revalidat
 - [Several stores](#several-stores)
 - [Container integration](#container-integration)
 - [Time and randomness](#time-and-randomness)
-- [Architecture](#architecture)
 - [Limits](#limits)
+- [Architecture](#architecture)
 - [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
@@ -363,6 +363,12 @@ measured with `hrtime()` (monotonic; wall time can jump), and the
 filesystem GC sampling and temporary file names use PHP's random functions,
 which change when work happens, never a result.
 
+## Limits
+
+- XFetch spreads recomputation before expiry; it is not single-flight after it, so several workers may recompute an expired key at once unless you add the locking strategy ([ADR-002](docs/adr/ADR-002-xfetch-stampede-prevention.md), [ADR-008](docs/adr/ADR-008-locking-stampede-prevention.md)).
+- `clear()` is not scoped to a namespace: to drop one tenant, give it its own adapter ([ADR-006](docs/adr/ADR-006-namespace-scoping.md)).
+- `ArrayAdapter` and `ApcuAdapter` store PHP values natively, so compression does not apply to them ([ADR-005](docs/adr/ADR-005-composable-compression.md)).
+
 ## Architecture
 
 ```
@@ -385,12 +391,6 @@ remember($key, $factory, $ttl)
        └─ missing, or selected to recompute
             └─ run $factory, measure δ (hrtime) → store new envelope → return value
 ```
-
-## Limits
-
-- XFetch spreads recomputation before expiry; it is not single-flight after it, so several workers may recompute an expired key at once unless you add the locking strategy ([ADR-002](docs/adr/ADR-002-xfetch-stampede-prevention.md), [ADR-008](docs/adr/ADR-008-locking-stampede-prevention.md)).
-- `clear()` is not scoped to a namespace: to drop one tenant, give it its own adapter ([ADR-006](docs/adr/ADR-006-namespace-scoping.md)).
-- `ArrayAdapter` and `ApcuAdapter` store PHP values natively, so compression does not apply to them ([ADR-005](docs/adr/ADR-005-composable-compression.md)).
 
 ## Errors
 
@@ -422,7 +422,7 @@ This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | V4.3.3 |
+| KaririCode Specification | 4.6.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 | Error codes | 8600–8699 |
@@ -450,8 +450,7 @@ The native API also accepts `:` in keys (used by scoping). Covered by
 `tests/Conformance/Psr6ConformanceTest.php` and `Psr16ConformanceTest.php`.
 
 The ASVS 5.0 requirements, one by one, with the tests behind them:
-[SECURITY.md](SECURITY.md#asvs-50-requirement-map). The quality gates and their
-latest results: [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
+[SECURITY.md](SECURITY.md#asvs-50-requirement-map).
 
 ## Compatibility
 
@@ -474,7 +473,7 @@ kcode init         # toolchain into .kcode/
 ```
 
 APCu runs in the CLI only with `apc.enable_cli=1` in `php.ini` (CI sets it
-through setup-php). The gate is the command set of Spec V4.3.3 §29.1:
+through setup-php). The gate is the command set of Spec 4.6.0 §29.1:
 
 ```bash
 composer check             # cs-check, phpstan, psalm, complexity, test, test-conformance, security
@@ -505,6 +504,7 @@ minimum 80 %).
 
 - [SPEC-001: KaririCode Cache](docs/spec/SPEC-001-cache-component.md)
 - [Architecture decision records](docs/adr) (15)
+- [QD-V460-COMPLIANCE: kariricode/cache](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433 Compliance Report — KaririCode Cache 4.1.0](docs/quality/QD-V433-COMPLIANCE.md)
 
 ## Security

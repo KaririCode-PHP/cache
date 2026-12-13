@@ -55,6 +55,7 @@
         "cs-check": "kcode cs:fix --check",
         "cs-fix": "kcode cs:fix",
         "complexity": "kcode complexity src tools/complexity-baseline.json",
+        "perf-audit": "kcode perf:audit",
         "infection": [
             "Composer\\Config::disableProcessTimeout",
             "kcode run infection --threads=max --no-progress"
