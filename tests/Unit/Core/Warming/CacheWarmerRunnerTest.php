@@ -9,11 +9,13 @@ use KaririCode\Cache\Contract\Cache as CacheContract;
 use KaririCode\Cache\Contract\CacheWarmer;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Warming\CacheWarmerRunner;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class CacheWarmerRunnerTest extends TestCase
 {
-    public function testReportsSuccessSkipAndFailureWithoutStopping(): void
+    #[Test]
+    public function reportsSuccessSkipAndFailureWithoutStopping(): void
     {
         $cache = new Cache(new ArrayAdapter());
         $runner = new CacheWarmerRunner($cache, [

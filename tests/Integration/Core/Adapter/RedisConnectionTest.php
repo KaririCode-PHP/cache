@@ -7,6 +7,7 @@ namespace KaririCode\Cache\Tests\Integration\Core\Adapter;
 use KaririCode\Cache\Configuration\RedisConnection;
 use KaririCode\Cache\Exception\ConnectionException;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,7 +34,8 @@ final class RedisConnectionTest extends TestCase
     }
 
     #[Group('security')]
-    public function testAMissingDatabaseFailsInsteadOfUsingDatabaseZero(): void
+    #[Test]
+    public function AMissingDatabaseFailsInsteadOfUsingDatabaseZero(): void
     {
         try {
             (new RedisConnection(host: $this->host, port: $this->port, database: 999))->open();
@@ -45,7 +47,8 @@ final class RedisConnectionTest extends TestCase
     }
 
     #[Group('security')]
-    public function testARejectedPasswordFailsTheConnection(): void
+    #[Test]
+    public function ARejectedPasswordFailsTheConnection(): void
     {
         try {
             (new RedisConnection(host: $this->host, port: $this->port, password: 'wrong-pw'))->open();
@@ -56,7 +59,8 @@ final class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testAnExistingDatabaseIsSelected(): void
+    #[Test]
+    public function anExistingDatabaseIsSelected(): void
     {
         $redis = (new RedisConnection(host: $this->host, port: $this->port, database: 15))->open();
 

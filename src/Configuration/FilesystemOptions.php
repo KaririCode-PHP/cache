@@ -45,20 +45,20 @@ final readonly class FilesystemOptions
     ) {
         foreach (['directoryPermissions' => $directoryPermissions, 'filePermissions' => $filePermissions] as $option => $mode) {
             if ($mode < 0 || $mode > 0o7777) {
-                throw ConfigurationException::invalidOption(option: $option, constraint: 'must be an octal mode between 0 and 07777');
+                throw ConfigurationException::notAFileMode($option);
             }
         }
 
         if ($shardingLevels < 0 || $shardingLevels > 8) {
-            throw ConfigurationException::invalidOption(option: 'shardingLevels', constraint: 'must be between 0 and 8');
+            throw ConfigurationException::outsideRange(option: 'shardingLevels', minimum: 0, maximum: 8);
         }
 
         if ($gcProbability < 0) {
-            throw ConfigurationException::invalidOption(option: 'gcProbability', constraint: 'must be >= 0');
+            throw ConfigurationException::belowMinimum(option: 'gcProbability', minimum: 0);
         }
 
         if ($gcDivisor < 1) {
-            throw ConfigurationException::invalidOption(option: 'gcDivisor', constraint: 'must be >= 1');
+            throw ConfigurationException::belowMinimum(option: 'gcDivisor', minimum: 1);
         }
     }
 }

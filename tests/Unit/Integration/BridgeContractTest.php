@@ -14,6 +14,7 @@ use KaririCode\Cache\Tests\Fixture\FrozenClock;
 use KaririCode\Cache\Tests\Fixture\TtlRecordingAdapter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,14 +43,16 @@ final class BridgeContractTest extends TestCase
      */
     #[DataProvider('psr16Operations')]
     #[Group('security')]
-    public function testPsr16AppliesThePsrKeyRulesOnEveryOperation(\Closure $operation): void
+    #[Test]
+    public function psr16AppliesThePsrKeyRulesOnEveryOperation(\Closure $operation): void
     {
         $this->expectException(\Psr\SimpleCache\InvalidArgumentException::class);
 
         $operation(new Psr16Bridge(new Cache(new ArrayAdapter())));
     }
 
-    public function testPsr16ConvertsADateIntervalToSeconds(): void
+    #[Test]
+    public function psr16ConvertsADateIntervalToSeconds(): void
     {
         $adapter = new TtlRecordingAdapter();
         $bridge = new Psr16Bridge(new Cache($adapter), clock: new FrozenClock());
@@ -77,14 +80,16 @@ final class BridgeContractTest extends TestCase
      */
     #[DataProvider('psr6Operations')]
     #[Group('security')]
-    public function testPsr6AppliesThePsrKeyRulesOnEveryOperation(\Closure $operation): void
+    #[Test]
+    public function psr6AppliesThePsrKeyRulesOnEveryOperation(\Closure $operation): void
     {
         $this->expectException(\Psr\Cache\InvalidArgumentException::class);
 
         $operation(new Psr6Bridge(new Cache(new ArrayAdapter())));
     }
 
-    public function testPsr6CachedNullIsAHitAndAbsenceIsAMiss(): void
+    #[Test]
+    public function psr6CachedNullIsAHitAndAbsenceIsAMiss(): void
     {
         $pool = new Psr6Bridge(new Cache(new ArrayAdapter()));
         $pool->save($pool->getItem('n')->set(null));
@@ -97,7 +102,8 @@ final class BridgeContractTest extends TestCase
         self::assertFalse((new Psr6CacheItem('fresh'))->isHit());
     }
 
-    public function testDeferredItemsAreHitsUntilTheyExpire(): void
+    #[Test]
+    public function deferredItemsAreHitsUntilTheyExpire(): void
     {
         $clock = new FrozenClock();
         $pool = new Psr6Bridge(new Cache(new ArrayAdapter(clock: $clock), clock: $clock), clock: $clock);
@@ -108,7 +114,8 @@ final class BridgeContractTest extends TestCase
         self::assertFalse($pool->getItem('d')->isHit());
     }
 
-    public function testCommitReportsAPartialFailureAndKeepsTheRest(): void
+    #[Test]
+    public function commitReportsAPartialFailureAndKeepsTheRest(): void
     {
         foreach ([['fail-a', 'ok-a'], ['ok-b', 'fail-b']] as [$first, $second]) {
             $cache = new Cache(new FlakyAdapter());
@@ -121,7 +128,8 @@ final class BridgeContractTest extends TestCase
         }
     }
 
-    public function testDeferredItemsAreCommittedWhenThePoolIsDestroyed(): void
+    #[Test]
+    public function deferredItemsAreCommittedWhenThePoolIsDestroyed(): void
     {
         $cache = new Cache(new ArrayAdapter());
         $pool = new Psr6Bridge($cache);

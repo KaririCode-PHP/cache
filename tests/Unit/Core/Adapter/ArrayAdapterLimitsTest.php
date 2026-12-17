@@ -6,6 +6,7 @@ namespace KaririCode\Cache\Tests\Unit\Core\Adapter;
 
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Tests\Fixture\FrozenClock;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -13,7 +14,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class ArrayAdapterLimitsTest extends TestCase
 {
-    public function testItHoldsTenThousandEntriesByDefaultAndDropsTheOldest(): void
+    #[Test]
+    public function itHoldsTenThousandEntriesByDefaultAndDropsTheOldest(): void
     {
         $adapter = new ArrayAdapter();
 
@@ -28,7 +30,8 @@ final class ArrayAdapterLimitsTest extends TestCase
         self::assertTrue($adapter->flush());
     }
 
-    public function testAnEntryIsValidAtItsDeadlineAndDroppedWhenReadAfterIt(): void
+    #[Test]
+    public function anEntryIsValidAtItsDeadlineAndDroppedWhenReadAfterIt(): void
     {
         $clock = new FrozenClock();
         $adapter = new ArrayAdapter(clock: $clock);

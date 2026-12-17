@@ -47,7 +47,7 @@ final readonly class IgbinarySerializer implements Serializer
         $data = igbinary_serialize($value);
 
         if (!is_string($data)) {
-            throw BackendException::serializationFailed('igbinary_serialize() returned no data');
+            throw BackendException::notSerializable();
         }
 
         return $data;
@@ -70,7 +70,7 @@ final readonly class IgbinarySerializer implements Serializer
         }
 
         if (null !== $warning) {
-            throw BackendException::serializationFailed($warning);
+            throw BackendException::notUnserializable($warning);
         }
 
         return $value;

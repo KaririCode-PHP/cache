@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\Core\Eviction;
 
 use KaririCode\Cache\Core\Eviction\NullEvictionPolicy;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class NullEvictionPolicyTest extends TestCase
@@ -16,7 +17,8 @@ final class NullEvictionPolicyTest extends TestCase
         $this->policy = new NullEvictionPolicy();
     }
 
-    public function testEvictAlwaysReturnsEmpty(): void
+    #[Test]
+    public function evictAlwaysReturnsEmpty(): void
     {
         $this->policy->recordInsertion('a');
 
@@ -26,7 +28,8 @@ final class NullEvictionPolicyTest extends TestCase
         self::assertNull($result->evictedKey);
     }
 
-    public function testCountTracksKeys(): void
+    #[Test]
+    public function countTracksKeys(): void
     {
         $this->policy->recordInsertion('a');
         $this->policy->recordInsertion('b');
@@ -34,7 +37,8 @@ final class NullEvictionPolicyTest extends TestCase
         self::assertSame(2, $this->policy->count());
     }
 
-    public function testDuplicateInsertionDoesNotInflateCount(): void
+    #[Test]
+    public function duplicateInsertionDoesNotInflateCount(): void
     {
         $this->policy->recordInsertion('a');
         $this->policy->recordInsertion('a');
@@ -42,7 +46,8 @@ final class NullEvictionPolicyTest extends TestCase
         self::assertSame(1, $this->policy->count());
     }
 
-    public function testRemovalDecrementsCount(): void
+    #[Test]
+    public function removalDecrementsCount(): void
     {
         $this->policy->recordInsertion('a');
         $this->policy->recordRemoval('a');
@@ -50,14 +55,16 @@ final class NullEvictionPolicyTest extends TestCase
         self::assertSame(0, $this->policy->count());
     }
 
-    public function testRemoveNonexistentDoesNotGoNegative(): void
+    #[Test]
+    public function removeNonexistentDoesNotGoNegative(): void
     {
         $this->policy->recordRemoval('nonexistent');
 
         self::assertSame(0, $this->policy->count());
     }
 
-    public function testClearResetsState(): void
+    #[Test]
+    public function clearResetsState(): void
     {
         $this->policy->recordInsertion('a');
         $this->policy->clear();
@@ -65,7 +72,8 @@ final class NullEvictionPolicyTest extends TestCase
         self::assertSame(0, $this->policy->count());
     }
 
-    public function testNameReturnsNone(): void
+    #[Test]
+    public function nameReturnsNone(): void
     {
         self::assertSame('none', $this->policy->name());
     }

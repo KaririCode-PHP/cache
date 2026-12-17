@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\ValueObject;
 
 use KaririCode\Cache\ValueObject\AdapterStats;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class AdapterStatsTest extends TestCase
 {
-    public function testDefaultValues(): void
+    #[Test]
+    public function defaultValues(): void
     {
         $stats = new AdapterStats();
 
@@ -22,35 +24,40 @@ final class AdapterStatsTest extends TestCase
         self::assertSame('', $stats->adapterName);
     }
 
-    public function testTotalRequestsPropertyHook(): void
+    #[Test]
+    public function totalRequestsPropertyHook(): void
     {
         $stats = new AdapterStats(hits: 75, misses: 25);
 
         self::assertSame(100, $stats->totalRequests());
     }
 
-    public function testHitRatioPropertyHook(): void
+    #[Test]
+    public function hitRatioPropertyHook(): void
     {
         $stats = new AdapterStats(hits: 75, misses: 25);
 
         self::assertEqualsWithDelta(0.75, $stats->hitRatio(), 0.001);
     }
 
-    public function testHitRatioZeroWhenNoRequests(): void
+    #[Test]
+    public function hitRatioZeroWhenNoRequests(): void
     {
         $stats = new AdapterStats();
 
         self::assertSame(0.0, $stats->hitRatio());
     }
 
-    public function testHitRatioPerfectWhenAllHits(): void
+    #[Test]
+    public function hitRatioPerfectWhenAllHits(): void
     {
         $stats = new AdapterStats(hits: 100, misses: 0);
 
         self::assertSame(1.0, $stats->hitRatio());
     }
 
-    public function testConstructionWithNamedParameters(): void
+    #[Test]
+    public function constructionWithNamedParameters(): void
     {
         $stats = new AdapterStats(
             hits: 10,

@@ -7,6 +7,7 @@ namespace KaririCode\Cache\Tests\Unit\Configuration;
 use KaririCode\Cache\Configuration\RedisConnection;
 use KaririCode\Cache\Exception\ConfigurationException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class RedisConnectionTest extends TestCase
@@ -28,7 +29,8 @@ final class RedisConnectionTest extends TestCase
      * @param array<string, mixed> $settings
      */
     #[DataProvider('invalidSettings')]
-    public function testInvalidSettingsFailFast(array $settings): void
+    #[Test]
+    public function invalidSettingsFailFast(array $settings): void
     {
         $this->expectException(ConfigurationException::class);
         $this->expectExceptionCode(ConfigurationException::INVALID_OPTION);
@@ -36,7 +38,8 @@ final class RedisConnectionTest extends TestCase
         new RedisConnection(...$settings);
     }
 
-    public function testDefaultsAndPublicSettings(): void
+    #[Test]
+    public function defaultsAndPublicSettings(): void
     {
         $connection = new RedisConnection(host: 'cache.internal', port: 6380, database: 3, password: 's3cret');
 

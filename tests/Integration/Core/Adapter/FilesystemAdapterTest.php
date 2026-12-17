@@ -11,6 +11,7 @@ use KaririCode\Cache\Core\Serialization\PayloadCodec;
 use KaririCode\Cache\Exception\ConfigurationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 #[Group('security')]
@@ -43,7 +44,8 @@ final class FilesystemAdapterTest extends TestCase
         rmdir($this->directory);
     }
 
-    public function testEntryWithoutTtlIsReadable(): void
+    #[Test]
+    public function entryWithoutTtlIsReadable(): void
     {
         $adapter = new FilesystemAdapter($this->directory);
         $adapter->write('forever', ['a' => 1]);
@@ -52,7 +54,8 @@ final class FilesystemAdapterTest extends TestCase
         self::assertTrue($adapter->exists('forever'));
     }
 
-    public function testEntryExpiresAndNonPositiveTtlDeletes(): void
+    #[Test]
+    public function entryExpiresAndNonPositiveTtlDeletes(): void
     {
         $adapter = new FilesystemAdapter($this->directory);
         $adapter->write('short', 'v', 1);
@@ -66,14 +69,16 @@ final class FilesystemAdapterTest extends TestCase
         self::assertFalse($adapter->exists('short'));
     }
 
-    public function testRemoveIsIdempotent(): void
+    #[Test]
+    public function removeIsIdempotent(): void
     {
         $adapter = new FilesystemAdapter($this->directory);
 
         self::assertTrue($adapter->remove('never-written'));
     }
 
-    public function testFlushRemovesOnlyItsOwnFiles(): void
+    #[Test]
+    public function flushRemovesOnlyItsOwnFiles(): void
     {
         mkdir($this->directory . '/project', 0o777, true);
         file_put_contents($this->directory . '/keep.txt', 'x');
@@ -89,7 +94,8 @@ final class FilesystemAdapterTest extends TestCase
         self::assertFileExists($this->directory . '/project/app.php');
     }
 
-    public function testCorruptOrForeignEntriesAreMisses(): void
+    #[Test]
+    public function corruptOrForeignEntriesAreMisses(): void
     {
         $adapter = new FilesystemAdapter($this->directory, new FilesystemOptions(shardingLevels: 0));
         $adapter->write('bad', 'v');
@@ -103,7 +109,8 @@ final class FilesystemAdapterTest extends TestCase
         self::assertNull($adapter->read('real'), 'hash collision guard');
     }
 
-    public function testGcReadsHeadersAndRemovesExpiredEntries(): void
+    #[Test]
+    public function gcReadsHeadersAndRemovesExpiredEntries(): void
     {
         $adapter = new FilesystemAdapter($this->directory, new FilesystemOptions(gcProbability: 0));
         $adapter->write('old', 'v', 1);
@@ -114,7 +121,8 @@ final class FilesystemAdapterTest extends TestCase
         self::assertSame('v', $adapter->read('keep'));
     }
 
-    public function testCompressionRoundTrip(): void
+    #[Test]
+    public function compressionRoundTrip(): void
     {
         $adapter = new FilesystemAdapter($this->directory, codec: new PayloadCodec(compressor: new ZlibCompressor(threshold: 10)));
         $payload = str_repeat('compressible ', 500);
@@ -124,7 +132,8 @@ final class FilesystemAdapterTest extends TestCase
         self::assertLessThan(strlen($payload), (int) filesize($this->pathOf('big', 2)));
     }
 
-    public function testStatsCountOwnEntries(): void
+    #[Test]
+    public function statsCountOwnEntries(): void
     {
         $adapter = new FilesystemAdapter($this->directory);
         $adapter->write('a', 1);
@@ -153,14 +162,16 @@ final class FilesystemAdapterTest extends TestCase
      * @param array<string, int> $options
      */
     #[DataProvider('invalidOptions')]
-    public function testInvalidOptionsFailFast(array $options): void
+    #[Test]
+    public function invalidOptionsFailFast(array $options): void
     {
         $this->expectException(ConfigurationException::class);
 
         new FilesystemAdapter($this->directory, new FilesystemOptions(...$options));
     }
 
-    public function testEmptyDirectoryIsRejected(): void
+    #[Test]
+    public function emptyDirectoryIsRejected(): void
     {
         $this->expectException(ConfigurationException::class);
 

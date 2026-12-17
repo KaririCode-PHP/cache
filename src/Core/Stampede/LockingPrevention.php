@@ -47,7 +47,7 @@ final class LockingPrevention implements StampedePrevention
         private readonly float $lockDuration = 10.0,
     ) {
         if (!is_finite($lockDuration) || $lockDuration <= 0.0) {
-            throw ConfigurationException::invalidOption(option: 'lockDuration', constraint: 'must be a finite number > 0');
+            throw ConfigurationException::notPositive('lockDuration');
         }
     }
 

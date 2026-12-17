@@ -9,6 +9,7 @@ use KaririCode\Cache\Core\Tag\TagAwareCache;
 use KaririCode\Cache\Exception\ConfigurationException;
 use KaririCode\Cache\Exception\InvalidKeyException;
 use KaririCode\Cache\ValueObject\TaggedEntry;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -16,7 +17,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class TagAwareCacheRegressionTest extends TestCase
 {
-    public function testUserArrayShapedLikeTheOldEnvelopeIsReturnedUntouched(): void
+    #[Test]
+    public function userArrayShapedLikeTheOldEnvelopeIsReturnedUntouched(): void
     {
         $cache = new TagAwareCache(new ArrayAdapter());
         $value = ['value' => 'x', 'tag_versions' => []];
@@ -26,7 +28,8 @@ final class TagAwareCacheRegressionTest extends TestCase
         self::assertSame($value, $cache->get('arr'));
     }
 
-    public function testLosingTheTagVersionInvalidatesInsteadOfResurrecting(): void
+    #[Test]
+    public function losingTheTagVersionInvalidatesInsteadOfResurrecting(): void
     {
         $adapter = new ArrayAdapter();
         $cache = new TagAwareCache($adapter);
@@ -38,7 +41,8 @@ final class TagAwareCacheRegressionTest extends TestCase
         self::assertNull($cache->get('post:1'));
     }
 
-    public function testInvalidationDuringComputationWins(): void
+    #[Test]
+    public function invalidationDuringComputationWins(): void
     {
         $cache = new TagAwareCache(new ArrayAdapter());
 
@@ -51,7 +55,8 @@ final class TagAwareCacheRegressionTest extends TestCase
         self::assertNull($cache->get('report'), 'versions are captured before the factory runs');
     }
 
-    public function testEveryInvalidationWritesADistinctVersion(): void
+    #[Test]
+    public function everyInvalidationWritesADistinctVersion(): void
     {
         $adapter = new ArrayAdapter();
         $cache = new TagAwareCache($adapter);
@@ -65,7 +70,8 @@ final class TagAwareCacheRegressionTest extends TestCase
         self::assertCount(20, array_unique($versions));
     }
 
-    public function testCachedNullIsAHit(): void
+    #[Test]
+    public function cachedNullIsAHit(): void
     {
         $cache = new TagAwareCache(new ArrayAdapter());
         $cache->setTagged('n', null, ['t']);
@@ -78,7 +84,8 @@ final class TagAwareCacheRegressionTest extends TestCase
         self::assertSame('default', $cache->get('n', 'default'));
     }
 
-    public function testRememberStaleStoresOneEnvelopeWithoutSidecarKeys(): void
+    #[Test]
+    public function rememberStaleStoresOneEnvelopeWithoutSidecarKeys(): void
     {
         $adapter = new ArrayAdapter();
         $cache = new TagAwareCache($adapter);
@@ -88,14 +95,16 @@ final class TagAwareCacheRegressionTest extends TestCase
         self::assertNull($adapter->read('s:__fresh'));
     }
 
-    public function testInvalidStaleWindowIsRejected(): void
+    #[Test]
+    public function invalidStaleWindowIsRejected(): void
     {
         $this->expectException(ConfigurationException::class);
 
         (new TagAwareCache(new ArrayAdapter()))->rememberStale('s', static fn(): int => 1, 10, 5);
     }
 
-    public function testReservedInternalPrefixIsRejected(): void
+    #[Test]
+    public function reservedInternalPrefixIsRejected(): void
     {
         $this->expectException(InvalidKeyException::class);
         $this->expectExceptionCode(InvalidKeyException::RESERVED_PREFIX);
@@ -103,7 +112,8 @@ final class TagAwareCacheRegressionTest extends TestCase
         (new TagAwareCache(new ArrayAdapter()))->set('__tag_version:x', 1);
     }
 
-    public function testNumericStringKeysInSetMultiple(): void
+    #[Test]
+    public function numericStringKeysInSetMultiple(): void
     {
         $cache = new TagAwareCache(new ArrayAdapter());
 

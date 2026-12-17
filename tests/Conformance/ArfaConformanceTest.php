@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Tests\Conformance;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -57,7 +58,8 @@ final class ArfaConformanceTest extends TestCase
         return $files;
     }
 
-    public function testEveryFileDeclaresStrictTypesAndOneType(): void
+    #[Test]
+    public function everyFileDeclaresStrictTypesAndOneType(): void
     {
         foreach (self::sourceFiles() as $file) {
             $code = (string) file_get_contents($file);
@@ -67,7 +69,8 @@ final class ArfaConformanceTest extends TestCase
         }
     }
 
-    public function testEveryFileCarriesTheRequiredDocblockTags(): void
+    #[Test]
+    public function everyFileCarriesTheRequiredDocblockTags(): void
     {
         foreach (self::sourceFiles() as $file) {
             $code = (string) file_get_contents($file);
@@ -78,7 +81,8 @@ final class ArfaConformanceTest extends TestCase
         }
     }
 
-    public function testNoForbiddenPatterns(): void
+    #[Test]
+    public function noForbiddenPatterns(): void
     {
         foreach (self::sourceFiles() as $file) {
             $code = (string) file_get_contents($file);
@@ -89,7 +93,8 @@ final class ArfaConformanceTest extends TestCase
         }
     }
 
-    public function testConcreteClassesAreFinalAndEnumsArePure(): void
+    #[Test]
+    public function concreteClassesAreFinalAndEnumsArePure(): void
     {
         foreach (self::sourceFiles() as $file) {
             $code = (string) file_get_contents($file);
@@ -111,7 +116,8 @@ final class ArfaConformanceTest extends TestCase
         }
     }
 
-    public function testSectionMarkersAreExactly72Characters(): void
+    #[Test]
+    public function sectionMarkersAreExactly72Characters(): void
     {
         $root = dirname(__DIR__, 2);
         $checked = 0;
@@ -138,7 +144,8 @@ final class ArfaConformanceTest extends TestCase
         self::assertGreaterThan(0, $checked);
     }
 
-    public function testComposerDeclaresConformanceAndCouplesOnlyThroughContractAndPsr(): void
+    #[Test]
+    public function composerDeclaresConformanceAndCouplesOnlyThroughContractAndPsr(): void
     {
         /** @var array{require: array<string, string>, extra: array{kariricode: array{spec: string, arfa: array{version: string, level: int}, asvs: array{version: string, level: int}, "error-code-range": string}}} $composer */
         $composer = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/composer.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -148,7 +155,7 @@ final class ArfaConformanceTest extends TestCase
             self::assertMatchesRegularExpression('#^(php|kariricode/contract|psr/[a-z-]+)$#', $package);
         }
 
-        self::assertSame('4.6.0', $composer['extra']['kariricode']['spec']);
+        self::assertSame('4.8.1', $composer['extra']['kariricode']['spec']);
         self::assertSame(['version' => '1.3', 'level' => 1], $composer['extra']['kariricode']['arfa']);
         self::assertSame('5.0', $composer['extra']['kariricode']['asvs']['version']);
         self::assertSame('8600–8699', $composer['extra']['kariricode']['error-code-range']);

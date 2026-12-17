@@ -51,7 +51,7 @@ final class LfuPolicy implements EvictionPolicy
         public readonly int $capacity = 10_000,
     ) {
         if ($capacity < 0) {
-            throw ConfigurationException::invalidOption(option: 'capacity', constraint: 'must be >= 0 (0 = unbounded)');
+            throw ConfigurationException::belowMinimum(option: 'capacity', minimum: 0);
         }
     }
 

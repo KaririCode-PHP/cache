@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\Core\Eviction;
 
 use KaririCode\Cache\Core\Eviction\FifoPolicy;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class FifoPolicyTest extends TestCase
@@ -16,7 +17,8 @@ final class FifoPolicyTest extends TestCase
         $this->fifo = new FifoPolicy();
     }
 
-    public function testEvictFromEmptyReturnsEmpty(): void
+    #[Test]
+    public function evictFromEmptyReturnsEmpty(): void
     {
         $result = $this->fifo->evict();
 
@@ -24,7 +26,8 @@ final class FifoPolicyTest extends TestCase
         self::assertNull($result->evictedKey);
     }
 
-    public function testInsertionTracksCount(): void
+    #[Test]
+    public function insertionTracksCount(): void
     {
         $this->fifo->recordInsertion('a');
         $this->fifo->recordInsertion('b');
@@ -32,7 +35,8 @@ final class FifoPolicyTest extends TestCase
         self::assertSame(2, $this->fifo->count());
     }
 
-    public function testEvictsOldestFirst(): void
+    #[Test]
+    public function evictsOldestFirst(): void
     {
         $this->fifo->recordInsertion('first');
         $this->fifo->recordInsertion('second');
@@ -45,7 +49,8 @@ final class FifoPolicyTest extends TestCase
         self::assertSame(2, $this->fifo->count());
     }
 
-    public function testAccessDoesNotAffectOrder(): void
+    #[Test]
+    public function accessDoesNotAffectOrder(): void
     {
         $this->fifo->recordInsertion('a');
         $this->fifo->recordInsertion('b');
@@ -58,7 +63,8 @@ final class FifoPolicyTest extends TestCase
         self::assertSame('a', $result->evictedKey);
     }
 
-    public function testRemovalUpdatesCount(): void
+    #[Test]
+    public function removalUpdatesCount(): void
     {
         $this->fifo->recordInsertion('a');
         $this->fifo->recordInsertion('b');
@@ -67,7 +73,8 @@ final class FifoPolicyTest extends TestCase
         self::assertSame(1, $this->fifo->count());
     }
 
-    public function testEvictSkipsRemovedKeys(): void
+    #[Test]
+    public function evictSkipsRemovedKeys(): void
     {
         $this->fifo->recordInsertion('a');
         $this->fifo->recordInsertion('b');
@@ -79,7 +86,8 @@ final class FifoPolicyTest extends TestCase
         self::assertSame('b', $result->evictedKey);
     }
 
-    public function testDuplicateInsertionIsIdempotent(): void
+    #[Test]
+    public function duplicateInsertionIsIdempotent(): void
     {
         $this->fifo->recordInsertion('a');
         $this->fifo->recordInsertion('a');
@@ -87,7 +95,8 @@ final class FifoPolicyTest extends TestCase
         self::assertSame(1, $this->fifo->count());
     }
 
-    public function testClearResetsState(): void
+    #[Test]
+    public function clearResetsState(): void
     {
         $this->fifo->recordInsertion('a');
         $this->fifo->recordInsertion('b');
@@ -97,7 +106,8 @@ final class FifoPolicyTest extends TestCase
         self::assertFalse($this->fifo->evict()->success);
     }
 
-    public function testFullEvictionCycle(): void
+    #[Test]
+    public function fullEvictionCycle(): void
     {
         $this->fifo->recordInsertion('a');
         $this->fifo->recordInsertion('b');
@@ -114,7 +124,8 @@ final class FifoPolicyTest extends TestCase
         self::assertSame(0, $this->fifo->count());
     }
 
-    public function testNameReturnsFifo(): void
+    #[Test]
+    public function nameReturnsFifo(): void
     {
         self::assertSame('fifo', $this->fifo->name());
     }

@@ -11,6 +11,7 @@ use KaririCode\Cache\Core\Stampede\NullPrevention;
 use KaririCode\Cache\Exception\ConfigurationException;
 use KaririCode\Cache\Tests\Fixture\TtlRecordingAdapter;
 use KaririCode\Cache\ValueObject\CacheEntry;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class LayeredCacheTest extends TestCase
@@ -26,7 +27,8 @@ final class LayeredCacheTest extends TestCase
         $this->cache = (new LayeredCache())->addLayer($this->l1, 60)->addLayer($this->l2, 3600);
     }
 
-    public function testWriteThroughStoresTheSameEnvelopeInEveryLayer(): void
+    #[Test]
+    public function writeThroughStoresTheSameEnvelopeInEveryLayer(): void
     {
         $this->cache->set('key', 'value');
 
@@ -35,7 +37,8 @@ final class LayeredCacheTest extends TestCase
         self::assertSame(2, $this->cache->layerCount());
     }
 
-    public function testHitInSlowLayerIsPromoted(): void
+    #[Test]
+    public function hitInSlowLayerIsPromoted(): void
     {
         $this->l2->write('slow', CacheEntry::withTtl('l2_value', null, microtime(true)));
 
@@ -43,7 +46,8 @@ final class LayeredCacheTest extends TestCase
         self::assertSame('l2_value', self::entry($this->l1, 'slow')->value);
     }
 
-    public function testRawValuesWrittenByOtherClientsAreReturnedAndPromoted(): void
+    #[Test]
+    public function rawValuesWrittenByOtherClientsAreReturnedAndPromoted(): void
     {
         $this->l2->write('raw', 'plain');
 
@@ -51,7 +55,8 @@ final class LayeredCacheTest extends TestCase
         self::assertSame('plain', $this->l1->read('raw'));
     }
 
-    public function testPromotionNeverExtendsTheRemainingLifetime(): void
+    #[Test]
+    public function promotionNeverExtendsTheRemainingLifetime(): void
     {
         $fast = new TtlRecordingAdapter();
         $slow = new ArrayAdapter();
@@ -69,7 +74,8 @@ final class LayeredCacheTest extends TestCase
         self::assertLessThanOrEqual(5, $ttls[0]);
     }
 
-    public function testExpiredLogicalEntryIsNotPromoted(): void
+    #[Test]
+    public function expiredLogicalEntryIsNotPromoted(): void
     {
         $fast = new TtlRecordingAdapter();
         $slow = new ArrayAdapter();
@@ -82,7 +88,8 @@ final class LayeredCacheTest extends TestCase
         self::assertSame([], $fast->ttlsFor('k'));
     }
 
-    public function testExplicitTtlIsWrittenUnchangedToEveryLayer(): void
+    #[Test]
+    public function explicitTtlIsWrittenUnchangedToEveryLayer(): void
     {
         $fast = new TtlRecordingAdapter();
         $slow = new TtlRecordingAdapter();
@@ -95,7 +102,8 @@ final class LayeredCacheTest extends TestCase
         }
     }
 
-    public function testLayerTtlJitterOnlyShortens(): void
+    #[Test]
+    public function layerTtlJitterOnlyShortens(): void
     {
         $fast = new TtlRecordingAdapter();
         $cache = (new LayeredCache())->addLayer($fast, 1000);
@@ -109,7 +117,8 @@ final class LayeredCacheTest extends TestCase
         }
     }
 
-    public function testCachedNullIsAHitInsteadOfTheDefault(): void
+    #[Test]
+    public function cachedNullIsAHitInsteadOfTheDefault(): void
     {
         $this->cache->set('n', null);
 
@@ -117,7 +126,8 @@ final class LayeredCacheTest extends TestCase
         self::assertTrue($this->cache->has('n'));
     }
 
-    public function testDeleteClearAndZeroTtl(): void
+    #[Test]
+    public function deleteClearAndZeroTtl(): void
     {
         $this->cache->set('a', 1);
         $this->cache->set('b', 2);
@@ -133,7 +143,8 @@ final class LayeredCacheTest extends TestCase
         self::assertFalse($this->cache->has('c'));
     }
 
-    public function testRememberComputesOnceAndStoresInAllLayers(): void
+    #[Test]
+    public function rememberComputesOnceAndStoresInAllLayers(): void
     {
         $calls = 0;
         $factory = static function () use (&$calls): int {
@@ -148,7 +159,8 @@ final class LayeredCacheTest extends TestCase
         self::assertSame(42, self::entry($this->l2, 'computed')->value);
     }
 
-    public function testRememberStaleUsesTheFreshWindowAsLogicalExpiry(): void
+    #[Test]
+    public function rememberStaleUsesTheFreshWindowAsLogicalExpiry(): void
     {
         $cache = (new LayeredCache(new NullPrevention()))->addLayer($this->l1);
 
@@ -159,7 +171,8 @@ final class LayeredCacheTest extends TestCase
         self::assertLessThanOrEqual(2.01, $entry->expiresAt - microtime(true));
     }
 
-    public function testRememberStaleRecomputesWhenTheStrategySaysSo(): void
+    #[Test]
+    public function rememberStaleRecomputesWhenTheStrategySaysSo(): void
     {
         $always = new class implements StampedePrevention {
             public function shouldRecompute(string $key, float $currentTime, float $expiryTime, float $delta): bool
@@ -182,21 +195,24 @@ final class LayeredCacheTest extends TestCase
         self::assertSame(2, $cache->rememberStale('s', $factory, 1, 60));
     }
 
-    public function testInvalidStaleWindowIsRejected(): void
+    #[Test]
+    public function invalidStaleWindowIsRejected(): void
     {
         $this->expectException(ConfigurationException::class);
 
         $this->cache->rememberStale('s', static fn(): int => 1, 60, 10);
     }
 
-    public function testInvalidLayerTtlIsRejected(): void
+    #[Test]
+    public function invalidLayerTtlIsRejected(): void
     {
         $this->expectException(ConfigurationException::class);
 
         (new LayeredCache())->addLayer(new ArrayAdapter(), 0);
     }
 
-    public function testNumericStringKeysInSetMultiple(): void
+    #[Test]
+    public function numericStringKeysInSetMultiple(): void
     {
         self::assertTrue($this->cache->setMultiple(['1' => 'one', 'two' => 2]));
         self::assertSame(['1' => 'one', 'two' => 2], $this->cache->getMultiple(['1', 'two']));

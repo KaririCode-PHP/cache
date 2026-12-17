@@ -10,6 +10,7 @@ use KaririCode\Cache\Core\Eviction\LfuPolicy;
 use KaririCode\Cache\Core\Eviction\LruPolicy;
 use KaririCode\Cache\Core\Eviction\SievePolicy;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,7 +33,8 @@ final class EvictionPolicyInvariantTest extends TestCase
      * @param \Closure(): EvictionPolicy $make
      */
     #[DataProvider('policies')]
-    public function testRandomOperationsKeepTheTrackedSetConsistent(\Closure $make): void
+    #[Test]
+    public function randomOperationsKeepTheTrackedSetConsistent(\Closure $make): void
     {
         mt_srand(20260930);
         $policy = $make();
@@ -78,7 +80,8 @@ final class EvictionPolicyInvariantTest extends TestCase
         self::assertSame($expected, $drained, 'every tracked key is evicted exactly once');
     }
 
-    public function testLfuStillEvictsAfterTheLeastUsedKeyIsRemoved(): void
+    #[Test]
+    public function lfuStillEvictsAfterTheLeastUsedKeyIsRemoved(): void
     {
         $lfu = new LfuPolicy();
         $lfu->recordInsertion('a');
@@ -93,7 +96,8 @@ final class EvictionPolicyInvariantTest extends TestCase
         self::assertSame('b', $lfu->evict()->evictedKey);
     }
 
-    public function testFifoTreatsAReinsertedKeyAsTheNewest(): void
+    #[Test]
+    public function fifoTreatsAReinsertedKeyAsTheNewest(): void
     {
         $fifo = new FifoPolicy();
         foreach (['a', 'b', 'c'] as $key) {
@@ -106,7 +110,8 @@ final class EvictionPolicyInvariantTest extends TestCase
         self::assertSame('b', $fifo->evict()->evictedKey);
     }
 
-    public function testSieveEvictsTheEntryAtTheHandWhenEverythingWasVisited(): void
+    #[Test]
+    public function sieveEvictsTheEntryAtTheHandWhenEverythingWasVisited(): void
     {
         $sieve = new SievePolicy();
         foreach (['a', 'b', 'c', 'd'] as $key) {

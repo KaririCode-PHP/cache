@@ -11,12 +11,14 @@ use KaririCode\Cache\Exception\CacheException;
 use KaririCode\Cache\ValueObject\CacheEntry;
 use KaririCode\Cache\ValueObject\TaggedEntry;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 #[Group('security')]
 final class SerializerSafetyTest extends TestCase
 {
-    public function testAllowlistAlwaysAdmitsThePackageEnvelopes(): void
+    #[Test]
+    public function allowlistAlwaysAdmitsThePackageEnvelopes(): void
     {
         $serializer = new PhpSerializer(allowedClasses: []);
 
@@ -28,14 +30,16 @@ final class SerializerSafetyTest extends TestCase
         self::assertInstanceOf(TaggedEntry::class, $tagged);
     }
 
-    public function testClassesOutsideTheAllowlistStayIncomplete(): void
+    #[Test]
+    public function classesOutsideTheAllowlistStayIncomplete(): void
     {
         $serializer = new PhpSerializer(allowedClasses: []);
 
         self::assertInstanceOf(\__PHP_Incomplete_Class::class, $serializer->unserialize(serialize(new \ArrayObject())));
     }
 
-    public function testMalformedPayloadRaisesInsteadOfWarning(): void
+    #[Test]
+    public function malformedPayloadRaisesInsteadOfWarning(): void
     {
         $this->expectException(CacheException::class);
         $this->expectExceptionCode(BackendException::SERIALIZATION_FAILED);
@@ -43,7 +47,8 @@ final class SerializerSafetyTest extends TestCase
         (new PhpSerializer())->unserialize('this is not serialized');
     }
 
-    public function testUnserializableValueRaisesSerializationFailed(): void
+    #[Test]
+    public function unserializableValueRaisesSerializationFailed(): void
     {
         $this->expectException(CacheException::class);
         $this->expectExceptionCode(BackendException::SERIALIZATION_FAILED);
@@ -51,12 +56,14 @@ final class SerializerSafetyTest extends TestCase
         (new PhpSerializer())->serialize(static fn(): int => 1);
     }
 
-    public function testSerializedFalseIsNotMistakenForFailure(): void
+    #[Test]
+    public function serializedFalseIsNotMistakenForFailure(): void
     {
         self::assertFalse((new PhpSerializer())->unserialize(serialize(false)));
     }
 
-    public function testIgbinaryRoundTripAndMalformedPayload(): void
+    #[Test]
+    public function igbinaryRoundTripAndMalformedPayload(): void
     {
         if (!extension_loaded('igbinary')) {
             self::markTestSkipped('ext-igbinary not loaded');

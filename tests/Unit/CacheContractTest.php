@@ -13,6 +13,7 @@ use KaririCode\Cache\Exception\InvalidKeyException;
 use KaririCode\Cache\Tests\Fixture\FlakyAdapter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -63,7 +64,8 @@ final class CacheContractTest extends TestCase
      */
     #[DataProvider('keyedOperations')]
     #[Group('security')]
-    public function testEveryKeyedOperationValidatesTheKey(\Closure $factory, string $operationName, \Closure $operation): void
+    #[Test]
+    public function everyKeyedOperationValidatesTheKey(\Closure $factory, string $operationName, \Closure $operation): void
     {
         $this->expectException(InvalidKeyException::class);
 
@@ -74,7 +76,8 @@ final class CacheContractTest extends TestCase
      * @param \Closure(): CacheContract $factory
      */
     #[DataProvider('caches')]
-    public function testZeroAndNegativeTtlDeleteTheEntryAndSucceed(\Closure $factory): void
+    #[Test]
+    public function zeroAndNegativeTtlDeleteTheEntryAndSucceed(\Closure $factory): void
     {
         $cache = $factory();
 
@@ -93,7 +96,8 @@ final class CacheContractTest extends TestCase
      * @param \Closure(): CacheContract $factory
      */
     #[DataProvider('caches')]
-    public function testRememberWithZeroTtlComputesWithoutStoring(\Closure $factory): void
+    #[Test]
+    public function rememberWithZeroTtlComputesWithoutStoring(\Closure $factory): void
     {
         $cache = $factory();
         $cache->set('k', 'old');
@@ -107,7 +111,8 @@ final class CacheContractTest extends TestCase
      * @param \Closure(): CacheContract $factory
      */
     #[DataProvider('caches')]
-    public function testDefaultsApplyOnlyToMisses(\Closure $factory): void
+    #[Test]
+    public function defaultsApplyOnlyToMisses(\Closure $factory): void
     {
         $cache = $factory();
         $cache->set('k', 'stored');
@@ -130,7 +135,8 @@ final class CacheContractTest extends TestCase
      * @param \Closure(FlakyAdapter): CacheContract $factory
      */
     #[DataProvider('cachesOverAFlakyBackend')]
-    public function testBatchOperationsReportAPartialFailureAndStillTryEveryKey(\Closure $factory): void
+    #[Test]
+    public function batchOperationsReportAPartialFailureAndStillTryEveryKey(\Closure $factory): void
     {
         $cache = $factory(new FlakyAdapter());
 
@@ -147,7 +153,8 @@ final class CacheContractTest extends TestCase
         self::assertTrue($cache->deleteMultiple(['ok-3']));
     }
 
-    public function testTagInvalidationReportsAFailedVersionWrite(): void
+    #[Test]
+    public function tagInvalidationReportsAFailedVersionWrite(): void
     {
         $cache = new TagAwareCache(new FlakyAdapter());
 
@@ -157,7 +164,8 @@ final class CacheContractTest extends TestCase
     }
 
     #[Group('security')]
-    public function testTagsFollowTheKeyRules(): void
+    #[Test]
+    public function tagsFollowTheKeyRules(): void
     {
         $cache = new TagAwareCache(new ArrayAdapter());
 
@@ -171,7 +179,8 @@ final class CacheContractTest extends TestCase
         }
     }
 
-    public function testLayersAreAllWrittenRemovedAndFlushedEvenWhenOneFails(): void
+    #[Test]
+    public function layersAreAllWrittenRemovedAndFlushedEvenWhenOneFails(): void
     {
         foreach ([true, false] as $flakyFirst) {
             $reliable = new ArrayAdapter();

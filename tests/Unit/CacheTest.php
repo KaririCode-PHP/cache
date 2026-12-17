@@ -9,6 +9,7 @@ use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Eviction\SievePolicy;
 use KaririCode\Cache\Core\Stampede\XFetchPrevention;
 use KaririCode\Cache\Exception\InvalidKeyException;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class CacheTest extends TestCase
@@ -24,19 +25,22 @@ final class CacheTest extends TestCase
         );
     }
 
-    public function testGetAndSet(): void
+    #[Test]
+    public function getAndSet(): void
     {
         $this->cache->set('greeting', 'hello');
 
         self::assertSame('hello', $this->cache->get('greeting'));
     }
 
-    public function testGetReturnsDefaultOnMiss(): void
+    #[Test]
+    public function getReturnsDefaultOnMiss(): void
     {
         self::assertSame('fallback', $this->cache->get('missing', 'fallback'));
     }
 
-    public function testDelete(): void
+    #[Test]
+    public function deleteRemovesTheEntry(): void
     {
         $this->cache->set('temp', 'data');
         $this->cache->delete('temp');
@@ -44,7 +48,8 @@ final class CacheTest extends TestCase
         self::assertNull($this->cache->get('temp'));
     }
 
-    public function testHas(): void
+    #[Test]
+    public function hasTellsAStoredKeyFromAMissingOne(): void
     {
         $this->cache->set('exists', true);
 
@@ -52,7 +57,8 @@ final class CacheTest extends TestCase
         self::assertFalse($this->cache->has('nope'));
     }
 
-    public function testClear(): void
+    #[Test]
+    public function clearRemovesEveryEntry(): void
     {
         $this->cache->set('a', 1);
         $this->cache->set('b', 2);
@@ -62,7 +68,8 @@ final class CacheTest extends TestCase
         self::assertFalse($this->cache->has('b'));
     }
 
-    public function testGetMultiple(): void
+    #[Test]
+    public function getMultiple(): void
     {
         $this->cache->set('x', 10);
         $this->cache->set('y', 20);
@@ -74,7 +81,8 @@ final class CacheTest extends TestCase
         self::assertSame(0, $results['z']);
     }
 
-    public function testSetMultiple(): void
+    #[Test]
+    public function setMultiple(): void
     {
         $this->cache->setMultiple(['a' => 1, 'b' => 2]);
 
@@ -82,7 +90,8 @@ final class CacheTest extends TestCase
         self::assertSame(2, $this->cache->get('b'));
     }
 
-    public function testDeleteMultiple(): void
+    #[Test]
+    public function deleteMultiple(): void
     {
         $this->cache->set('a', 1);
         $this->cache->set('b', 2);
@@ -92,7 +101,8 @@ final class CacheTest extends TestCase
         self::assertNull($this->cache->get('b'));
     }
 
-    public function testRememberCachesFactoryResult(): void
+    #[Test]
+    public function rememberCachesFactoryResult(): void
     {
         $callCount = 0;
 
@@ -110,21 +120,24 @@ final class CacheTest extends TestCase
         self::assertSame(1, $callCount);
     }
 
-    public function testInvalidKeyThrowsException(): void
+    #[Test]
+    public function invalidKeyThrowsException(): void
     {
         $this->expectException(InvalidKeyException::class);
 
         $this->cache->get('invalid{key}');
     }
 
-    public function testEmptyKeyThrowsException(): void
+    #[Test]
+    public function emptyKeyThrowsException(): void
     {
         $this->expectException(InvalidKeyException::class);
 
         $this->cache->get('');
     }
 
-    public function testCapacityEviction(): void
+    #[Test]
+    public function capacityEviction(): void
     {
         $smallCache = new Cache(
             adapter: new ArrayAdapter(maxItems: 100),
@@ -150,7 +163,8 @@ final class CacheTest extends TestCase
         self::assertLessThanOrEqual(2, $found);
     }
 
-    public function testUpdateExistingKeyDoesNotInflateEvictionCount(): void
+    #[Test]
+    public function updateExistingKeyDoesNotInflateEvictionCount(): void
     {
         $smallCache = new Cache(
             adapter: new ArrayAdapter(maxItems: 100),
@@ -169,7 +183,8 @@ final class CacheTest extends TestCase
         self::assertSame(3, $smallCache->get('c'));
     }
 
-    public function testComplexDataTypes(): void
+    #[Test]
+    public function complexDataTypes(): void
     {
         $array = ['nested' => ['data' => [1, 2, 3]]];
         $this->cache->set('array', $array);

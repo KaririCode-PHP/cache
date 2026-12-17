@@ -77,7 +77,7 @@ final readonly class CacheServiceProvider implements ServiceProvider
         $registry = $container->get(CacheRegistry::class);
 
         if (!$registry instanceof CacheRegistry) {
-            throw ConfigurationException::invalidOption(option: CacheRegistry::class, constraint: 'the container must resolve it to a CacheRegistry');
+            throw ConfigurationException::registryNotResolved();
         }
 
         return $registry;

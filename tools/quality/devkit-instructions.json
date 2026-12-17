@@ -1,0 +1,22 @@
+{
+    "schema_version": "1.0",
+    "php_version": "8.4.28",
+    "lanes": {
+        "cache-get/jit": {
+            "instructions": 1309352,
+            "ratio": null
+        },
+        "cache-get/opcache": {
+            "instructions": 2841008,
+            "ratio": null
+        },
+        "cache-set/jit": {
+            "instructions": 13674109,
+            "ratio": null
+        },
+        "cache-set/opcache": {
+            "instructions": 16433744,
+            "ratio": null
+        }
+    }
+}

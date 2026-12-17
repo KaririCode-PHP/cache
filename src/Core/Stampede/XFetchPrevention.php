@@ -43,7 +43,7 @@ final readonly class XFetchPrevention implements StampedePrevention
         private Randomizer $randomizer = new Randomizer(),
     ) {
         if (!is_finite($beta) || $beta <= 0.0) {
-            throw ConfigurationException::invalidOption(option: 'beta', constraint: 'must be a finite number > 0');
+            throw ConfigurationException::notPositive('beta');
         }
     }
 

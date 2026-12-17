@@ -13,13 +13,15 @@ use KaririCode\Cache\Integration\Psr6Bridge;
 use KaririCode\Cache\Provider\CacheServiceProvider;
 use KaririCode\Cache\Tests\Fixture\RecordingContainer;
 use KaririCode\Contract\DI\ServiceProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\SimpleCache\CacheInterface;
 
 final class CacheServiceProviderTest extends TestCase
 {
-    public function testRegistersLazilyAndBuildsTheRegistryOnce(): void
+    #[Test]
+    public function registersLazilyAndBuildsTheRegistryOnce(): void
     {
         $built = 0;
         $default = new Cache(new ArrayAdapter());
@@ -43,7 +45,8 @@ final class CacheServiceProviderTest extends TestCase
         self::assertSame(1, $built);
     }
 
-    public function testPsrBindingsWrapTheDefaultStore(): void
+    #[Test]
+    public function psrBindingsWrapTheDefaultStore(): void
     {
         $default = new Cache(new ArrayAdapter());
         $container = new RecordingContainer();

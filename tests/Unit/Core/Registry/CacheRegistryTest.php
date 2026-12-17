@@ -10,11 +10,13 @@ use KaririCode\Cache\Core\Registry\CacheRegistry;
 use KaririCode\Cache\Exception\CacheException;
 use KaririCode\Cache\Exception\ConfigurationException;
 use KaririCode\Cache\Exception\StoreNotFoundException;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class CacheRegistryTest extends TestCase
 {
-    public function testStoreWithoutNameReturnsTheDefaultStore(): void
+    #[Test]
+    public function storeWithoutNameReturnsTheDefaultStore(): void
     {
         $main = new Cache(new ArrayAdapter());
         $registry = (new CacheRegistry(defaultStore: 'main'))->register('main', $main);
@@ -25,7 +27,8 @@ final class CacheRegistryTest extends TestCase
         self::assertSame('value', $main->get('key'));
     }
 
-    public function testNamedStoresAreIsolated(): void
+    #[Test]
+    public function namedStoresAreIsolated(): void
     {
         $registry = (new CacheRegistry())
             ->register('redis', new Cache(new ArrayAdapter()))
@@ -38,7 +41,8 @@ final class CacheRegistryTest extends TestCase
         self::assertSame('file_value', $registry->store('file')->get('key'));
     }
 
-    public function testUnknownStoreHasAStableCode(): void
+    #[Test]
+    public function unknownStoreHasAStableCode(): void
     {
         $this->expectException(CacheException::class);
         $this->expectExceptionCode(StoreNotFoundException::STORE_NOT_REGISTERED);
@@ -46,7 +50,8 @@ final class CacheRegistryTest extends TestCase
         (new CacheRegistry())->register('a', new Cache(new ArrayAdapter()))->store('missing');
     }
 
-    public function testUnregisteredDefaultHasAStableCode(): void
+    #[Test]
+    public function unregisteredDefaultHasAStableCode(): void
     {
         $this->expectException(CacheException::class);
         $this->expectExceptionCode(StoreNotFoundException::STORE_NOT_REGISTERED);
@@ -54,7 +59,8 @@ final class CacheRegistryTest extends TestCase
         (new CacheRegistry(defaultStore: 'missing'))->store();
     }
 
-    public function testHasAndNames(): void
+    #[Test]
+    public function hasAndNames(): void
     {
         $registry = (new CacheRegistry())
             ->register('a', new Cache(new ArrayAdapter()))
@@ -66,7 +72,8 @@ final class CacheRegistryTest extends TestCase
         self::assertSame(['a', '1'], $registry->names());
     }
 
-    public function testClearAllClearsEveryStore(): void
+    #[Test]
+    public function clearAllClearsEveryStore(): void
     {
         $a = new Cache(new ArrayAdapter());
         $b = new Cache(new ArrayAdapter());
@@ -78,7 +85,8 @@ final class CacheRegistryTest extends TestCase
         self::assertNull($b->get('key'));
     }
 
-    public function testEmptyNamesAreRejected(): void
+    #[Test]
+    public function emptyNamesAreRejected(): void
     {
         $this->expectException(ConfigurationException::class);
 

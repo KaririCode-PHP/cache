@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\Core\Eviction;
 
 use KaririCode\Cache\Core\Eviction\LruPolicy;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class LruPolicyTest extends TestCase
@@ -16,12 +17,14 @@ final class LruPolicyTest extends TestCase
         $this->lru = new LruPolicy();
     }
 
-    public function testEvictFromEmptyReturnsEmpty(): void
+    #[Test]
+    public function evictFromEmptyReturnsEmpty(): void
     {
         self::assertFalse($this->lru->evict()->success);
     }
 
-    public function testEvictsLeastRecentlyUsed(): void
+    #[Test]
+    public function evictsLeastRecentlyUsed(): void
     {
         $this->lru->recordInsertion('a');
         $this->lru->recordInsertion('b');
@@ -33,7 +36,8 @@ final class LruPolicyTest extends TestCase
         self::assertSame('a', $result->evictedKey);
     }
 
-    public function testAccessMovesToHead(): void
+    #[Test]
+    public function accessMovesToHead(): void
     {
         $this->lru->recordInsertion('a');
         $this->lru->recordInsertion('b');
@@ -47,7 +51,8 @@ final class LruPolicyTest extends TestCase
         self::assertSame('b', $result->evictedKey);
     }
 
-    public function testReinsertionMovesToHead(): void
+    #[Test]
+    public function reinsertionMovesToHead(): void
     {
         $this->lru->recordInsertion('a');
         $this->lru->recordInsertion('b');
@@ -59,7 +64,8 @@ final class LruPolicyTest extends TestCase
         self::assertSame('b', $result->evictedKey);
     }
 
-    public function testRemovalUpdatesCount(): void
+    #[Test]
+    public function removalUpdatesCount(): void
     {
         $this->lru->recordInsertion('a');
         $this->lru->recordInsertion('b');
@@ -68,7 +74,8 @@ final class LruPolicyTest extends TestCase
         self::assertSame(1, $this->lru->count());
     }
 
-    public function testClearResetsState(): void
+    #[Test]
+    public function clearResetsState(): void
     {
         $this->lru->recordInsertion('a');
         $this->lru->clear();
@@ -77,7 +84,8 @@ final class LruPolicyTest extends TestCase
         self::assertFalse($this->lru->evict()->success);
     }
 
-    public function testFullEvictionCycle(): void
+    #[Test]
+    public function fullEvictionCycle(): void
     {
         $this->lru->recordInsertion('a');
         $this->lru->recordInsertion('b');
@@ -93,21 +101,24 @@ final class LruPolicyTest extends TestCase
         self::assertSame(['a', 'b', 'c'], $evicted);
     }
 
-    public function testAccessNonexistentKeyIsNoop(): void
+    #[Test]
+    public function accessNonexistentKeyIsNoop(): void
     {
         $this->lru->recordAccess('nonexistent');
 
         self::assertSame(0, $this->lru->count());
     }
 
-    public function testRemoveNonexistentKeyIsNoop(): void
+    #[Test]
+    public function removeNonexistentKeyIsNoop(): void
     {
         $this->lru->recordRemoval('nonexistent');
 
         self::assertSame(0, $this->lru->count());
     }
 
-    public function testNameReturnsLru(): void
+    #[Test]
+    public function nameReturnsLru(): void
     {
         self::assertSame('lru', $this->lru->name());
     }

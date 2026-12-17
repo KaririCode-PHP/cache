@@ -14,6 +14,7 @@ use KaririCode\Cache\Exception\BackendException;
 use KaririCode\Cache\Integration\Psr16Bridge;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\SimpleCache\CacheException as PsrCacheException;
 use Psr\SimpleCache\CacheInterface;
@@ -41,7 +42,8 @@ final class Psr16ConformanceTest extends TestCase
      * @param \Closure(): CacheInterface $make
      */
     #[DataProvider('pools')]
-    public function testSetGetHasDelete(\Closure $make): void
+    #[Test]
+    public function setGetHasDelete(\Closure $make): void
     {
         $cache = $make();
 
@@ -57,7 +59,8 @@ final class Psr16ConformanceTest extends TestCase
      * @param \Closure(): CacheInterface $make
      */
     #[DataProvider('pools')]
-    public function testCachedNullIsReturnedInsteadOfTheDefault(\Closure $make): void
+    #[Test]
+    public function cachedNullIsReturnedInsteadOfTheDefault(\Closure $make): void
     {
         $cache = $make();
         $cache->set('null', null);
@@ -70,7 +73,8 @@ final class Psr16ConformanceTest extends TestCase
      * @param \Closure(): CacheInterface $make
      */
     #[DataProvider('pools')]
-    public function testZeroOrNegativeTtlDeletes(\Closure $make): void
+    #[Test]
+    public function zeroOrNegativeTtlDeletes(\Closure $make): void
     {
         $cache = $make();
 
@@ -85,7 +89,8 @@ final class Psr16ConformanceTest extends TestCase
      * @param \Closure(): CacheInterface $make
      */
     #[DataProvider('pools')]
-    public function testDateIntervalTtlIsHonoured(\Closure $make): void
+    #[Test]
+    public function dateIntervalTtlIsHonoured(\Closure $make): void
     {
         $cache = $make();
         $cache->set('k', 'v', new \DateInterval('PT1S'));
@@ -99,7 +104,8 @@ final class Psr16ConformanceTest extends TestCase
      * @param \Closure(): CacheInterface $make
      */
     #[DataProvider('pools')]
-    public function testMultipleOperations(\Closure $make): void
+    #[Test]
+    public function multipleOperations(\Closure $make): void
     {
         $cache = $make();
 
@@ -125,7 +131,8 @@ final class Psr16ConformanceTest extends TestCase
     }
 
     #[DataProvider('reservedKeys')]
-    public function testIllegalKeysRaiseThePsrInvalidArgumentException(string $key): void
+    #[Test]
+    public function illegalKeysRaiseThePsrInvalidArgumentException(string $key): void
     {
         $cache = new Psr16Bridge(new Cache(new ArrayAdapter()));
 
@@ -147,7 +154,8 @@ final class Psr16ConformanceTest extends TestCase
         }
     }
 
-    public function testLegalKeysOfTheMinimumSetAreAccepted(): void
+    #[Test]
+    public function legalKeysOfTheMinimumSetAreAccepted(): void
     {
         $cache = new Psr16Bridge(new Cache(new ArrayAdapter()));
         $key = str_repeat('Az09_.', 10) . 'abcd';     // 64 characters
@@ -156,7 +164,8 @@ final class Psr16ConformanceTest extends TestCase
         self::assertSame(1, $cache->get($key));
     }
 
-    public function testBackendFailuresRaiseThePsrCacheException(): void
+    #[Test]
+    public function backendFailuresRaiseThePsrCacheException(): void
     {
         $failing = new class implements CacheAdapter {
             public function read(string $key): mixed

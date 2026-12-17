@@ -6,6 +6,7 @@ namespace KaririCode\Cache\Tests\Unit\Core\Tag;
 
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Tag\TagAwareCache;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class TagAwareCacheTest extends TestCase
@@ -17,14 +18,16 @@ final class TagAwareCacheTest extends TestCase
         $this->cache = new TagAwareCache(new ArrayAdapter(maxItems: 100));
     }
 
-    public function testSetTaggedAndGetReturnsValue(): void
+    #[Test]
+    public function setTaggedAndGetReturnsValue(): void
     {
         $this->cache->setTagged('user.42.profile', ['name' => 'Walmir'], ['user.42'], 60);
 
         self::assertSame(['name' => 'Walmir'], $this->cache->get('user.42.profile'));
     }
 
-    public function testInvalidateTagCausesReadMiss(): void
+    #[Test]
+    public function invalidateTagCausesReadMiss(): void
     {
         $this->cache->setTagged('user.42.profile', 'data', ['user.42']);
         $this->cache->setTagged('user.42.posts', 'posts', ['user.42']);
@@ -35,7 +38,8 @@ final class TagAwareCacheTest extends TestCase
         self::assertNull($this->cache->get('user.42.posts'));
     }
 
-    public function testUntaggedEntrySurvivesTagInvalidation(): void
+    #[Test]
+    public function untaggedEntrySurvivesTagInvalidation(): void
     {
         $this->cache->set('global.config', 'value');
         $this->cache->setTagged('user.1', 'data', ['users']);
@@ -46,7 +50,8 @@ final class TagAwareCacheTest extends TestCase
         self::assertNull($this->cache->get('user.1'));
     }
 
-    public function testMultipleTagsAllMustBeValid(): void
+    #[Test]
+    public function multipleTagsAllMustBeValid(): void
     {
         $this->cache->setTagged('key', 'value', ['tag_a', 'tag_b']);
 
@@ -58,7 +63,8 @@ final class TagAwareCacheTest extends TestCase
         self::assertNull($this->cache->get('key'));
     }
 
-    public function testRememberWithTags(): void
+    #[Test]
+    public function rememberWithTags(): void
     {
         $called = 0;
 
@@ -89,7 +95,8 @@ final class TagAwareCacheTest extends TestCase
         self::assertSame(2, $called);
     }
 
-    public function testClearRemovesEverything(): void
+    #[Test]
+    public function clearRemovesEverything(): void
     {
         $this->cache->setTagged('a', 1, ['tag1']);
         $this->cache->set('b', 2);

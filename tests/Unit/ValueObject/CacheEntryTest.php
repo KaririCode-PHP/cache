@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\ValueObject;
 
 use KaririCode\Cache\ValueObject\CacheEntry;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class CacheEntryTest extends TestCase
 {
-    public function testConstructionWithAllFields(): void
+    #[Test]
+    public function constructionWithAllFields(): void
     {
         $entry = new CacheEntry(
             value: 'test',
@@ -26,7 +28,8 @@ final class CacheEntryTest extends TestCase
         self::assertSame(['user', 'profile'], $entry->tags);
     }
 
-    public function testWithTtlFactorySetsExpiry(): void
+    #[Test]
+    public function withTtlFactorySetsExpiry(): void
     {
         $before = microtime(true);
         $entry = CacheEntry::withTtl('value', 60, microtime(true));
@@ -39,21 +42,24 @@ final class CacheEntryTest extends TestCase
         self::assertEqualsWithDelta($entry->createdAt + 60, $entry->expiresAt, 0.1);
     }
 
-    public function testWithTtlNullMeansNoExpiry(): void
+    #[Test]
+    public function withTtlNullMeansNoExpiry(): void
     {
         $entry = CacheEntry::withTtl('value', null, microtime(true));
 
         self::assertNull($entry->expiresAt);
     }
 
-    public function testIsExpiredReturnsFalseForFreshEntry(): void
+    #[Test]
+    public function isExpiredReturnsFalseForFreshEntry(): void
     {
         $entry = CacheEntry::withTtl('value', 3600, microtime(true));
 
         self::assertFalse($entry->isExpiredAt(microtime(true)));
     }
 
-    public function testIsExpiredReturnsTrueForPastExpiry(): void
+    #[Test]
+    public function isExpiredReturnsTrueForPastExpiry(): void
     {
         $entry = new CacheEntry(
             value: 'value',
@@ -64,14 +70,16 @@ final class CacheEntryTest extends TestCase
         self::assertTrue($entry->isExpiredAt(microtime(true)));
     }
 
-    public function testIsExpiredReturnsFalseWhenNoExpiry(): void
+    #[Test]
+    public function isExpiredReturnsFalseWhenNoExpiry(): void
     {
         $entry = new CacheEntry(value: 'value', createdAt: microtime(true));
 
         self::assertFalse($entry->isExpiredAt(microtime(true)));
     }
 
-    public function testTtlRemainingForFreshEntry(): void
+    #[Test]
+    public function ttlRemainingForFreshEntry(): void
     {
         $entry = CacheEntry::withTtl('value', 3600, microtime(true));
 
@@ -79,14 +87,16 @@ final class CacheEntryTest extends TestCase
         self::assertGreaterThan(3599.0, $entry->secondsLeftAt(microtime(true)));
     }
 
-    public function testTtlRemainingNullWhenNoExpiry(): void
+    #[Test]
+    public function ttlRemainingNullWhenNoExpiry(): void
     {
         $entry = CacheEntry::withTtl('value', null, microtime(true));
 
         self::assertNull($entry->secondsLeftAt(microtime(true)));
     }
 
-    public function testTtlRemainingClampedToZeroWhenExpired(): void
+    #[Test]
+    public function ttlRemainingClampedToZeroWhenExpired(): void
     {
         $entry = new CacheEntry(
             value: 'value',
@@ -97,7 +107,8 @@ final class CacheEntryTest extends TestCase
         self::assertSame(0.0, $entry->secondsLeftAt(microtime(true)));
     }
 
-    public function testAgePropertyHook(): void
+    #[Test]
+    public function agePropertyHook(): void
     {
         $entry = new CacheEntry(
             value: 'value',
@@ -108,7 +119,8 @@ final class CacheEntryTest extends TestCase
         self::assertLessThan(11.0, $entry->ageAt(microtime(true)));
     }
 
-    public function testWithTtlPreservesDeltaAndTags(): void
+    #[Test]
+    public function withTtlPreservesDeltaAndTags(): void
     {
         $entry = new CacheEntry(value: 'value', createdAt: microtime(true), expiresAt: microtime(true) + 60, delta: 0.25, tags: ['a', 'b']);
 

@@ -5,32 +5,37 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\Core\Stampede;
 
 use KaririCode\Cache\Core\Stampede\{NullPrevention, XFetchPrevention};
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class XFetchPreventionTest extends TestCase
 {
-    public function testNeverRecomputeWhenNoExpiry(): void
+    #[Test]
+    public function neverRecomputeWhenNoExpiry(): void
     {
         $xfetch = new XFetchPrevention();
 
         self::assertFalse($xfetch->shouldRecompute('k', 1000.0, 0.0, 1.0));
     }
 
-    public function testAlwaysRecomputeWhenExpired(): void
+    #[Test]
+    public function alwaysRecomputeWhenExpired(): void
     {
         $xfetch = new XFetchPrevention();
 
         self::assertTrue($xfetch->shouldRecompute('k', 1000.0, 999.0, 1.0));
     }
 
-    public function testNeverRecomputeWithZeroDelta(): void
+    #[Test]
+    public function neverRecomputeWithZeroDelta(): void
     {
         $xfetch = new XFetchPrevention();
 
         self::assertFalse($xfetch->shouldRecompute('k', 1000.0, 2000.0, 0.0));
     }
 
-    public function testProbabilityIncreasesNearExpiry(): void
+    #[Test]
+    public function probabilityIncreasesNearExpiry(): void
     {
         $xfetch = new XFetchPrevention(beta: 1.0);
         $iterations = 10_000;
@@ -54,7 +59,8 @@ final class XFetchPreventionTest extends TestCase
         self::assertGreaterThan($farRecomputes, $nearRecomputes);
     }
 
-    public function testHigherBetaFavorsEarlierRecomputation(): void
+    #[Test]
+    public function higherBetaFavorsEarlierRecomputation(): void
     {
         $conservative = new XFetchPrevention(beta: 0.5);
         $aggressive = new XFetchPrevention(beta: 3.0);
@@ -75,12 +81,14 @@ final class XFetchPreventionTest extends TestCase
         self::assertGreaterThan($conservativeCount, $aggressiveCount);
     }
 
-    public function testNameReturnsXfetch(): void
+    #[Test]
+    public function nameReturnsXfetch(): void
     {
         self::assertSame('xfetch', (new XFetchPrevention())->name());
     }
 
-    public function testNullPreventionOnlyRecomputesOnExpiry(): void
+    #[Test]
+    public function nullPreventionOnlyRecomputesOnExpiry(): void
     {
         $null = new NullPrevention();
 

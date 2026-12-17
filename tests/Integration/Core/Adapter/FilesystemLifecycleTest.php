@@ -8,6 +8,7 @@ use KaririCode\Cache\Configuration\FilesystemOptions;
 use KaririCode\Cache\Core\Adapter\FilesystemAdapter;
 use KaririCode\Cache\Exception\ConfigurationException;
 use KaririCode\Cache\Tests\Fixture\FrozenClock;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -74,7 +75,8 @@ final class FilesystemLifecycleTest extends TestCase
         return $directories;
     }
 
-    public function testAnEntryIsValidAtItsDeadlineAndItsFileIsRemovedWhenReadAfterIt(): void
+    #[Test]
+    public function anEntryIsValidAtItsDeadlineAndItsFileIsRemovedWhenReadAfterIt(): void
     {
         $adapter = $this->adapter();
 
@@ -87,7 +89,8 @@ final class FilesystemLifecycleTest extends TestCase
         self::assertSame([], $this->files());
     }
 
-    public function testAZeroTtlLeavesNoFile(): void
+    #[Test]
+    public function AZeroTtlLeavesNoFile(): void
     {
         $adapter = $this->adapter();
         $adapter->write('k', 'v');
@@ -96,7 +99,8 @@ final class FilesystemLifecycleTest extends TestCase
         self::assertSame([], $this->files());
     }
 
-    public function testSampledGarbageCollectionRemovesOnlyExpiredEntries(): void
+    #[Test]
+    public function sampledGarbageCollectionRemovesOnlyExpiredEntries(): void
     {
         $adapter = $this->adapter(new FilesystemOptions(gcProbability: 1, gcDivisor: 1));
         $adapter->write('short', 1, 10);
@@ -112,7 +116,8 @@ final class FilesystemLifecycleTest extends TestCase
         self::assertSame(1, $adapter->stats()->deletes);
     }
 
-    public function testWithoutSamplingNothingIsCollectedOnWrite(): void
+    #[Test]
+    public function withoutSamplingNothingIsCollectedOnWrite(): void
     {
         $adapter = $this->adapter(new FilesystemOptions(gcProbability: 0));
         $adapter->write('short', 1, 10);
@@ -123,7 +128,8 @@ final class FilesystemLifecycleTest extends TestCase
         self::assertCount(2, $this->files());
     }
 
-    public function testFlushRemovesItsEntriesAndShardsButNothingElse(): void
+    #[Test]
+    public function flushRemovesItsEntriesAndShardsButNothingElse(): void
     {
         $adapter = $this->adapter();
         $adapter->writeMultiple(['a' => 1, 'b' => 2, 'c' => 3]);
@@ -137,7 +143,8 @@ final class FilesystemLifecycleTest extends TestCase
         self::assertSame(3, $adapter->stats()->deletes);
     }
 
-    public function testConfiguredFilePermissionsAreApplied(): void
+    #[Test]
+    public function configuredFilePermissionsAreApplied(): void
     {
         $adapter = $this->adapter(new FilesystemOptions(filePermissions: 0o600, gcProbability: 0));
         $adapter->write('k', 'v');
@@ -145,7 +152,8 @@ final class FilesystemLifecycleTest extends TestCase
         self::assertSame(0o600, fileperms("{$this->directory}/{$this->files()[0]}") & 0o777);
     }
 
-    public function testConstructorErrorsNameTheViolatedConstraint(): void
+    #[Test]
+    public function constructorErrorsNameTheViolatedConstraint(): void
     {
         $file = (string) tempnam(sys_get_temp_dir(), 'kc-not-a-dir');
 

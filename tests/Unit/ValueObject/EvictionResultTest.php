@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\ValueObject;
 
 use KaririCode\Cache\ValueObject\EvictionResult;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class EvictionResultTest extends TestCase
 {
-    public function testEmptyFactoryReturnsFailedResult(): void
+    #[Test]
+    public function emptyFactoryReturnsFailedResult(): void
     {
         $result = EvictionResult::empty();
 
@@ -17,7 +19,8 @@ final class EvictionResultTest extends TestCase
         self::assertNull($result->evictedKey);
     }
 
-    public function testEvictedFactoryReturnsSuccessWithKey(): void
+    #[Test]
+    public function evictedFactoryReturnsSuccessWithKey(): void
     {
         $result = EvictionResult::evicted('user.42');
 
@@ -25,7 +28,8 @@ final class EvictionResultTest extends TestCase
         self::assertSame('user.42', $result->evictedKey);
     }
 
-    public function testDirectConstruction(): void
+    #[Test]
+    public function directConstruction(): void
     {
         $result = new EvictionResult(evictedKey: 'key', success: true);
 

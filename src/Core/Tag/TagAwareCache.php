@@ -60,6 +60,9 @@ final readonly class TagAwareCache implements TagAwareCacheContract
 
     // ── Tagging ──────────────────────────────────────────────────────────
 
+    /**
+     * @deprecated 5.1.0 Returns void in 6.0.0: a name that reads as a setter does not answer (Specification 4.8.1 §18, E-089); a write the backend refuses then throws BackendException::writeFailed() (ADR-016).
+     */
     #[\Override]
     public function setTagged(string $key, mixed $value, array $tags, ?int $ttl = null): bool
     {

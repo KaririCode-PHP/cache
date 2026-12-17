@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\Core\Serialization;
 
 use KaririCode\Cache\Core\Serialization\PhpSerializer;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class PhpSerializerTest extends TestCase
@@ -16,14 +17,16 @@ final class PhpSerializerTest extends TestCase
         $this->serializer = new PhpSerializer();
     }
 
-    public function testSerializeAndUnserializeString(): void
+    #[Test]
+    public function serializeAndUnserializeString(): void
     {
         $serialized = $this->serializer->serialize('hello');
 
         self::assertSame('hello', $this->serializer->unserialize($serialized));
     }
 
-    public function testSerializeAndUnserializeArray(): void
+    #[Test]
+    public function serializeAndUnserializeArray(): void
     {
         $data = ['nested' => ['a' => 1, 'b' => [2, 3]]];
         $serialized = $this->serializer->serialize($data);
@@ -31,21 +34,24 @@ final class PhpSerializerTest extends TestCase
         self::assertSame($data, $this->serializer->unserialize($serialized));
     }
 
-    public function testSerializeAndUnserializeInteger(): void
+    #[Test]
+    public function serializeAndUnserializeInteger(): void
     {
         $serialized = $this->serializer->serialize(42);
 
         self::assertSame(42, $this->serializer->unserialize($serialized));
     }
 
-    public function testSerializeNull(): void
+    #[Test]
+    public function serializeNull(): void
     {
         $serialized = $this->serializer->serialize(null);
 
         self::assertNull($this->serializer->unserialize($serialized));
     }
 
-    public function testSerializeObject(): void
+    #[Test]
+    public function serializeObject(): void
     {
         $object = new \stdClass();
         $object->name = 'test';
@@ -57,7 +63,8 @@ final class PhpSerializerTest extends TestCase
         self::assertSame('test', $result->name);
     }
 
-    public function testNameReturnsPhp(): void
+    #[Test]
+    public function nameReturnsPhp(): void
     {
         self::assertSame('php', $this->serializer->name());
     }

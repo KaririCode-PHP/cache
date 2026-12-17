@@ -7,18 +7,21 @@ namespace KaririCode\Cache\Tests\Unit\Core\Stampede;
 use KaririCode\Cache\Core\Stampede\LockingPrevention;
 use KaririCode\Cache\Core\Stampede\XFetchPrevention;
 use KaririCode\Cache\Exception\ConfigurationException;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class LockingPreventionTest extends TestCase
 {
-    public function testFreshEntriesAreNeverRecomputed(): void
+    #[Test]
+    public function freshEntriesAreNeverRecomputed(): void
     {
         $locking = new LockingPrevention();
 
         self::assertFalse($locking->shouldRecompute('k', 100.0, 200.0, 1.0));
     }
 
-    public function testOneCallerPerKeyAfterExpiry(): void
+    #[Test]
+    public function oneCallerPerKeyAfterExpiry(): void
     {
         $locking = new LockingPrevention(lockDuration: 10.0);
 
@@ -28,7 +31,8 @@ final class LockingPreventionTest extends TestCase
         self::assertTrue($locking->shouldRecompute('k', 311.0, 200.0, 1.0), 'lock expired');
     }
 
-    public function testReleaseLock(): void
+    #[Test]
+    public function releaseLock(): void
     {
         $locking = new LockingPrevention();
         self::assertTrue($locking->tryLock('k', 1.0));
@@ -39,14 +43,16 @@ final class LockingPreventionTest extends TestCase
         self::assertTrue($locking->tryLock('k', 3.0));
     }
 
-    public function testInvalidLockDurationIsRejected(): void
+    #[Test]
+    public function invalidLockDurationIsRejected(): void
     {
         $this->expectException(ConfigurationException::class);
 
         new LockingPrevention(0.0);
     }
 
-    public function testInvalidXFetchBetaIsRejected(): void
+    #[Test]
+    public function invalidXFetchBetaIsRejected(): void
     {
         $this->expectException(ConfigurationException::class);
 
