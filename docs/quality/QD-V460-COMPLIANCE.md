@@ -1,8 +1,8 @@
 # QD-V460-COMPLIANCE: kariricode/cache
 
 Quality record against KaririCode Specification 4.6.0 (§29.4), written from
-measured runs: the CI run of `main` at `04301715f33a1b9092e771b773a225a27794568d`
-(2026-12-16), [run 49959090966](https://github.com/KaririCode-PHP/cache/actions/runs/49959090966), on PHP 8.4.28 with KaririCode Devkit
+measured runs: the CI run of `main` at `6612018998ac52094debdedddcdf538516137359`
+(2026-12-17), [run 49969011069](https://github.com/KaririCode-PHP/cache/actions/runs/49969011069), on PHP 8.4.28 with KaririCode Devkit
 1.8.0 (`kcode.phar`, SHA-256
 `ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d`) and the
 tools locked in `devkit.lock`. The component version is 5.0.0, released
@@ -20,9 +20,9 @@ from this revision.
 | Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 376 methods within the §13 budgets of the Specification 4.6.0; 0 accepted breaches | pass |
-| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 60 file(s) in 68 ms, 0 finding(s), 0 accepted by the baseline | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 60 file(s) in 81 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Unit tests | `composer test` | every suite passes; failOn* set | 615 tests, 29974 assertions | pass |
-| Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 90%, mutation code coverage 100%, 144 escaped | pass |
+| Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 90%, mutation code coverage 100%, 143 escaped | pass |
 | Security | `composer security` | no advisory; secret scan clean | no advisory, secret-scan: 0 finding(s) | pass |
 | Specification | `kcode spec:check` | 0 failed | passed (8 passed, 0 warning(s), 0 failed, 0 incomplete) | pass |
 | Examples (§17.3) | `kcode docs:examples:run` | 0 failed | 14 examples: 0 passed, 0 failed, 14 illustrative not run. | pass |
@@ -31,7 +31,7 @@ PHPStan and Psalm run without a baseline, and the `perf:audit` baseline is empty
 
 ## Reproduction
 
-CI repeats every row above on each push to `main` ([run 49959090966](https://github.com/KaririCode-PHP/cache/actions/runs/49959090966)).
+CI repeats every row above on each push to `main` ([run 49969011069](https://github.com/KaririCode-PHP/cache/actions/runs/49969011069)).
 
 ## Not automated
 
