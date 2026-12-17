@@ -22,11 +22,11 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use KaririCode\Cache\Contract\EvictionPolicy;
-use KaririCode\Cache\Eviction\FifoPolicy;
-use KaririCode\Cache\Eviction\LfuPolicy;
-use KaririCode\Cache\Eviction\LruPolicy;
-use KaririCode\Cache\Eviction\SievePolicy;
-use KaririCode\Cache\Stampede\XFetchPrevention;
+use KaririCode\Cache\Core\Eviction\FifoPolicy;
+use KaririCode\Cache\Core\Eviction\LfuPolicy;
+use KaririCode\Cache\Core\Eviction\LruPolicy;
+use KaririCode\Cache\Core\Eviction\SievePolicy;
+use KaririCode\Cache\Core\Stampede\XFetchPrevention;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 

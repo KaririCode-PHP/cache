@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache;
 
-use KaririCode\Cache\Clock\SystemClock;
 use KaririCode\Cache\Contract\Cache as CacheContract;
 use KaririCode\Cache\Contract\CacheAdapter;
 use KaririCode\Cache\Contract\CacheEventListener;
 use KaririCode\Cache\Contract\EvictionPolicy;
 use KaririCode\Cache\Contract\StampedePrevention;
+use KaririCode\Cache\Core\Clock\SystemClock;
+use KaririCode\Cache\Core\Eviction\SievePolicy;
+use KaririCode\Cache\Core\Scope\ScopedCache;
+use KaririCode\Cache\Core\Stampede\XFetchPrevention;
 use KaririCode\Cache\Event\NullEventListener;
-use KaririCode\Cache\Eviction\SievePolicy;
 use KaririCode\Cache\Exception\ConfigurationException;
 use KaririCode\Cache\Exception\InvalidKeyException;
-use KaririCode\Cache\Scope\ScopedCache;
-use KaririCode\Cache\Stampede\XFetchPrevention;
 use KaririCode\Cache\ValueObject\CacheEntry;
 use Psr\Clock\ClockInterface;
 

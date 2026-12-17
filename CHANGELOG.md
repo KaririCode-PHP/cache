@@ -6,6 +6,48 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-12-16
+
+The folders of `src/` follow the project structure of the KaririCode
+Specification (§31). No behaviour changes: the moved classes keep their
+names and their code, and only their namespaces change.
+
+### Changed
+
+- **Breaking:** only the roles of §31 stay at the top of `src/`
+  (`Contract`, `ValueObject`, `Core`, `Configuration`, `Exception`,
+  `Event`, `Integration`, `Provider`, plus `Enum` and `Attribute`); the
+  folders of the domain move under `Core/` and `Bridge` becomes
+  `Integration`. Update the imports:
+
+  | 4.x | 5.0 |
+  |---|---|
+  | `KaririCode\Cache\Adapter\` | `KaririCode\Cache\Core\Adapter\` |
+  | `KaririCode\Cache\Bridge\` | `KaririCode\Cache\Integration\` |
+  | `KaririCode\Cache\Clock\` | `KaririCode\Cache\Core\Clock\` |
+  | `KaririCode\Cache\Compression\` | `KaririCode\Cache\Core\Compression\` |
+  | `KaririCode\Cache\Eviction\` | `KaririCode\Cache\Core\Eviction\` |
+  | `KaririCode\Cache\Layered\` | `KaririCode\Cache\Core\Layered\` |
+  | `KaririCode\Cache\Registry\` | `KaririCode\Cache\Core\Registry\` |
+  | `KaririCode\Cache\Scope\` | `KaririCode\Cache\Core\Scope\` |
+  | `KaririCode\Cache\Serialization\` | `KaririCode\Cache\Core\Serialization\` |
+  | `KaririCode\Cache\Stampede\` | `KaririCode\Cache\Core\Stampede\` |
+  | `KaririCode\Cache\Tag\` | `KaririCode\Cache\Core\Tag\` |
+  | `KaririCode\Cache\Warming\` | `KaririCode\Cache\Core\Warming\` |
+
+- The tests mirror the new folders and `tests/` keeps only the three
+  suites of §31 with the prelude of the examples and the fixtures and
+  support they share (`Fixtures` becomes `Fixture`).
+- Every method call, static call and `new` with three or more arguments
+  in `src/` names them (§30): 1 call.
+- The lock moves to kariricode/contract 2.16.0.
+
+### Added
+
+- `tests/Conformance/ProjectStructureTest.php` keeps the folders of
+  `src/` and `tests/` to §31, and `NamedArgumentsTest.php` keeps the calls
+  to §30, on every run.
+
 ## [4.1.1] - 2026-12-16
 
 Declares KaririCode Specification 4.6.0. Nothing in the public API is

@@ -43,7 +43,7 @@ loop in a persistent runtime; this package offers neither, so 4.0's
 | P1 Immutable State Transformation | applied | `CacheEntry` (Value Object), `TaggedEntry`/`WarmupResult` (DPO), readonly services |
 | P2 Reactive Flow Composition | not claimed | synchronous API |
 | P3 Adaptive Context Awareness | not claimed | XFetch adapts per entry but is not a MAPE-K loop |
-| P4 Protocol Agnosticism | applied | `CacheAdapter` port (hexagonal); PSR types confined to `Bridge/` |
+| P4 Protocol Agnosticism | applied | `CacheAdapter` port (hexagonal); PSR types confined to `Integration/` |
 | P5 Continuous Observability | hooks | `CacheEventListener` on every outcome, `AdapterStats`; signals are emitted by the listener implementation |
 
 ### 2.2 Security (OWASP ASVS 5.0 — declared level 1)
@@ -101,27 +101,27 @@ Plus `declare(strict_types=1)`, alphabetical imports and no unused imports.
 | Directory | Files |
 |---|---|
 | (root) | Cache |
-| `Adapter/` | ArrayAdapter, ApcuAdapter, FilesystemAdapter, NullAdapter, RedisAdapter |
-| `Bridge/` | Psr16Bridge, Psr6Bridge, Psr6CacheItem |
-| `Bridge/Exception/` | Psr16CacheException, Psr16InvalidArgumentException, Psr6CacheException, Psr6InvalidArgumentException |
-| `Clock/` | SystemClock |
-| `Compression/` | NullCompressor, ZlibCompressor |
 | `Configuration/` | FilesystemOptions, RedisConnection |
 | `Contract/` | Cache, CacheAdapter, CacheEventListener, CacheWarmer, Compressor, EvictionPolicy, LayeredCache, Serializer, StampedePrevention, TagAwareCache |
+| `Core/Adapter/` | ArrayAdapter, ApcuAdapter, FilesystemAdapter, NullAdapter, RedisAdapter |
+| `Core/Clock/` | SystemClock |
+| `Core/Compression/` | NullCompressor, ZlibCompressor |
+| `Core/Eviction/` | FifoPolicy, LfuPolicy, LruPolicy, NullEvictionPolicy, SievePolicy |
+| `Core/Eviction/Node/` | LruNode, SieveNode |
+| `Core/Layered/` | LayeredCache |
+| `Core/Registry/` | CacheRegistry |
+| `Core/Scope/` | ScopedCache |
+| `Core/Serialization/` | IgbinarySerializer, PayloadCodec, PhpSerializer |
+| `Core/Stampede/` | LockingPrevention, NullPrevention, XFetchPrevention |
+| `Core/Tag/` | TagAwareCache |
+| `Core/Warming/` | CacheWarmerRunner |
 | `Enum/` | EvictionStrategy |
 | `Event/` | NullEventListener |
-| `Eviction/` | FifoPolicy, LfuPolicy, LruPolicy, NullEvictionPolicy, SievePolicy |
-| `Eviction/Node/` | LruNode, SieveNode |
 | `Exception/` | CacheException (marker interface), BackendException, ConfigurationException, ConnectionException, InvalidKeyException, StoreNotFoundException |
-| `Layered/` | LayeredCache |
+| `Integration/` | Psr16Bridge, Psr6Bridge, Psr6CacheItem |
+| `Integration/Exception/` | Psr16CacheException, Psr16InvalidArgumentException, Psr6CacheException, Psr6InvalidArgumentException |
 | `Provider/` | CacheServiceProvider |
-| `Registry/` | CacheRegistry |
-| `Scope/` | ScopedCache |
-| `Serialization/` | IgbinarySerializer, PayloadCodec, PhpSerializer |
-| `Stampede/` | LockingPrevention, NullPrevention, XFetchPrevention |
-| `Tag/` | TagAwareCache |
 | `ValueObject/` | AdapterStats, CacheEntry, EvictionResult, TaggedEntry, WarmupResult |
-| `Warming/` | CacheWarmerRunner |
 
 ## 4. Type Taxonomy (Spec V4)
 

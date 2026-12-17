@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Tests\Conformance;
 
-use KaririCode\Cache\Adapter\ArrayAdapter;
-use KaririCode\Cache\Adapter\NullAdapter;
-use KaririCode\Cache\Bridge\Psr16Bridge;
 use KaririCode\Cache\Cache;
 use KaririCode\Cache\Contract\CacheAdapter;
+use KaririCode\Cache\Core\Adapter\ArrayAdapter;
+use KaririCode\Cache\Core\Adapter\NullAdapter;
+use KaririCode\Cache\Core\Layered\LayeredCache;
+use KaririCode\Cache\Core\Tag\TagAwareCache;
 use KaririCode\Cache\Exception\BackendException;
-use KaririCode\Cache\Layered\LayeredCache;
-use KaririCode\Cache\Tag\TagAwareCache;
+use KaririCode\Cache\Integration\Psr16Bridge;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;

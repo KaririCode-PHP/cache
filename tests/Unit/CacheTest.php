@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Tests\Unit;
 
-use KaririCode\Cache\Adapter\ArrayAdapter;
 use KaririCode\Cache\Cache;
-use KaririCode\Cache\Eviction\SievePolicy;
+use KaririCode\Cache\Core\Adapter\ArrayAdapter;
+use KaririCode\Cache\Core\Eviction\SievePolicy;
+use KaririCode\Cache\Core\Stampede\XFetchPrevention;
 use KaririCode\Cache\Exception\InvalidKeyException;
-use KaririCode\Cache\Stampede\XFetchPrevention;
 use PHPUnit\Framework\TestCase;
 
 final class CacheTest extends TestCase

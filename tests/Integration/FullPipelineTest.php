@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Tests\Integration;
 
-use KaririCode\Cache\Adapter\ArrayAdapter;
-use KaririCode\Cache\Adapter\NullAdapter;
-use KaririCode\Cache\Bridge\Psr16Bridge;
 use KaririCode\Cache\Cache;
-use KaririCode\Cache\Eviction\SievePolicy;
-use KaririCode\Cache\Layered\LayeredCache;
-use KaririCode\Cache\Registry\CacheRegistry;
-use KaririCode\Cache\Stampede\XFetchPrevention;
-use KaririCode\Cache\Tag\TagAwareCache;
+use KaririCode\Cache\Core\Adapter\ArrayAdapter;
+use KaririCode\Cache\Core\Adapter\NullAdapter;
+use KaririCode\Cache\Core\Eviction\SievePolicy;
+use KaririCode\Cache\Core\Layered\LayeredCache;
+use KaririCode\Cache\Core\Registry\CacheRegistry;
+use KaririCode\Cache\Core\Stampede\XFetchPrevention;
+use KaririCode\Cache\Core\Tag\TagAwareCache;
+use KaririCode\Cache\Integration\Psr16Bridge;
 use PHPUnit\Framework\TestCase;
 
 /**

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Enum;
 
 use KaririCode\Cache\Contract\EvictionPolicy;
-use KaririCode\Cache\Eviction\FifoPolicy;
-use KaririCode\Cache\Eviction\LfuPolicy;
-use KaririCode\Cache\Eviction\LruPolicy;
-use KaririCode\Cache\Eviction\NullEvictionPolicy;
-use KaririCode\Cache\Eviction\SievePolicy;
+use KaririCode\Cache\Core\Eviction\FifoPolicy;
+use KaririCode\Cache\Core\Eviction\LfuPolicy;
+use KaririCode\Cache\Core\Eviction\LruPolicy;
+use KaririCode\Cache\Core\Eviction\NullEvictionPolicy;
+use KaririCode\Cache\Core\Eviction\SievePolicy;
 
 /**
  * Configuration names of the eviction policies; createPolicy() builds a

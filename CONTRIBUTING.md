@@ -59,7 +59,7 @@ The package follows ARFA 1.3 and the KaririCode Specification V4:
    extend the fitting SPL exception, are created by semantic factories with a
    numeric code, and never echo keys, rejected values or store names (E-047).
 4. Fail fast: invalid options are rejected at construction or call time.
-5. Backend and PSR types stay at the edges (`Adapter/`, `Bridge/`); PHP
+5. Backend and PSR types stay at the edges (`Core/Adapter/`, `Integration/`); PHP
    extension exceptions never leak.
 6. Keep the documented semantics (ADR-010): `null` TTL = no expiry,
    TTL ≤ 0 deletes, deletes are idempotent.
@@ -104,7 +104,7 @@ Rule 7 is enforced by `kcode complexity` and PHPStan, rule 10 by
   filesystem is an integration test (Specification §19.1) and skips when the
   backend is unavailable; the conformance suite covers PSR-6, PSR-16, the
   ARFA structure and the complexity budgets.
-- Inject `tests/Fixtures/FrozenClock` and a seeded `Randomizer`
+- Inject `tests/Fixture/FrozenClock` and a seeded `Randomizer`
   (`new Randomizer(new Mt19937(42))`) instead of sleeping or retrying.
 - Tests that pin a safety property carry `#[Group('security')]`.
 - Mutation testing (§19.4): MSI and covered MSI ≥ 80 % (`composer infection`).

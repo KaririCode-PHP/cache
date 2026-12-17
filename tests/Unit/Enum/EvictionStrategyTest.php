@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\Enum;
 
 use KaririCode\Cache\Contract\EvictionPolicy;
+use KaririCode\Cache\Core\Eviction\FifoPolicy;
+use KaririCode\Cache\Core\Eviction\LfuPolicy;
+use KaririCode\Cache\Core\Eviction\LruPolicy;
+use KaririCode\Cache\Core\Eviction\NullEvictionPolicy;
+use KaririCode\Cache\Core\Eviction\SievePolicy;
 use KaririCode\Cache\Enum\EvictionStrategy;
-use KaririCode\Cache\Eviction\FifoPolicy;
-use KaririCode\Cache\Eviction\LfuPolicy;
-use KaririCode\Cache\Eviction\LruPolicy;
-use KaririCode\Cache\Eviction\NullEvictionPolicy;
-use KaririCode\Cache\Eviction\SievePolicy;
 use KaririCode\Cache\Exception\ConfigurationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Tests\Unit\Provider;
 
-use KaririCode\Cache\Adapter\ArrayAdapter;
-use KaririCode\Cache\Bridge\Psr16Bridge;
-use KaririCode\Cache\Bridge\Psr6Bridge;
 use KaririCode\Cache\Cache;
 use KaririCode\Cache\Contract\Cache as CacheContract;
+use KaririCode\Cache\Core\Adapter\ArrayAdapter;
+use KaririCode\Cache\Core\Registry\CacheRegistry;
+use KaririCode\Cache\Integration\Psr16Bridge;
+use KaririCode\Cache\Integration\Psr6Bridge;
 use KaririCode\Cache\Provider\CacheServiceProvider;
-use KaririCode\Cache\Registry\CacheRegistry;
-use KaririCode\Cache\Tests\Fixtures\RecordingContainer;
+use KaririCode\Cache\Tests\Fixture\RecordingContainer;
 use KaririCode\Contract\DI\ServiceProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemPoolInterface;

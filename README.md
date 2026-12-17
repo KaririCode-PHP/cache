@@ -90,9 +90,9 @@ interface packages; Composer installs them from Packagist.
 
 ```php
 // illustrative — needs the setup of your application
-use KaririCode\Cache\Adapter\RedisAdapter;
 use KaririCode\Cache\Cache;
 use KaririCode\Cache\Configuration\RedisConnection;
+use KaririCode\Cache\Core\Adapter\RedisAdapter;
 
 $cache = new Cache(new RedisAdapter(new RedisConnection(host: '127.0.0.1'), prefix: 'app:'));
 
@@ -137,7 +137,7 @@ refreshed before they expire, without locks.
 
 ```php
 // illustrative — a fragment: it needs the imports of the full example
-use KaririCode\Cache\Stampede\XFetchPrevention;
+use KaririCode\Cache\Core\Stampede\XFetchPrevention;
 
 $cache = new Cache($adapter, stampedePrevention: new XFetchPrevention(beta: 1.0));
 ```
@@ -163,8 +163,8 @@ response.
 
 ```php
 // illustrative — needs the setup of your application
-use KaririCode\Cache\Tag\TagAwareCache;
-use KaririCode\Cache\Adapter\RedisAdapter;
+use KaririCode\Cache\Core\Adapter\RedisAdapter;
+use KaririCode\Cache\Core\Tag\TagAwareCache;
 
 $tagged = new TagAwareCache(new RedisAdapter(prefix: 'tags:'));
 
@@ -181,9 +181,9 @@ not start with `__tag_version:`.
 
 ```php
 // illustrative — needs the setup of your application
-use KaririCode\Cache\Adapter\ApcuAdapter;
-use KaririCode\Cache\Layered\LayeredCache;
-use KaririCode\Cache\Adapter\RedisAdapter;
+use KaririCode\Cache\Core\Adapter\ApcuAdapter;
+use KaririCode\Cache\Core\Adapter\RedisAdapter;
+use KaririCode\Cache\Core\Layered\LayeredCache;
 
 $layered = (new LayeredCache())
     ->addLayer(new ApcuAdapter(prefix: 'l1:'), ttl: 60)
@@ -209,9 +209,9 @@ give it its own adapter prefix.
 
 ```php
 // illustrative — a fragment: it needs the imports of the full example
-use KaririCode\Cache\Adapter\ArrayAdapter;
+use KaririCode\Cache\Core\Adapter\ArrayAdapter;
+use KaririCode\Cache\Core\Eviction\LruPolicy;
 use KaririCode\Cache\Enum\EvictionStrategy;
-use KaririCode\Cache\Eviction\LruPolicy;
 
 $cache = new Cache(new ArrayAdapter(maxItems: 0), new LruPolicy(capacity: 1_000));
 $fromConfig = new Cache($adapter, EvictionStrategy::Lru->createPolicy(capacity: 1_000));
@@ -234,10 +234,10 @@ access pattern before switching policies.
 
 ```php
 // illustrative — needs the setup of your application
-use KaririCode\Cache\Compression\ZlibCompressor;
-use KaririCode\Cache\Serialization\PayloadCodec;
-use KaririCode\Cache\Serialization\PhpSerializer;
-use KaririCode\Cache\Adapter\RedisAdapter;
+use KaririCode\Cache\Core\Adapter\RedisAdapter;
+use KaririCode\Cache\Core\Compression\ZlibCompressor;
+use KaririCode\Cache\Core\Serialization\PayloadCodec;
+use KaririCode\Cache\Core\Serialization\PhpSerializer;
 
 $adapter = new RedisAdapter(
     prefix: 'app:',
@@ -280,7 +280,7 @@ Hooks run synchronously and are fired by `Cache` (not yet by
 
 ```php
 // illustrative — $cache comes from your application or an earlier example
-use KaririCode\Cache\Warming\CacheWarmerRunner;
+use KaririCode\Cache\Core\Warming\CacheWarmerRunner;
 
 foreach ((new CacheWarmerRunner($cache, [new ProductCatalogWarmer()]))->warmAll() as $result) {
     printf("%s: %s (%.1f ms)\n", $result->name, $result->error?->getMessage() ?? 'ok', $result->elapsedMs);
@@ -291,8 +291,8 @@ foreach ((new CacheWarmerRunner($cache, [new ProductCatalogWarmer()]))->warmAll(
 
 ```php
 // illustrative — $cache comes from your application or an earlier example
-use KaririCode\Cache\Registry\CacheRegistry;
-use KaririCode\Cache\Adapter\RedisAdapter;
+use KaririCode\Cache\Core\Adapter\RedisAdapter;
+use KaririCode\Cache\Core\Registry\CacheRegistry;
 
 $caches = (new CacheRegistry(defaultStore: 'default'))
     ->register('default', $cache)
@@ -309,10 +309,10 @@ call `has()` first when absence is expected.
 
 ```php
 // illustrative — $container comes from your application or an earlier example
+use KaririCode\Cache\Core\Adapter\RedisAdapter;
+use KaririCode\Cache\Core\Registry\CacheRegistry;
 use KaririCode\Cache\Provider\CacheServiceProvider;
 use Psr\SimpleCache\CacheInterface;
-use KaririCode\Cache\Registry\CacheRegistry;
-use KaririCode\Cache\Adapter\RedisAdapter;
 
 $provider = new CacheServiceProvider(static fn (): CacheRegistry => (new CacheRegistry())
     ->register('default', new Cache(new RedisAdapter(prefix: 'app:'))));
@@ -346,10 +346,10 @@ deterministic and benchmark runs reproducible:
 
 ```php
 // illustrative — a fragment: it needs the imports of the full example
+use KaririCode\Cache\Core\Adapter\ArrayAdapter;
+use KaririCode\Cache\Core\Stampede\XFetchPrevention;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
-use KaririCode\Cache\Adapter\ArrayAdapter;
-use KaririCode\Cache\Stampede\XFetchPrevention;
 
 $cache = new Cache(
     new ArrayAdapter(clock: $clock),
@@ -431,8 +431,8 @@ This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS
 
 ```php
 // illustrative — needs the SimpleCache PSR package
-use KaririCode\Cache\Bridge\Psr16Bridge;
-use KaririCode\Cache\Bridge\Psr6Bridge;
+use KaririCode\Cache\Integration\Psr16Bridge;
+use KaririCode\Cache\Integration\Psr6Bridge;
 
 $simpleCache = new Psr16Bridge($cache);               // Psr\SimpleCache\CacheInterface
 $pool = new Psr6Bridge($cache);                       // Psr\Cache\CacheItemPoolInterface
@@ -454,7 +454,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 57 public types tagged `@api` are covered: within 4.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
+The 57 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 
@@ -463,9 +463,9 @@ The toolchain is installed by [KaririCode Devkit](https://github.com/KaririCode-
 root of this repository (ADR-015):
 
 ```bash
-# kcode 1.3.1, checked against its published SHA-256
-curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.3.1/kcode.phar
-echo "1833ad0491ad8cf1e8746bdff7413339cd235a35eb3f7307de3737bce004988f  kcode.phar" | sha256sum -c -
+# kcode 1.8.0, checked against its published SHA-256
+curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.8.0/kcode.phar
+echo "ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d  kcode.phar" | sha256sum -c -
 sudo install -m 0755 kcode.phar /usr/local/bin/kcode
 
 composer install   # runtime from composer.lock: kariricode/contract, psr/clock
