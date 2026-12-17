@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\Core\Adapter;
 
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ArrayAdapterTest extends TestCase
@@ -16,19 +17,22 @@ final class ArrayAdapterTest extends TestCase
         $this->adapter = new ArrayAdapter(maxItems: 5);
     }
 
-    public function testWriteAndRead(): void
+    #[Test]
+    public function writeAndRead(): void
     {
         $this->adapter->write('key1', 'value1');
 
         self::assertSame('value1', $this->adapter->read('key1'));
     }
 
-    public function testReadMissReturnsNull(): void
+    #[Test]
+    public function readMissReturnsNull(): void
     {
         self::assertNull($this->adapter->read('nonexistent'));
     }
 
-    public function testWriteWithTtlExpiresEntry(): void
+    #[Test]
+    public function writeWithTtlExpiresEntry(): void
     {
         $this->adapter->write('key1', 'value1', 1);
 
@@ -39,7 +43,8 @@ final class ArrayAdapterTest extends TestCase
         self::assertNull($this->adapter->read('key1'));
     }
 
-    public function testRemoveDeletesEntry(): void
+    #[Test]
+    public function removeDeletesEntry(): void
     {
         $this->adapter->write('key1', 'value1');
 
@@ -47,12 +52,14 @@ final class ArrayAdapterTest extends TestCase
         self::assertNull($this->adapter->read('key1'));
     }
 
-    public function testRemoveNonexistentIsIdempotent(): void
+    #[Test]
+    public function removeNonexistentIsIdempotent(): void
     {
         self::assertTrue($this->adapter->remove('nonexistent'), 'remove() is idempotent (PSR-16 delete semantics)');
     }
 
-    public function testExistsReturnsCorrectState(): void
+    #[Test]
+    public function existsReturnsCorrectState(): void
     {
         $this->adapter->write('key1', 'value1');
 
@@ -60,7 +67,8 @@ final class ArrayAdapterTest extends TestCase
         self::assertFalse($this->adapter->exists('nonexistent'));
     }
 
-    public function testExistsReturnsFalseForExpiredEntry(): void
+    #[Test]
+    public function existsReturnsFalseForExpiredEntry(): void
     {
         $this->adapter->write('key1', 'value1', 1);
 
@@ -69,7 +77,8 @@ final class ArrayAdapterTest extends TestCase
         self::assertFalse($this->adapter->exists('key1'));
     }
 
-    public function testFlushClearsAllEntries(): void
+    #[Test]
+    public function flushClearsAllEntries(): void
     {
         $this->adapter->write('key1', 'value1');
         $this->adapter->write('key2', 'value2');
@@ -79,7 +88,8 @@ final class ArrayAdapterTest extends TestCase
         self::assertNull($this->adapter->read('key2'));
     }
 
-    public function testFifoOverflowWhenAtCapacity(): void
+    #[Test]
+    public function fifoOverflowWhenAtCapacity(): void
     {
         // Fill to capacity (5)
         for ($i = 1; $i <= 5; ++$i) {
@@ -93,7 +103,8 @@ final class ArrayAdapterTest extends TestCase
         self::assertNull($this->adapter->read('key1'));
     }
 
-    public function testUpdateExistingKeyDoesNotTriggerOverflow(): void
+    #[Test]
+    public function updateExistingKeyDoesNotTriggerOverflow(): void
     {
         for ($i = 1; $i <= 5; ++$i) {
             $this->adapter->write("key{$i}", "value{$i}");
@@ -108,7 +119,8 @@ final class ArrayAdapterTest extends TestCase
         self::assertSame('value5', $this->adapter->read('key5'));
     }
 
-    public function testReadMultipleReturnsMixedResults(): void
+    #[Test]
+    public function readMultipleReturnsMixedResults(): void
     {
         $this->adapter->write('a', 1);
         $this->adapter->write('b', 2);
@@ -120,7 +132,8 @@ final class ArrayAdapterTest extends TestCase
         self::assertNull($results['c']);
     }
 
-    public function testWriteMultipleStoresAllEntries(): void
+    #[Test]
+    public function writeMultipleStoresAllEntries(): void
     {
         $this->adapter->writeMultiple(['x' => 10, 'y' => 20], 60);
 
@@ -128,7 +141,8 @@ final class ArrayAdapterTest extends TestCase
         self::assertSame(20, $this->adapter->read('y'));
     }
 
-    public function testStatsReflectOperations(): void
+    #[Test]
+    public function statsReflectOperations(): void
     {
         $this->adapter->write('a', 1);
         $this->adapter->read('a'); // hit
@@ -142,7 +156,8 @@ final class ArrayAdapterTest extends TestCase
         self::assertSame('array', $stats->adapterName);
     }
 
-    public function testPruneRemovesExpiredEntries(): void
+    #[Test]
+    public function pruneRemovesExpiredEntries(): void
     {
         $this->adapter->write('fresh', 'value', 3600);
         $this->adapter->write('expired', 'value', 1);
@@ -156,12 +171,14 @@ final class ArrayAdapterTest extends TestCase
         self::assertSame('value', $this->adapter->read('fresh'));
     }
 
-    public function testNameReturnsArray(): void
+    #[Test]
+    public function nameReturnsArray(): void
     {
         self::assertSame('array', $this->adapter->name());
     }
 
-    public function testIsAvailableAlwaysTrue(): void
+    #[Test]
+    public function isAvailableAlwaysTrue(): void
     {
         self::assertTrue($this->adapter->isAvailable());
     }

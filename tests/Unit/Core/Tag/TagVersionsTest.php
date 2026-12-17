@@ -7,6 +7,7 @@ namespace KaririCode\Cache\Tests\Unit\Core\Tag;
 use KaririCode\Cache\Contract\StampedePrevention;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Tag\TagAwareCache;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -17,7 +18,8 @@ use Random\Randomizer;
  */
 final class TagVersionsTest extends TestCase
 {
-    public function testEntriesSharingATagStayValidUntilItIsInvalidated(): void
+    #[Test]
+    public function entriesSharingATagStayValidUntilItIsInvalidated(): void
     {
         $cache = new TagAwareCache(new ArrayAdapter());
         $cache->setTagged('a', 1, ['t']);
@@ -30,7 +32,8 @@ final class TagVersionsTest extends TestCase
         self::assertSame([null, null], [$cache->get('a'), $cache->get('b')]);
     }
 
-    public function testTagVersionsComeFromTheInjectedEngine(): void
+    #[Test]
+    public function tagVersionsComeFromTheInjectedEngine(): void
     {
         $adapter = new ArrayAdapter();
 
@@ -39,7 +42,8 @@ final class TagVersionsTest extends TestCase
         self::assertSame((new Randomizer(new Mt19937(11)))->getInt(1, PHP_INT_MAX), $adapter->read('__tag_version:t'));
     }
 
-    public function testOnlyEntriesWithALogicalExpiryAreRecomputedEarly(): void
+    #[Test]
+    public function onlyEntriesWithALogicalExpiryAreRecomputedEarly(): void
     {
         $always = new class implements StampedePrevention {
             public function shouldRecompute(string $key, float $currentTime, float $expiryTime, float $delta): bool
@@ -68,7 +72,8 @@ final class TagVersionsTest extends TestCase
         self::assertSame(1, $calls, 'an entry without expiry is never recomputed early');
     }
 
-    public function testRememberStaleServesAFreshEntryWithoutRecomputing(): void
+    #[Test]
+    public function rememberStaleServesAFreshEntryWithoutRecomputing(): void
     {
         $cache = new TagAwareCache(new ArrayAdapter());
         $calls = 0;

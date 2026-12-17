@@ -9,11 +9,13 @@ use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Integration\Psr6Bridge;
 use KaririCode\Cache\Integration\Psr6CacheItem;
 use KaririCode\Cache\Tests\Fixture\FrozenClock;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class Psr6BridgeTest extends TestCase
 {
-    public function testItemTtlResolution(): void
+    #[Test]
+    public function itemTtlResolution(): void
     {
         $clock = new FrozenClock();
         $item = new Psr6CacheItem(key: 'k', clock: $clock);
@@ -26,7 +28,8 @@ final class Psr6BridgeTest extends TestCase
         self::assertSame(60, $item->expiresAt($now->modify('+60 seconds'))->resolveTtl($now));
     }
 
-    public function testExpiresAfterCountsFromTheCallNotFromTheSave(): void
+    #[Test]
+    public function expiresAfterCountsFromTheCallNotFromTheSave(): void
     {
         $clock = new FrozenClock();
         $item = (new Psr6CacheItem(key: 'k', clock: $clock))->expiresAfter(30);
@@ -37,7 +40,8 @@ final class Psr6BridgeTest extends TestCase
         self::assertSame(20, $item->resolveTtl($clock->now()));
     }
 
-    public function testSaveUsesTheItemTtl(): void
+    #[Test]
+    public function saveUsesTheItemTtl(): void
     {
         $adapter = new ArrayAdapter();
         $pool = new Psr6Bridge(new Cache($adapter));
@@ -50,7 +54,8 @@ final class Psr6BridgeTest extends TestCase
         self::assertEqualsWithDelta(microtime(true) + 60, $stored->expiresAt, 1.0);
     }
 
-    public function testCommitReportsAndClearsTheQueue(): void
+    #[Test]
+    public function commitReportsAndClearsTheQueue(): void
     {
         $pool = new Psr6Bridge(new Cache(new ArrayAdapter()));
         $pool->saveDeferred($pool->getItem('a')->set(1));

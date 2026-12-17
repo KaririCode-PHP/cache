@@ -9,6 +9,7 @@ use KaririCode\Cache\Core\Layered\LayeredCache;
 use KaririCode\Cache\Tests\Fixture\FrozenClock;
 use KaririCode\Cache\Tests\Fixture\TtlRecordingAdapter;
 use KaririCode\Cache\ValueObject\CacheEntry;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -33,7 +34,8 @@ final class LayeredPromotionAndJitterTest extends TestCase
         return new CacheEntry(value: 'v', createdAt: $now, expiresAt: $now + $seconds);
     }
 
-    public function testPromotionUsesTheWholeSecondsLeft(): void
+    #[Test]
+    public function promotionUsesTheWholeSecondsLeft(): void
     {
         foreach ([[100.5, 100], [1.5, 1], [3.2, 3]] as [$left, $expected]) {
             $fast = new TtlRecordingAdapter();
@@ -46,7 +48,8 @@ final class LayeredPromotionAndJitterTest extends TestCase
         }
     }
 
-    public function testAnEntryWithLessThanASecondLeftIsNotPromoted(): void
+    #[Test]
+    public function anEntryWithLessThanASecondLeftIsNotPromoted(): void
     {
         $fast = new TtlRecordingAdapter();
         $slow = new ArrayAdapter();
@@ -57,7 +60,8 @@ final class LayeredPromotionAndJitterTest extends TestCase
         self::assertSame([], $fast->ttlsFor('k'));
     }
 
-    public function testOnlyLayersAboveTheHitAreWritten(): void
+    #[Test]
+    public function onlyLayersAboveTheHitAreWritten(): void
     {
         $fast = new TtlRecordingAdapter();
         $slow = new TtlRecordingAdapter();
@@ -70,7 +74,8 @@ final class LayeredPromotionAndJitterTest extends TestCase
         self::assertSame([50], $fast->ttlsFor('k'));
     }
 
-    public function testLayerTtlJitterReplaysFromTheSeedAndOnlyShortens(): void
+    #[Test]
+    public function layerTtlJitterReplaysFromTheSeedAndOnlyShortens(): void
     {
         foreach ([100, 10] as $layerTtl) {
             $fast = new TtlRecordingAdapter();
@@ -90,7 +95,8 @@ final class LayeredPromotionAndJitterTest extends TestCase
         }
     }
 
-    public function testExplicitTtlIsNeverJittered(): void
+    #[Test]
+    public function explicitTtlIsNeverJittered(): void
     {
         $fast = new TtlRecordingAdapter();
         $cache = (new LayeredCache(randomizer: new Randomizer(new Mt19937(7))))->addLayer($fast, 100);

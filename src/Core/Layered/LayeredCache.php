@@ -58,7 +58,7 @@ final class LayeredCache implements LayeredCacheContract
     public function addLayer(CacheAdapter $adapter, ?int $ttl = null): static
     {
         if (null !== $ttl && $ttl <= 0) {
-            throw ConfigurationException::invalidOption(option: 'layer ttl', constraint: 'must be null or > 0');
+            throw ConfigurationException::notPositive('layer ttl');
         }
 
         $this->layers[] = ['adapter' => $adapter, 'ttl' => $ttl];

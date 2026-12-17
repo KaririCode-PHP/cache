@@ -7,6 +7,7 @@ namespace KaririCode\Cache\Tests\Conformance;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 use PhpParser\ParserFactory;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,7 +29,8 @@ final class CodeBudgetConformanceTest extends TestCase
     /** @var list<array{file: string, class: Node\Stmt\ClassLike}>|null */
     private static ?array $classes = null;
 
-    public function testNoBannedTypeNames(): void
+    #[Test]
+    public function noBannedTypeNames(): void
     {
         foreach (self::classes() as ['file' => $file, 'class' => $class]) {
             $name = (string) $class->name;
@@ -41,7 +43,8 @@ final class CodeBudgetConformanceTest extends TestCase
         }
     }
 
-    public function testOnlyAllowedMagicMethods(): void
+    #[Test]
+    public function onlyAllowedMagicMethods(): void
     {
         foreach (self::classes() as ['file' => $file, 'class' => $class]) {
             foreach ($class->getMethods() as $method) {
@@ -56,7 +59,8 @@ final class CodeBudgetConformanceTest extends TestCase
         }
     }
 
-    public function testNoStaticProperties(): void
+    #[Test]
+    public function noStaticProperties(): void
     {
         foreach (self::classes() as ['file' => $file, 'class' => $class]) {
             foreach ($class->getProperties() as $property) {
@@ -65,7 +69,8 @@ final class CodeBudgetConformanceTest extends TestCase
         }
     }
 
-    public function testCallsWithThreeOrMoreArgumentsUseNames(): void
+    #[Test]
+    public function callsWithThreeOrMoreArgumentsUseNames(): void
     {
         $calls = [Node\Expr\MethodCall::class, Node\Expr\NullsafeMethodCall::class, Node\Expr\StaticCall::class, Node\Expr\New_::class];
         $positional = [];

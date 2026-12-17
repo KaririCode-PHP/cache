@@ -13,6 +13,7 @@ use KaririCode\Cache\Core\Registry\CacheRegistry;
 use KaririCode\Cache\Core\Stampede\XFetchPrevention;
 use KaririCode\Cache\Core\Tag\TagAwareCache;
 use KaririCode\Cache\Integration\Psr16Bridge;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,7 +22,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class FullPipelineTest extends TestCase
 {
-    public function testCacheWithSieveEviction(): void
+    #[Test]
+    public function cacheWithSieveEviction(): void
     {
         $cache = new Cache(
             adapter: new ArrayAdapter(maxItems: 200),
@@ -43,7 +45,8 @@ final class FullPipelineTest extends TestCase
         self::assertSame(4, $cache->get('d'));
     }
 
-    public function testRememberWithXFetch(): void
+    #[Test]
+    public function rememberWithXFetch(): void
     {
         $cache = new Cache(
             adapter: new ArrayAdapter(maxItems: 100),
@@ -70,7 +73,8 @@ final class FullPipelineTest extends TestCase
         self::assertSame(1, $callCount);
     }
 
-    public function testTagAwareCacheInvalidation(): void
+    #[Test]
+    public function tagAwareCacheInvalidation(): void
     {
         $tagCache = new TagAwareCache(new ArrayAdapter());
 
@@ -89,7 +93,8 @@ final class FullPipelineTest extends TestCase
         self::assertSame(['name' => 'Other'], $tagCache->get('user.99.profile'));
     }
 
-    public function testLayeredCacheWithPromotion(): void
+    #[Test]
+    public function layeredCacheWithPromotion(): void
     {
         $l1 = new ArrayAdapter(maxItems: 100);
         $l2 = new ArrayAdapter(maxItems: 1000);
@@ -114,7 +119,8 @@ final class FullPipelineTest extends TestCase
         self::assertSame('value', self::unwrap($l1->read('key')));
     }
 
-    public function testRegistryWithSeveralStores(): void
+    #[Test]
+    public function registryWithSeveralStores(): void
     {
         $registry = new CacheRegistry(defaultStore: 'primary');
 
@@ -136,7 +142,8 @@ final class FullPipelineTest extends TestCase
         self::assertSame('primary_value', $registry->store()->get('key'));
     }
 
-    public function testPsr16BridgeIntegration(): void
+    #[Test]
+    public function psr16BridgeIntegration(): void
     {
         $cache = new Cache(new ArrayAdapter(maxItems: 100));
         $bridge = new Psr16Bridge($cache);
@@ -150,7 +157,8 @@ final class FullPipelineTest extends TestCase
         self::assertSame('psr16_value', $bridge->unwrap()->get('psr16.key'));
     }
 
-    public function testEndToEndFullStack(): void
+    #[Test]
+    public function endToEndFullStack(): void
     {
         // Build a full production-like stack
         $l1 = new ArrayAdapter(maxItems: 50);

@@ -52,11 +52,11 @@ final readonly class ZlibCompressor implements Compressor
         }
 
         if ($threshold < 0) {
-            throw ConfigurationException::invalidOption(option: 'threshold', constraint: 'must be >= 0');
+            throw ConfigurationException::belowMinimum(option: 'threshold', minimum: 0);
         }
 
         if ($level < -1 || $level > 9) {
-            throw ConfigurationException::invalidOption(option: 'level', constraint: 'must be -1 or between 0 and 9');
+            throw ConfigurationException::outsideRange(option: 'level', minimum: -1, maximum: 9);
         }
     }
 
@@ -112,7 +112,7 @@ final readonly class ZlibCompressor implements Compressor
         }
 
         if (false === $result) {
-            throw BackendException::decompressionFailed($warning);
+            throw BackendException::notDecompressible($warning);
         }
 
         return $result;

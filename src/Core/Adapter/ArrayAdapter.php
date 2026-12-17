@@ -58,7 +58,7 @@ final class ArrayAdapter implements CacheAdapter
         private readonly ClockInterface $clock = new SystemClock(),
     ) {
         if ($maxItems < 0) {
-            throw ConfigurationException::invalidOption(option: 'maxItems', constraint: 'must be >= 0 (0 = unbounded)');
+            throw ConfigurationException::belowMinimum(option: 'maxItems', minimum: 0);
         }
     }
 

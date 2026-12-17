@@ -6,6 +6,7 @@ namespace KaririCode\Cache\Integration\Exception;
 
 use KaririCode\Cache\Exception\CacheException;
 use KaririCode\Cache\Exception\InvalidKeyException;
+use KaririCode\Contract\Exception\Configuration;
 use KaririCode\Contract\Exception\Validation;
 
 /**
@@ -17,7 +18,8 @@ use KaririCode\Contract\Exception\Validation;
  * keeps it as the previous exception.
  *
  * ARFA 1.3 P4 (Protocol Agnosticism): PSR types stay inside Bridge/.
- * Spec V4: exception, family Validation (§8.4); code 8652.
+ * Spec V4: exception (§8.4), family Configuration like the key failure it
+ * carries, and Validation, its family in 5.0, until 6.0.0 (ADR-016); code 8652.
  *
  * Preconditions: none.
  * Thread-safety: immutable once thrown.
@@ -33,9 +35,17 @@ use KaririCode\Contract\Exception\Validation;
  *
  * @api
  */
-final class Psr6InvalidArgumentException extends \InvalidArgumentException implements CacheException, Validation, \Psr\Cache\InvalidArgumentException
+final class Psr6InvalidArgumentException extends \InvalidArgumentException implements CacheException, Configuration, Validation, \Psr\Cache\InvalidArgumentException
 {
     public const int INVALID_KEY = 8652;
+
+    /**
+     * @deprecated 5.1.0 Private in 6.0.0: build it through its named constructors (Specification 4.8.1 §8.4; ADR-016).
+     */
+    public function __construct(string $message = '', int $code = 0, ?\Throwable $previous = null)
+    {
+        parent::__construct(message: $message, code: $code, previous: $previous);
+    }
 
     public static function fromInvalidKey(InvalidKeyException $previous): self
     {

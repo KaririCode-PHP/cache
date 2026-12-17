@@ -36,6 +36,14 @@ final class Psr16CacheException extends \RuntimeException implements CacheExcept
 {
     public const int BACKEND_FAILURE = 8651;
 
+    /**
+     * @deprecated 5.1.0 Private in 6.0.0: build it through its named constructors (Specification 4.8.1 §8.4; ADR-016).
+     */
+    public function __construct(string $message = '', int $code = 0, ?\Throwable $previous = null)
+    {
+        parent::__construct(message: $message, code: $code, previous: $previous);
+    }
+
     public static function fromCacheFailure(CacheException $previous): self
     {
         return new self(message: $previous->getMessage(), code: self::BACKEND_FAILURE, previous: $previous);

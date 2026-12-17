@@ -40,13 +40,13 @@ final readonly class ScopedCache implements Cache
         private string $scope,
     ) {
         if ('' === $scope) {
-            throw ConfigurationException::invalidOption(option: 'scope', constraint: 'must not be empty');
+            throw ConfigurationException::emptyOption('scope');
         }
 
         try {
             InvalidKeyException::validate($scope);
         } catch (InvalidKeyException) {
-            throw ConfigurationException::invalidOption(option: 'scope', constraint: 'must not contain {}()/\@');
+            throw ConfigurationException::reservedScopeCharacter();
         }
     }
 

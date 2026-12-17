@@ -236,9 +236,10 @@ percentage points). Miss ratio of SIEVE relative to LRU:
 | Zipf with bursts of 1 000 one-time keys | −14.7% | −14.8% | −17.3% | −17.9% |
 
 LFU is within 1.4 points of SIEVE on the stationary workloads and far worse
-when popularity shifts. Single-thread throughput on the test machine (one
-vCPU, 500 000 operations, 70% hits): SIEVE 2.9 M ops/s, LRU 1.7 M,
-LFU 2.1 M, FIFO 3.9 M — machine-dependent, for comparison only.
+when popularity shifts. The speed of `get()` and `set()` is kept by the
+instruction lanes `cache-get` and `cache-set` (§13.4 of the Specification;
+ADR-016); this document states no throughput, which would need times measured
+as §13.4 says.
 
 ---
 
@@ -250,25 +251,29 @@ LFU 2.1 M, FIFO 3.9 M — machine-dependent, for comparison only.
 | 8601 | `BackendException::WRITE_FAILED` | Runtime | `writeFailed()` | backend write failed |
 | 8602 | `BackendException::DELETE_FAILED` | Runtime | `deleteFailed()` | backend delete failed |
 | 8603 | `BackendException::FLUSH_FAILED` | Runtime | `flushFailed()` | backend flush failed |
-| 8604 | `BackendException::SERIALIZATION_FAILED` | Runtime | `serializationFailed()` | payload cannot be (un)serialized |
-| 8605 | `BackendException::DECOMPRESSION_FAILED` | Runtime | `decompressionFailed()` | marked-compressed payload is corrupt |
-| 8610 | `ConnectionException::CONNECTION_FAILED` | Runtime | `connectionFailed()` | cannot connect to the backend |
-| 8620 | `StoreNotFoundException::STORE_NOT_REGISTERED` | NotFound | `storeNotRegistered()` | unknown `CacheRegistry` store |
-| 8630 | `InvalidKeyException::EMPTY_KEY` | Validation | `empty()` | empty key |
-| 8631 | `InvalidKeyException::RESERVED_CHARACTERS` | Validation | `reservedCharacters()` | reserved character in the key |
-| 8632 | `InvalidKeyException::RESERVED_PREFIX` | Validation | `reservedPrefix()` | key uses TagAwareCache's internal prefix |
-| 8640 | `ConfigurationException::INVALID_OPTION` | Configuration | `invalidOption()`, `validateStaleWindow()` | impossible option or argument |
-| 8641 | `ConfigurationException::EXTENSION_MISSING` | Configuration | `extensionMissing()` | required extension missing or disabled |
-| 8650 | `Psr16InvalidArgumentException::INVALID_KEY` | Validation | `fromInvalidKey()` | PSR-16 key rule violated |
+| 8604 | `BackendException::SERIALIZATION_FAILED` | Runtime | `notSerializable()`, `notUnserializable()` (`$warning`) | a value cannot be serialized, or a payload unserialized |
+| 8605 | `BackendException::DECOMPRESSION_FAILED` | Runtime | `notDecompressible()` (`$warning`) | marked-compressed payload is corrupt |
+| 8610 | `ConnectionException::CONNECTION_FAILED` | Runtime | `connectionFailed()` (`$backend`) | cannot connect to the backend |
+| 8620 | `StoreNotFoundException::STORE_NOT_REGISTERED` | Configuration, and NotFound until 6.0.0 | `storeNotRegistered()` | unknown `CacheRegistry` store |
+| 8630 | `InvalidKeyException::EMPTY_KEY` | Configuration, and Validation until 6.0.0 | `empty()` | empty key |
+| 8631 | `InvalidKeyException::RESERVED_CHARACTERS` | Configuration, and Validation until 6.0.0 | `reservedNativeCharacter()`, `reservedPsrCharacter()` (`$reserved`) | reserved character in the key |
+| 8632 | `InvalidKeyException::RESERVED_PREFIX` | Configuration, and Validation until 6.0.0 | `reservedPrefix()` (`$prefix`) | key uses TagAwareCache's internal prefix |
+| 8640 | `ConfigurationException::INVALID_OPTION` | Configuration | `emptyOption()`, `belowMinimum()`, `outsideRange()`, `notPositive()`, `notFiniteOrNegative()`, `notAFileMode()`, `staleShorterThanFresh()`, `reservedScopeCharacter()`, `directoryNotWritable()`, `registryNotResolved()`, `validateStaleWindow()` (`$option`, `$minimum`, `$maximum`) | impossible option or argument |
+| 8641 | `ConfigurationException::EXTENSION_MISSING` | Configuration | `extensionMissing()` (`$extension`) | required extension missing or disabled |
+| 8650 | `Psr16InvalidArgumentException::INVALID_KEY` | Configuration, and Validation until 6.0.0 | `fromInvalidKey()` | PSR-16 key rule violated |
 | 8651 | `Psr16CacheException::BACKEND_FAILURE` | Runtime | `fromCacheFailure()` | failure behind the PSR-16 bridge |
-| 8652 | `Psr6InvalidArgumentException::INVALID_KEY` | Validation | `fromInvalidKey()` | PSR-6 key rule violated |
+| 8652 | `Psr6InvalidArgumentException::INVALID_KEY` | Configuration, and Validation until 6.0.0 | `fromInvalidKey()` | PSR-6 key rule violated |
 | 8653 | `Psr6CacheException::BACKEND_FAILURE` | Runtime | `fromCacheFailure()` | failure behind the PSR-6 bridge |
 
 Sub-ranges: 8600–8609 backend, 8610–8619 connection, 8620–8629 lookup,
 8630–8639 keys, 8640–8649 configuration, 8650–8659 PSR boundary; 8660–8699
-reserved. Every exception implements the marker `CacheException` and exactly
-one family of kariricode/contract 2.11 (ADR-013). Messages state the rule or
-the option, never the key, the rejected value or the store name (E-047).
+reserved. Every exception implements the marker `CacheException` and the
+family of kariricode/contract that says who can fix it (Specification 4.8.1
+§8.4): an invalid key and an unknown store are misuses of the application's
+code, so `Configuration`, and keep their 5.0 family until 6.0.0 (ADR-016).
+Messages state the rule or the option, never the key, the rejected value or
+the store name (E-047); the option, its bounds, the reserved set, the prefix,
+the backend and PHP's decoding warning are typed properties.
 
 **Retired:** the 4.0 codes 1001–1005, 2001, 3001–3002 (collided with
 AsyncPrimitives, EventLoop and Async), and the 8400–8499 block of the 4.1.0

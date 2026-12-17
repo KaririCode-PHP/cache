@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\Core\Eviction;
 
 use KaririCode\Cache\Core\Eviction\LfuPolicy;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -13,7 +14,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class LfuFrequencyTest extends TestCase
 {
-    public function testTheLeastFrequentlyUsedKeyIsEvictedFirst(): void
+    #[Test]
+    public function theLeastFrequentlyUsedKeyIsEvictedFirst(): void
     {
         $policy = new LfuPolicy(capacity: 10);
         $policy->recordInsertion('a');

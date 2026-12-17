@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Integration\Core\Adapter;
 
 use KaririCode\Cache\Core\Adapter\ApcuAdapter;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,7 +22,8 @@ final class ApcuAdapterTest extends TestCase
         apcu_clear_cache();
     }
 
-    public function testReadWriteRemove(): void
+    #[Test]
+    public function readWriteRemove(): void
     {
         $adapter = new ApcuAdapter('t1:');
 
@@ -32,7 +34,8 @@ final class ApcuAdapterTest extends TestCase
         self::assertNull($adapter->read('k'));
     }
 
-    public function testZeroTtlDeletesInsteadOfStoringForever(): void
+    #[Test]
+    public function zeroTtlDeletesInsteadOfStoringForever(): void
     {
         $adapter = new ApcuAdapter('t2:');
         $adapter->write('k', 'v');
@@ -41,7 +44,8 @@ final class ApcuAdapterTest extends TestCase
         self::assertFalse($adapter->exists('k'));
     }
 
-    public function testFlushWithPrefixKeepsOtherPrefixes(): void
+    #[Test]
+    public function flushWithPrefixKeepsOtherPrefixes(): void
     {
         $mine = new ApcuAdapter('mine:');
         $other = new ApcuAdapter('other:');
@@ -54,7 +58,8 @@ final class ApcuAdapterTest extends TestCase
         self::assertSame(2, $other->read('a'));
     }
 
-    public function testBatchAndStats(): void
+    #[Test]
+    public function batchAndStats(): void
     {
         $adapter = new ApcuAdapter('t3:');
 

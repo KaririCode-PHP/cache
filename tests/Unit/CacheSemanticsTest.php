@@ -14,6 +14,7 @@ use KaririCode\Cache\Core\Stampede\XFetchPrevention;
 use KaririCode\Cache\Exception\ConfigurationException;
 use KaririCode\Cache\Tests\Fixture\RecordingEventListener;
 use KaririCode\Cache\ValueObject\CacheEntry;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,7 +22,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class CacheSemanticsTest extends TestCase
 {
-    public function testZeroOrNegativeTtlDeletesTheEntry(): void
+    #[Test]
+    public function zeroOrNegativeTtlDeletesTheEntry(): void
     {
         $cache = new Cache(new ArrayAdapter());
         $cache->set('k', 'v');
@@ -34,7 +36,8 @@ final class CacheSemanticsTest extends TestCase
         self::assertNull($cache->get('k'));
     }
 
-    public function testRememberWithNonPositiveTtlComputesWithoutStoring(): void
+    #[Test]
+    public function rememberWithNonPositiveTtlComputesWithoutStoring(): void
     {
         $cache = new Cache(new ArrayAdapter());
 
@@ -42,7 +45,8 @@ final class CacheSemanticsTest extends TestCase
         self::assertFalse($cache->has('k'));
     }
 
-    public function testMaxItemsZeroMeansUnbounded(): void
+    #[Test]
+    public function maxItemsZeroMeansUnbounded(): void
     {
         $cache = new Cache(new ArrayAdapter(maxItems: 0), new SievePolicy(capacity: 0));
 
@@ -54,14 +58,16 @@ final class CacheSemanticsTest extends TestCase
         self::assertSame(49, $cache->get('k49'));
     }
 
-    public function testNegativeCapacityIsRejected(): void
+    #[Test]
+    public function negativeCapacityIsRejected(): void
     {
         $this->expectException(ConfigurationException::class);
 
         new SievePolicy(capacity: -1);
     }
 
-    public function testCapacityIsEnforcedThroughThePolicyAndReported(): void
+    #[Test]
+    public function capacityIsEnforcedThroughThePolicyAndReported(): void
     {
         $listener = new RecordingEventListener();
         $cache = new Cache(new ArrayAdapter(), evictionPolicy: new LruPolicy(capacity: 2), eventListener: $listener);
@@ -76,7 +82,8 @@ final class CacheSemanticsTest extends TestCase
         self::assertContains('evict:b', $listener->events);
     }
 
-    public function testExpiredEntriesStopOccupyingTrackedCapacity(): void
+    #[Test]
+    public function expiredEntriesStopOccupyingTrackedCapacity(): void
     {
         $adapter = new ArrayAdapter();
         $cache = new Cache($adapter, evictionPolicy: new LruPolicy(capacity: 2));
@@ -91,7 +98,8 @@ final class CacheSemanticsTest extends TestCase
         self::assertTrue($cache->has('c'));
     }
 
-    public function testEnvelopeDistinguishesCachedNullFromMiss(): void
+    #[Test]
+    public function envelopeDistinguishesCachedNullFromMiss(): void
     {
         $cache = new Cache(new ArrayAdapter());
         $cache->set('n', null);
@@ -100,7 +108,8 @@ final class CacheSemanticsTest extends TestCase
         self::assertSame('default', $cache->get('missing', 'default'));
     }
 
-    public function testEnvelopeIsWhatTheBackendStores(): void
+    #[Test]
+    public function envelopeIsWhatTheBackendStores(): void
     {
         $adapter = new ArrayAdapter();
         (new Cache($adapter))->remember('k', static function (): string {
@@ -115,7 +124,8 @@ final class CacheSemanticsTest extends TestCase
         self::assertNotNull($stored->expiresAt);
     }
 
-    public function testXFetchDecisionUsesMetadataWrittenByAnotherInstance(): void
+    #[Test]
+    public function XFetchDecisionUsesMetadataWrittenByAnotherInstance(): void
     {
         // Two Cache instances over one backend stand for two PHP workers.
         $shared = new ArrayAdapter();
@@ -138,7 +148,8 @@ final class CacheSemanticsTest extends TestCase
         self::assertSame('fresh', $writer->get('k'));
     }
 
-    public function testRememberStaleServesStoredValueWhileLockedByAnotherCaller(): void
+    #[Test]
+    public function rememberStaleServesStoredValueWhileLockedByAnotherCaller(): void
     {
         $shared = new ArrayAdapter();
         $locking = new LockingPrevention(lockDuration: 30.0);
@@ -150,7 +161,8 @@ final class CacheSemanticsTest extends TestCase
         self::assertSame('stale', $cache->rememberStale('k', static fn(): string => 'fresh', 1, 60));
     }
 
-    public function testRememberStaleRejectsAnInvalidWindow(): void
+    #[Test]
+    public function rememberStaleRejectsAnInvalidWindow(): void
     {
         $cache = new Cache(new ArrayAdapter());
 
@@ -158,7 +170,8 @@ final class CacheSemanticsTest extends TestCase
         $cache->rememberStale('k', static fn(): int => 1, freshTtl: 60, staleTtl: 10);
     }
 
-    public function testEventsForEveryOutcome(): void
+    #[Test]
+    public function eventsForEveryOutcome(): void
     {
         $listener = new RecordingEventListener();
         $cache = new Cache(new ArrayAdapter(), stampedePrevention: new NullPrevention(), eventListener: $listener);
@@ -171,7 +184,8 @@ final class CacheSemanticsTest extends TestCase
         self::assertSame(['miss:k', 'write:k', 'hit:k', 'delete:k'], $listener->events);
     }
 
-    public function testDeleteIsIdempotent(): void
+    #[Test]
+    public function deleteIsIdempotent(): void
     {
         $cache = new Cache(new ArrayAdapter());
 
@@ -179,7 +193,8 @@ final class CacheSemanticsTest extends TestCase
         self::assertTrue($cache->deleteMultiple(['x', 'y']));
     }
 
-    public function testSetMultipleCastsNumericStringKeys(): void
+    #[Test]
+    public function setMultipleCastsNumericStringKeys(): void
     {
         $cache = new Cache(new ArrayAdapter());
 

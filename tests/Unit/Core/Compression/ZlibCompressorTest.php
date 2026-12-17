@@ -8,11 +8,13 @@ use KaririCode\Cache\Core\Compression\ZlibCompressor;
 use KaririCode\Cache\Exception\BackendException;
 use KaririCode\Cache\Exception\CacheException;
 use KaririCode\Cache\Exception\ConfigurationException;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ZlibCompressorTest extends TestCase
 {
-    public function testSmallPayloadsAreStoredRaw(): void
+    #[Test]
+    public function smallPayloadsAreStoredRaw(): void
     {
         $zlib = new ZlibCompressor(threshold: 100);
 
@@ -20,7 +22,8 @@ final class ZlibCompressorTest extends TestCase
         self::assertSame('tiny', $zlib->decompress("\x00tiny"));
     }
 
-    public function testLargePayloadRoundTripsAndShrinks(): void
+    #[Test]
+    public function largePayloadRoundTripsAndShrinks(): void
     {
         $zlib = new ZlibCompressor(threshold: 10, level: 6);
         $data = str_repeat('cache ', 1000);
@@ -31,7 +34,8 @@ final class ZlibCompressorTest extends TestCase
         self::assertSame($data, $zlib->decompress($compressed));
     }
 
-    public function testIncompressiblePayloadStaysRaw(): void
+    #[Test]
+    public function incompressiblePayloadStaysRaw(): void
     {
         $zlib = new ZlibCompressor(threshold: 1);
         $random = random_bytes(64);
@@ -39,13 +43,15 @@ final class ZlibCompressorTest extends TestCase
         self::assertSame("\x00" . $random, $zlib->compress($random));
     }
 
-    public function testUnprefixedLegacyPayloadIsReturnedUnchanged(): void
+    #[Test]
+    public function unprefixedLegacyPayloadIsReturnedUnchanged(): void
     {
         self::assertSame('s:1:"a";', (new ZlibCompressor())->decompress('s:1:"a";'));
         self::assertSame('', (new ZlibCompressor())->decompress(''));
     }
 
-    public function testCorruptCompressedPayloadRaisesSemanticError(): void
+    #[Test]
+    public function corruptCompressedPayloadRaisesSemanticError(): void
     {
         $this->expectException(CacheException::class);
         $this->expectExceptionCode(BackendException::DECOMPRESSION_FAILED);
@@ -53,7 +59,8 @@ final class ZlibCompressorTest extends TestCase
         (new ZlibCompressor())->decompress("\x01garbage");
     }
 
-    public function testInvalidOptionsAreRejected(): void
+    #[Test]
+    public function invalidOptionsAreRejected(): void
     {
         foreach ([['threshold' => -1], ['level' => 10], ['level' => -2]] as $options) {
             try {

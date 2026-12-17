@@ -34,8 +34,22 @@ final class ConnectionException extends \RuntimeException implements CacheExcept
     /**
      * @param string $backend Adapter name ("redis"), never a host or credential.
      */
+    /** The backend that could not be reached, such as redis. */
+    public private(set) string $backend = '';
+
+    /**
+     * @deprecated 5.1.0 Private in 6.0.0: build it through its named constructors (Specification 4.8.1 §8.4; ADR-016).
+     */
+    public function __construct(string $message = '', int $code = 0, ?\Throwable $previous = null)
+    {
+        parent::__construct(message: $message, code: $code, previous: $previous);
+    }
+
     public static function connectionFailed(string $backend, ?\Throwable $previous = null): self
     {
-        return new self(message: "Could not connect to the {$backend} cache backend.", code: self::CONNECTION_FAILED, previous: $previous);
+        $failed = new self(message: "Could not connect to the {$backend} cache backend.", code: self::CONNECTION_FAILED, previous: $previous);
+        $failed->backend = $backend;
+
+        return $failed;
     }
 }

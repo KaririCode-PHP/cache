@@ -42,7 +42,7 @@ final class CacheRegistry
         private readonly string $defaultStore = 'default',
     ) {
         if ('' === $defaultStore) {
-            throw ConfigurationException::invalidOption(option: 'defaultStore', constraint: 'must not be empty');
+            throw ConfigurationException::emptyOption('defaultStore');
         }
     }
 
@@ -52,7 +52,7 @@ final class CacheRegistry
     public function register(string $name, Cache $cache): self
     {
         if ('' === $name) {
-            throw ConfigurationException::invalidOption(option: 'store name', constraint: 'must not be empty');
+            throw ConfigurationException::emptyOption('store name');
         }
 
         $this->stores[$name] = $cache;

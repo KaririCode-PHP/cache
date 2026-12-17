@@ -21,6 +21,7 @@ use KaririCode\Cache\Exception\ConfigurationException;
 use KaririCode\Cache\ValueObject\CacheEntry;
 use KaririCode\Cache\ValueObject\TaggedEntry;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,7 +30,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class OptionBoundariesTest extends TestCase
 {
-    public function testFilesystemOptionDefaults(): void
+    #[Test]
+    public function filesystemOptionDefaults(): void
     {
         $options = new FilesystemOptions();
 
@@ -39,7 +41,8 @@ final class OptionBoundariesTest extends TestCase
         );
     }
 
-    public function testFilesystemOptionEdgesAreAccepted(): void
+    #[Test]
+    public function filesystemOptionEdgesAreAccepted(): void
     {
         $low = new FilesystemOptions(directoryPermissions: 0, filePermissions: 0, shardingLevels: 0, gcProbability: 0, gcDivisor: 1);
         $high = new FilesystemOptions(directoryPermissions: 0o7777, filePermissions: 0o7777, shardingLevels: 8);
@@ -48,7 +51,8 @@ final class OptionBoundariesTest extends TestCase
         self::assertSame([0o7777, 0o7777, 8], [$high->directoryPermissions, $high->filePermissions, $high->shardingLevels]);
     }
 
-    public function testRedisConnectionDefaultsAndEdges(): void
+    #[Test]
+    public function redisConnectionDefaultsAndEdges(): void
     {
         $default = new RedisConnection();
         $low = new RedisConnection(port: 0, timeout: 0.0, readTimeout: 0.0);
@@ -92,7 +96,8 @@ final class OptionBoundariesTest extends TestCase
      * @param \Closure(): mixed $build
      */
     #[DataProvider('valuesPastTheEdge')]
-    public function testValuesPastTheEdgeAreRejected(\Closure $build): void
+    #[Test]
+    public function valuesPastTheEdgeAreRejected(\Closure $build): void
     {
         $this->expectException(ConfigurationException::class);
         $this->expectExceptionCode(ConfigurationException::INVALID_OPTION);
@@ -100,7 +105,8 @@ final class OptionBoundariesTest extends TestCase
         $build();
     }
 
-    public function testZlibCompressesFromTheDefaultThresholdOn(): void
+    #[Test]
+    public function zlibCompressesFromTheDefaultThresholdOn(): void
     {
         $zlib = new ZlibCompressor();
 
@@ -109,7 +115,8 @@ final class OptionBoundariesTest extends TestCase
         self::assertSame(str_repeat('a', 1024), $zlib->decompress($zlib->compress(str_repeat('a', 1024))));
     }
 
-    public function testZlibEdgesAreAccepted(): void
+    #[Test]
+    public function zlibEdgesAreAccepted(): void
     {
         $data = str_repeat('b', 64);
 
@@ -120,7 +127,8 @@ final class OptionBoundariesTest extends TestCase
         self::assertSame("\x01", (new ZlibCompressor(threshold: 0, level: 9))->compress($data)[0]);
     }
 
-    public function testPolicyDefaultsAndUnboundedCapacity(): void
+    #[Test]
+    public function policyDefaultsAndUnboundedCapacity(): void
     {
         foreach ([new FifoPolicy(), new LfuPolicy(), new LruPolicy(), new SievePolicy()] as $policy) {
             self::assertSame(10_000, $policy->capacity, $policy->name());
@@ -131,7 +139,8 @@ final class OptionBoundariesTest extends TestCase
         }
     }
 
-    public function testEnvelopesDefaultToZeroCostAndExpireStrictlyAfterTheDeadline(): void
+    #[Test]
+    public function envelopesDefaultToZeroCostAndExpireStrictlyAfterTheDeadline(): void
     {
         $entry = new CacheEntry(value: 1, createdAt: 10.0, expiresAt: 20.0);
 
@@ -141,14 +150,16 @@ final class OptionBoundariesTest extends TestCase
         self::assertTrue($entry->isExpiredAt(20.001));
     }
 
-    public function testAtTheExactExpiryEveryStrategyRecomputes(): void
+    #[Test]
+    public function atTheExactExpiryEveryStrategyRecomputes(): void
     {
         self::assertTrue((new XFetchPrevention())->shouldRecompute(key: 'k', currentTime: 100.0, expiryTime: 100.0, delta: 0.0));
         self::assertTrue((new NullPrevention())->shouldRecompute(key: 'k', currentTime: 100.0, expiryTime: 100.0, delta: 0.0));
         self::assertFalse((new XFetchPrevention())->shouldRecompute(key: 'k', currentTime: 99.0, expiryTime: 100.0, delta: 0.0), 'no measured cost, no early recompute');
     }
 
-    public function testScopeErrorsNameTheViolatedConstraint(): void
+    #[Test]
+    public function scopeErrorsNameTheViolatedConstraint(): void
     {
         foreach (['' => 'must not be empty', 'a{b' => 'must not contain'] as $scope => $constraint) {
             try {
@@ -160,9 +171,48 @@ final class OptionBoundariesTest extends TestCase
         }
     }
 
-    public function testDecompressionDetailIsAppendedOnlyWhenGiven(): void
+    #[Test]
+    public function decompressionDetailIsAppendedOnlyWhenGiven(): void
     {
         self::assertStringContainsString('bad header', BackendException::decompressionFailed('bad header')->getMessage());
         self::assertStringNotContainsString(': .', BackendException::decompressionFailed(null)->getMessage());
+    }
+
+    /**
+     * @param \Closure(): mixed $build
+     */
+    #[DataProvider('rejectedOptions')]
+    #[Test]
+    public function aRejectedOptionNamesItselfAndItsBounds(\Closure $build, string $option, ?int $minimum, ?int $maximum): void
+    {
+        try {
+            $build();
+            self::fail("{$option} must be rejected");
+        } catch (ConfigurationException $e) {
+            self::assertSame([ConfigurationException::INVALID_OPTION, $option, $minimum, $maximum], [$e->getCode(), $e->option, $e->minimum, $e->maximum]);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{\Closure(): mixed, string, ?int, ?int}>
+     */
+    public static function rejectedOptions(): iterable
+    {
+        yield 'maxItems' => [static fn(): mixed => new ArrayAdapter(maxItems: -1), 'maxItems', 0, null];
+        yield 'SIEVE capacity' => [static fn(): mixed => new SievePolicy(capacity: -1), 'capacity', 0, null];
+        yield 'LRU capacity' => [static fn(): mixed => new LruPolicy(capacity: -1), 'capacity', 0, null];
+        yield 'LFU capacity' => [static fn(): mixed => new LfuPolicy(capacity: -1), 'capacity', 0, null];
+        yield 'FIFO capacity' => [static fn(): mixed => new FifoPolicy(capacity: -1), 'capacity', 0, null];
+        yield 'threshold' => [static fn(): mixed => new ZlibCompressor(threshold: -1), 'threshold', 0, null];
+        yield 'level' => [static fn(): mixed => new ZlibCompressor(level: 10), 'level', -1, 9];
+        yield 'shardingLevels' => [static fn(): mixed => new FilesystemOptions(shardingLevels: 9), 'shardingLevels', 0, 8];
+        yield 'gcProbability' => [static fn(): mixed => new FilesystemOptions(gcProbability: -1), 'gcProbability', 0, null];
+        yield 'gcDivisor' => [static fn(): mixed => new FilesystemOptions(gcDivisor: 0), 'gcDivisor', 1, null];
+        yield 'port' => [static fn(): mixed => new RedisConnection(port: 65536), 'port', 0, 65535];
+        yield 'database' => [static fn(): mixed => new RedisConnection(database: -1), 'database', 0, null];
+        yield 'file mode' => [static fn(): mixed => new FilesystemOptions(filePermissions: 0o10000), 'filePermissions', null, null];
+        yield 'timeout' => [static fn(): mixed => new RedisConnection(timeout: -1.0), 'timeout', null, null];
+        yield 'host' => [static fn(): mixed => new RedisConnection(host: ''), 'host', null, null];
+        yield 'beta' => [static fn(): mixed => new XFetchPrevention(beta: 0.0), 'beta', null, null];
     }
 }

@@ -8,11 +8,13 @@ use KaririCode\Cache\Cache;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Exception\ConfigurationException;
 use KaririCode\Cache\Exception\InvalidKeyException;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class ScopedCacheTest extends TestCase
 {
-    public function testScopesIsolateKeysOverOneBackend(): void
+    #[Test]
+    public function scopesIsolateKeysOverOneBackend(): void
     {
         $cache = new Cache(new ArrayAdapter());
         $tenantA = $cache->withScope('tenant:a');
@@ -26,7 +28,8 @@ final class ScopedCacheTest extends TestCase
         self::assertSame('A', $cache->get('tenant:a:config'));
     }
 
-    public function testNestedScopesAndBatchOperations(): void
+    #[Test]
+    public function nestedScopesAndBatchOperations(): void
     {
         $cache = new Cache(new ArrayAdapter());
         $users = $cache->withScope('tenant:1')->withScope('users');
@@ -39,7 +42,8 @@ final class ScopedCacheTest extends TestCase
         self::assertFalse($users->has('1'));
     }
 
-    public function testRememberAndRememberStaleAreScoped(): void
+    #[Test]
+    public function rememberAndRememberStaleAreScoped(): void
     {
         $cache = new Cache(new ArrayAdapter());
         $scoped = $cache->withScope('s');
@@ -49,7 +53,8 @@ final class ScopedCacheTest extends TestCase
         self::assertSame(1, $cache->get('s:k'));
     }
 
-    public function testInvalidScopesAreRejected(): void
+    #[Test]
+    public function invalidScopesAreRejected(): void
     {
         $cache = new Cache(new ArrayAdapter());
 
@@ -63,7 +68,8 @@ final class ScopedCacheTest extends TestCase
         }
     }
 
-    public function testKeysAreValidatedBeforePrefixing(): void
+    #[Test]
+    public function keysAreValidatedBeforePrefixing(): void
     {
         $this->expectException(InvalidKeyException::class);
 

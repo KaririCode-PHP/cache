@@ -12,6 +12,7 @@ use KaririCode\Cache\Core\Stampede\XFetchPrevention;
 use KaririCode\Cache\Core\Tag\TagAwareCache;
 use KaririCode\Cache\Tests\Fixture\FrozenClock;
 use KaririCode\Cache\ValueObject\TaggedEntry;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -22,7 +23,8 @@ use Random\Randomizer;
  */
 final class InjectedTimeAndRandomnessTest extends TestCase
 {
-    public function testEntriesExpireOnTheInjectedClockWithoutSleeping(): void
+    #[Test]
+    public function entriesExpireOnTheInjectedClockWithoutSleeping(): void
     {
         $clock = new FrozenClock();
         $cache = new Cache(new ArrayAdapter(clock: $clock), clock: $clock);
@@ -35,7 +37,8 @@ final class InjectedTimeAndRandomnessTest extends TestCase
         self::assertNull($cache->get('k'));
     }
 
-    public function testXFetchDecisionsReplayFromASeed(): void
+    #[Test]
+    public function XFetchDecisionsReplayFromASeed(): void
     {
         $decide = static function (int $seed): array {
             $xfetch = new XFetchPrevention(beta: 1.0, randomizer: new Randomizer(new Mt19937($seed)));
@@ -54,7 +57,8 @@ final class InjectedTimeAndRandomnessTest extends TestCase
         self::assertEqualsWithDelta(0.37, array_sum(array_map(intval(...), $decide(42))) / 200, 0.1);
     }
 
-    public function testTagVersionsReplayFromASeed(): void
+    #[Test]
+    public function tagVersionsReplayFromASeed(): void
     {
         $versionOf = static function (int $seed): int {
             $adapter = new ArrayAdapter();
@@ -70,7 +74,8 @@ final class InjectedTimeAndRandomnessTest extends TestCase
         self::assertNotSame($versionOf(7), $versionOf(8));
     }
 
-    public function testEnvelopeTimestampsComeFromTheClock(): void
+    #[Test]
+    public function envelopeTimestampsComeFromTheClock(): void
     {
         $clock = new FrozenClock('@1767225600');
         $adapter = new ArrayAdapter(clock: $clock);
@@ -82,7 +87,8 @@ final class InjectedTimeAndRandomnessTest extends TestCase
         self::assertSame(1767226200.0, $entry->expiresAt);
     }
 
-    public function testSystemClockIsTheDefault(): void
+    #[Test]
+    public function systemClockIsTheDefault(): void
     {
         $before = microtime(true);
         $now = (float) (new SystemClock())->now()->format('U.u');

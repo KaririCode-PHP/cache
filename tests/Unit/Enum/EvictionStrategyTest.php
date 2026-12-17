@@ -13,6 +13,7 @@ use KaririCode\Cache\Core\Eviction\SievePolicy;
 use KaririCode\Cache\Enum\EvictionStrategy;
 use KaririCode\Cache\Exception\ConfigurationException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class EvictionStrategyTest extends TestCase
@@ -32,7 +33,8 @@ final class EvictionStrategyTest extends TestCase
      * @param class-string<EvictionPolicy> $class
      */
     #[DataProvider('strategies')]
-    public function testCreatePolicyBuildsAFreshPolicyWithTheCapacity(EvictionStrategy $strategy, string $class): void
+    #[Test]
+    public function createPolicyBuildsAFreshPolicyWithTheCapacity(EvictionStrategy $strategy, string $class): void
     {
         $policy = $strategy->createPolicy(capacity: 42);
 
@@ -42,13 +44,15 @@ final class EvictionStrategyTest extends TestCase
         self::assertNotSame($policy, $strategy->createPolicy(capacity: 42));
     }
 
-    public function testDefaultCapacityIsTenThousand(): void
+    #[Test]
+    public function defaultCapacityIsTenThousand(): void
     {
         self::assertSame(10_000, EvictionStrategy::Sieve->createPolicy()->capacity);
         self::assertSame(10_000, (new LruPolicy())->capacity);
     }
 
-    public function testNoneIsUnboundedWhateverTheCapacity(): void
+    #[Test]
+    public function noneIsUnboundedWhateverTheCapacity(): void
     {
         $policy = EvictionStrategy::None->createPolicy(capacity: 5);
 
@@ -60,7 +64,8 @@ final class EvictionStrategyTest extends TestCase
      * @param class-string<EvictionPolicy> $class
      */
     #[DataProvider('strategies')]
-    public function testNegativeCapacityIsRejected(EvictionStrategy $strategy, string $class): void
+    #[Test]
+    public function negativeCapacityIsRejected(EvictionStrategy $strategy, string $class): void
     {
         $this->expectException(ConfigurationException::class);
         $this->expectExceptionCode(ConfigurationException::INVALID_OPTION);

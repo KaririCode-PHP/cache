@@ -63,7 +63,7 @@ final class FilesystemAdapter implements CacheAdapter
         private readonly ClockInterface $clock = new SystemClock(),
     ) {
         if ('' === $directory) {
-            throw ConfigurationException::invalidOption(option: 'directory', constraint: 'must not be empty');
+            throw ConfigurationException::emptyOption('directory');
         }
 
         if (!is_dir($directory)) {
@@ -72,7 +72,7 @@ final class FilesystemAdapter implements CacheAdapter
         }
 
         if (!is_dir($directory) || !is_writable($directory)) {
-            throw ConfigurationException::invalidOption(option: 'directory', constraint: 'must be a writable directory');
+            throw ConfigurationException::directoryNotWritable();
         }
     }
 

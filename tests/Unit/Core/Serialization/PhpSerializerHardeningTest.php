@@ -8,6 +8,7 @@ use KaririCode\Cache\Core\Serialization\PhpSerializer;
 use KaririCode\Cache\Exception\BackendException;
 use KaririCode\Cache\ValueObject\CacheEntry;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -17,7 +18,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class PhpSerializerHardeningTest extends TestCase
 {
-    public function testAllowedClassesAndEnvelopesComeBackAsThemselves(): void
+    #[Test]
+    public function allowedClassesAndEnvelopesComeBackAsThemselves(): void
     {
         $serializer = new PhpSerializer(allowedClasses: [\ArrayObject::class]);
 
@@ -26,23 +28,27 @@ final class PhpSerializerHardeningTest extends TestCase
     }
 
     #[Group('security')]
-    public function testTrailingBytesAreRejectedWithTheParserDiagnostic(): void
+    #[Test]
+    public function trailingBytesAreRejectedWithTheParserDiagnostic(): void
     {
         try {
             (new PhpSerializer())->unserialize('i:1;garbage');
             self::fail('trailing bytes must be rejected');
         } catch (BackendException $e) {
             self::assertSame(BackendException::SERIALIZATION_FAILED, $e->getCode());
-            self::assertStringContainsString('offset', $e->getMessage());
+            self::assertStringContainsString('offset', $e->warning ?? '');
+            self::assertStringNotContainsString('offset', $e->getMessage());
         }
     }
 
-    public function testSerializedFalseIsAValueNotAFailure(): void
+    #[Test]
+    public function serializedFalseIsAValueNotAFailure(): void
     {
         self::assertFalse((new PhpSerializer())->unserialize('b:0;'));
     }
 
-    public function testTheErrorHandlerIsRestoredAfterAFailure(): void
+    #[Test]
+    public function theErrorHandlerIsRestoredAfterAFailure(): void
     {
         $marker = static fn(): bool => true;
         set_error_handler($marker);

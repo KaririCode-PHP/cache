@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
+[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
 
 Multi-tier cache with SIEVE eviction, early recomputation, stale-while-revalidate, tags and PSR-6 and PSR-16 bridges.
 
@@ -302,7 +303,7 @@ $caches->store('sessions')->set('abc', $session, 1800);
 $caches->store()->get('user:42');                     // default store
 ```
 
-An unknown store raises `StoreNotFoundException` 8620 (family `NotFound`);
+An unknown store raises `StoreNotFoundException` 8620 (family `Configuration`);
 call `has()` first when absence is expected.
 
 ## Container integration
@@ -400,17 +401,24 @@ remember($key, $factory, $ttl)
 | 8604 | `BackendException` | Runtime | payload cannot be (un)serialized |
 | 8605 | `BackendException` | Runtime | compressed payload is corrupt |
 | 8610 | `ConnectionException` | Runtime | cannot connect to the backend |
-| 8620 | `StoreNotFoundException` | NotFound | `CacheRegistry` store not registered |
-| 8630–8632 | `InvalidKeyException` | Validation | empty key, reserved character, reserved prefix |
+| 8620 | `StoreNotFoundException` | Configuration (and NotFound until 6.0.0) | `CacheRegistry` store not registered |
+| 8630–8632 | `InvalidKeyException` | Configuration (and Validation until 6.0.0) | empty key, reserved character, reserved prefix |
 | 8640 | `ConfigurationException` | Configuration | invalid option or argument |
 | 8641 | `ConfigurationException` | Configuration | required extension missing or disabled |
-| 8650, 8651 | PSR-16 bridge exceptions | Validation, Runtime | invalid key, backend failure |
-| 8652, 8653 | PSR-6 bridge exceptions | Validation, Runtime | invalid key, backend failure |
+| 8650, 8651 | PSR-16 bridge exceptions | Configuration (and Validation until 6.0.0), Runtime | invalid key, backend failure |
+| 8652, 8653 | PSR-6 bridge exceptions | Configuration (and Validation until 6.0.0), Runtime | invalid key, backend failure |
 
 Every exception implements the marker interface `CacheException` (catch it
-for any cache failure) and exactly one `kariricode/contract` 2.11 family,
-which the edges map to responses. Messages never echo keys, rejected values
-or store names (Spec E-047). Package range 8600–8699; 8660–8699 reserved.
+for any cache failure) and the `kariricode/contract` family that says who can
+fix it, which the edges map to responses (KaririCode Specification 4.8.1
+§8.4). The application's code chooses its keys and names its stores, so an
+invalid key and an unknown store are `Configuration` faults; they keep their
+5.0 family until 6.0.0, and `Category::of()` of `kariricode/exception` reads
+`Configuration` first. Messages never echo keys, rejected values or store
+names (Spec E-047): the option, its bounds, the reserved set, the prefix, the
+backend and PHP's decoding warning are typed properties of each exception.
+Package range 8600–8699; 8660–8699 reserved
+([ADR-016](docs/adr/ADR-016-specification-4-8-1.md)).
 
 The 4.0 codes (1001–1005, 2001, 3001–3002) collided with other KaririCode
 packages and are retired. The 8400–8499 block used by 4.1.0 drafts moved to
@@ -418,11 +426,11 @@ packages and are retired. The 8400–8499 block used by 4.1.0 drafts moved to
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.6.0 |
+| KaririCode Specification | 4.8.1 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 | Error codes | 8600–8699 |
@@ -454,7 +462,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 57 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
+The 57 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 
@@ -463,17 +471,17 @@ The toolchain is installed by [KaririCode Devkit](https://github.com/KaririCode-
 root of this repository (ADR-015):
 
 ```bash
-# kcode 1.8.0, checked against its published SHA-256
-curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.8.0/kcode.phar
-echo "ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d  kcode.phar" | sha256sum -c -
-sudo install -m 0755 kcode.phar /usr/local/bin/kcode
+# kcode 1.9.0, checked against its published SHA-256
+curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar
+curl -fsSLo kcode.phar.sha256 https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar.sha256
+sha256sum -c kcode.phar.sha256 && sudo install -m 0755 kcode.phar /usr/local/bin/kcode
 
 composer install   # runtime from composer.lock: kariricode/contract, psr/clock
 kcode init         # toolchain into .kcode/
 ```
 
 APCu runs in the CLI only with `apc.enable_cli=1` in `php.ini` (CI sets it
-through setup-php). The gate is the command set of Spec 4.6.0 §29.1:
+through setup-php). The gate is the command set of Specification 4.8.1 §29.1:
 
 ```bash
 composer check             # cs-check, phpstan, psalm, complexity, test, test-conformance, security
@@ -482,8 +490,16 @@ composer test-integration  # Redis, APCu and filesystem
 composer test-conformance  # PSR-6/PSR-16 and ARFA/Spec conformance
 composer test-coverage     # line coverage (pcov or Xdebug)
 composer infection         # mutation testing; fails below 80 % MSI or covered MSI
+composer perf-cachegrind   # instruction lanes of get() and set() (needs Valgrind)
 composer sbom              # CycloneDX 1.5 SBOM in sbom.cdx.json
 ```
+
+An application reads and writes its caches while it serves requests, so
+`composer perf-cachegrind` keeps the speed of `Cache::get()` and `Cache::set()`:
+it counts the instructions of the lanes in [tools/quality](tools/quality), with
+OPcache and with the JIT, and fails when one grows more than 1% over the
+baseline committed in `tools/quality/devkit-instructions.json` (KaririCode
+Specification 4.8.1 §13.4; [ADR-016](docs/adr/ADR-016-specification-4-8-1.md)).
 
 `security` runs `composer validate --strict`, `composer audit` of the
 runtime and of the toolchain, the secret
@@ -493,17 +509,15 @@ never echo input). Integration tests use Redis at
 `KARIRICODE_CACHE_REDIS_HOST`/`_PORT` (default `127.0.0.1:6379`, database 15)
 and are skipped when it is not reachable.
 
-Measured for 4.1.0 (PHP 8.4.26, Redis 7.0.15, 1 vCPU): 503 tests and 29 689 assertions
-passing (Unit 393, Integration 66, Conformance 44), nothing skipped; line
-coverage 95.5 % (1142 of 1196), methods 87.4 %; PHPStan level max + strict
-+ cognitive ≤ 15 and Psalm level 1: 0 errors; complexity budgets: 376
-methods within; mutation score 88.4 % MSI and covered MSI (1 444 mutants,
-minimum 80 %).
+The values each gate measured for this release, on its CI run with Redis and
+APCu, are in its quality record,
+[QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
 
 ## Documentation
 
 - [SPEC-001: KaririCode Cache](docs/spec/SPEC-001-cache-component.md)
-- [Architecture decision records](docs/adr) (15)
+- [Architecture decision records](docs/adr) (16)
+- [QD-V480-COMPLIANCE: kariricode/cache](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/cache](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433 Compliance Report — KaririCode Cache 4.1.0](docs/quality/QD-V433-COMPLIANCE.md)
 

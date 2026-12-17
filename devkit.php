@@ -9,6 +9,19 @@ declare(strict_types=1);
 // need them for Bridge\Psr6Bridge and Bridge\Psr16Bridge, which users enable
 // by installing the interface package (suggest).
 return [
+    // Specification 4.8.1 §13.4 (E-078): an application reads and writes its
+    // caches while it serves requests, so instruction lanes keep the speed of
+    // get() and set(); kcode perf:cachegrind gates them against the baseline
+    // (ADR-016).
+    'performance' => [
+        'benchmarks' => [
+            'cache-get' => ['script' => 'tools/quality/lane-get.php'],
+            'cache-set' => ['script' => 'tools/quality/lane-set.php'],
+        ],
+        'modes' => ['opcache', 'jit'],
+        'tolerance' => 0.01,
+        'instruction_baseline' => 'tools/quality/devkit-instructions.json',
+    ],
     'quality_profile' => 'kariricode',
     'root_configs' => true,
     'tools' => [

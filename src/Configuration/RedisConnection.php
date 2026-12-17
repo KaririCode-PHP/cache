@@ -49,20 +49,20 @@ final readonly class RedisConnection
         public float $readTimeout = 2.0,
     ) {
         if ('' === $host) {
-            throw ConfigurationException::invalidOption(option: 'host', constraint: 'must not be empty');
+            throw ConfigurationException::emptyOption('host');
         }
 
         if ($port < 0 || $port > 65535) {
-            throw ConfigurationException::invalidOption(option: 'port', constraint: 'must be between 0 and 65535');
+            throw ConfigurationException::outsideRange(option: 'port', minimum: 0, maximum: 65535);
         }
 
         if ($database < 0) {
-            throw ConfigurationException::invalidOption(option: 'database', constraint: 'must be >= 0');
+            throw ConfigurationException::belowMinimum(option: 'database', minimum: 0);
         }
 
         foreach (['timeout' => $timeout, 'readTimeout' => $readTimeout] as $option => $seconds) {
             if (!is_finite($seconds) || $seconds < 0.0) {
-                throw ConfigurationException::invalidOption(option: $option, constraint: 'must be a finite number >= 0');
+                throw ConfigurationException::notFiniteOrNegative($option);
             }
         }
     }

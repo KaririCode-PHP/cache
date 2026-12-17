@@ -11,6 +11,7 @@ use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Adapter\FilesystemAdapter;
 use KaririCode\Cache\Core\Adapter\RedisAdapter;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -79,7 +80,8 @@ final class AdapterAccountingTest extends TestCase
     }
 
     #[DataProvider('adapters')]
-    public function testCountersFollowEveryOperation(string $name): void
+    #[Test]
+    public function countersFollowEveryOperation(string $name): void
     {
         $adapter = $this->fresh($name);
 
@@ -102,7 +104,8 @@ final class AdapterAccountingTest extends TestCase
     }
 
     #[DataProvider('adapters')]
-    public function testZeroAndNegativeTtlDeleteAtAdapterLevel(string $name): void
+    #[Test]
+    public function zeroAndNegativeTtlDeleteAtAdapterLevel(string $name): void
     {
         $adapter = $this->fresh($name);
 
@@ -129,7 +132,8 @@ final class AdapterAccountingTest extends TestCase
     }
 
     #[DataProvider('adaptersCountingFlushes')]
-    public function testFlushCountsTheEntriesItRemoves(string $name): void
+    #[Test]
+    public function flushCountsTheEntriesItRemoves(string $name): void
     {
         $adapter = $this->fresh($name);
         $adapter->writeMultiple(['x' => 1, 'y' => 2, 'z' => 3]);
@@ -139,7 +143,8 @@ final class AdapterAccountingTest extends TestCase
         self::assertFalse($adapter->exists('x'));
     }
 
-    public function testApcuFlushTreatsThePrefixLiterally(): void
+    #[Test]
+    public function apcuFlushTreatsThePrefixLiterally(): void
     {
         $dotted = new ApcuAdapter(prefix: 'p.q:');
         $lookalike = new ApcuAdapter(prefix: 'pXq:');
@@ -157,7 +162,8 @@ final class AdapterAccountingTest extends TestCase
         $lookalike->flush();
     }
 
-    public function testRedisBatchWritesApplyTheTtl(): void
+    #[Test]
+    public function redisBatchWritesApplyTheTtl(): void
     {
         $adapter = $this->fresh('redis');
         self::assertInstanceOf(RedisAdapter::class, $adapter);
@@ -171,7 +177,8 @@ final class AdapterAccountingTest extends TestCase
         self::assertSame(-1, $adapter->connection()->ttl('acct:p'));
     }
 
-    public function testApcuReportsTheSegmentSize(): void
+    #[Test]
+    public function apcuReportsTheSegmentSize(): void
     {
         $adapter = new ApcuAdapter();
 
@@ -188,7 +195,8 @@ final class AdapterAccountingTest extends TestCase
         $adapter->flush();
     }
 
-    public function testFilesystemReportsItsFilesAndBytes(): void
+    #[Test]
+    public function filesystemReportsItsFilesAndBytes(): void
     {
         $adapter = $this->fresh('filesystem');
         $adapter->writeMultiple(['x' => str_repeat('a', 100), 'y' => 2, 'z' => 3]);

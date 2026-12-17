@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\Core\Eviction;
 
 use KaririCode\Cache\Core\Eviction\LfuPolicy;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class LfuPolicyTest extends TestCase
@@ -16,12 +17,14 @@ final class LfuPolicyTest extends TestCase
         $this->lfu = new LfuPolicy();
     }
 
-    public function testEvictFromEmptyReturnsEmpty(): void
+    #[Test]
+    public function evictFromEmptyReturnsEmpty(): void
     {
         self::assertFalse($this->lfu->evict()->success);
     }
 
-    public function testEvictsLeastFrequentlyUsed(): void
+    #[Test]
+    public function evictsLeastFrequentlyUsed(): void
     {
         $this->lfu->recordInsertion('a');
         $this->lfu->recordInsertion('b');
@@ -36,7 +39,8 @@ final class LfuPolicyTest extends TestCase
         self::assertSame('a', $result->evictedKey);
     }
 
-    public function testTiesBrokenByOldest(): void
+    #[Test]
+    public function tiesBrokenByOldest(): void
     {
         $this->lfu->recordInsertion('a');
         $this->lfu->recordInsertion('b');
@@ -48,7 +52,8 @@ final class LfuPolicyTest extends TestCase
         self::assertSame('a', $result->evictedKey);
     }
 
-    public function testAccessIncreasesFrequency(): void
+    #[Test]
+    public function accessIncreasesFrequency(): void
     {
         $this->lfu->recordInsertion('a');
         $this->lfu->recordInsertion('b');
@@ -62,7 +67,8 @@ final class LfuPolicyTest extends TestCase
         self::assertSame('b', $result->evictedKey);
     }
 
-    public function testReinsertionBumpsFrequency(): void
+    #[Test]
+    public function reinsertionBumpsFrequency(): void
     {
         $this->lfu->recordInsertion('a');
         $this->lfu->recordInsertion('b');
@@ -75,7 +81,8 @@ final class LfuPolicyTest extends TestCase
         self::assertSame('b', $result->evictedKey);
     }
 
-    public function testRemovalUpdatesCount(): void
+    #[Test]
+    public function removalUpdatesCount(): void
     {
         $this->lfu->recordInsertion('a');
         $this->lfu->recordInsertion('b');
@@ -84,14 +91,16 @@ final class LfuPolicyTest extends TestCase
         self::assertSame(1, $this->lfu->count());
     }
 
-    public function testRemoveNonexistentKeyIsNoop(): void
+    #[Test]
+    public function removeNonexistentKeyIsNoop(): void
     {
         $this->lfu->recordRemoval('nonexistent');
 
         self::assertSame(0, $this->lfu->count());
     }
 
-    public function testClearResetsState(): void
+    #[Test]
+    public function clearResetsState(): void
     {
         $this->lfu->recordInsertion('a');
         $this->lfu->recordAccess('a');
@@ -100,7 +109,8 @@ final class LfuPolicyTest extends TestCase
         self::assertSame(0, $this->lfu->count());
     }
 
-    public function testFullEvictionCycle(): void
+    #[Test]
+    public function fullEvictionCycle(): void
     {
         $this->lfu->recordInsertion('a');
         $this->lfu->recordInsertion('b');
@@ -120,14 +130,16 @@ final class LfuPolicyTest extends TestCase
         self::assertSame(0, $this->lfu->count());
     }
 
-    public function testAccessNonexistentKeyIsNoop(): void
+    #[Test]
+    public function accessNonexistentKeyIsNoop(): void
     {
         $this->lfu->recordAccess('nonexistent');
 
         self::assertSame(0, $this->lfu->count());
     }
 
-    public function testMinFrequencyUpdatesAfterEviction(): void
+    #[Test]
+    public function minFrequencyUpdatesAfterEviction(): void
     {
         $this->lfu->recordInsertion('a');
         $this->lfu->recordInsertion('b');
@@ -143,7 +155,8 @@ final class LfuPolicyTest extends TestCase
         self::assertSame('a', $result->evictedKey);
     }
 
-    public function testNameReturnsLfu(): void
+    #[Test]
+    public function nameReturnsLfu(): void
     {
         self::assertSame('lfu', $this->lfu->name());
     }

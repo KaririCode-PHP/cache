@@ -6,6 +6,68 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [5.1.0] - 2026-12-17
+
+The package declares KaririCode Specification 4.8.1. Its failures state one
+rule per named constructor, keep their data typed and take the family of who
+can fix them, and two instruction lanes keep the speed of `get()` and `set()`
+([ADR-016](docs/adr/ADR-016-specification-4-8-1.md)).
+
+### Added
+
+- One named constructor per rule: `ConfigurationException::emptyOption()`,
+  `belowMinimum()`, `outsideRange()`, `notPositive()`, `notFiniteOrNegative()`,
+  `notAFileMode()`, `staleShorterThanFresh()`, `reservedScopeCharacter()`,
+  `directoryNotWritable()` and `registryNotResolved()`;
+  `BackendException::notSerializable()`, `notUnserializable()` and
+  `notDecompressible()`; `InvalidKeyException::reservedNativeCharacter()` and
+  `reservedPsrCharacter()`.
+- Typed data: `ConfigurationException::$option`, `$minimum`, `$maximum` and
+  `$extension`; `BackendException::$warning`; `ConnectionException::$backend`;
+  `InvalidKeyException::$reserved` and `$prefix`.
+- Instruction lanes `cache-get` and `cache-set`, counted with OPcache with and
+  without the JIT, their baseline in `tools/quality/devkit-instructions.json`
+  and `composer perf-cachegrind` (§13.4, E-078).
+- `tests/Conformance/ExceptionShapeTest.php` (§8.4 and the names of §18, with
+  what 6.0.0 completes listed) and `TestNamesTest.php` (§19.8); ADR-016;
+  QD-V480.
+
+### Changed
+
+- `InvalidKeyException`, `StoreNotFoundException`,
+  `Psr16InvalidArgumentException` and `Psr6InvalidArgumentException`
+  implement `Configuration`: the application's code chooses its keys and
+  names its stores, and only a change of that code fixes them (Specification
+  4.8.1 §8.4, E-076). Each keeps its 5.0 family until 6.0.0;
+  `Category::of()` reads `Configuration` first, so an edge answers them as
+  faults of the server.
+- Every throw site uses the named constructor of its rule. The messages of
+  options say the same rules in fewer forms: a lower bound reads "must be at
+  least N", a range "must be between N and M".
+- A payload that cannot be unserialized or decompressed no longer puts PHP's
+  warning into the message; it is `$warning`.
+- The 365 tests carry `#[Test]` and are named by behaviour, without the
+  `test` prefix (§19.8).
+- `extra.kariricode.spec` is 4.8.1; the README carries the Spec badge and
+  points at the quality record for measured values; CI installs the kcode
+  1.9.0 PHAR pinned by its SHA-256.
+
+### Deprecated
+
+- `ConfigurationException::invalidOption()`,
+  `BackendException::serializationFailed()` and `decompressionFailed()`, and
+  `InvalidKeyException::reservedCharacters()`, each replaced by the named
+  constructors above; the public constructor of every failure, private in
+  6.0.0; the bool return of `TagAwareCache::setTagged()`, which returns `void`
+  in 6.0.0 and throws when the backend refuses the write. **Upgrade note:**
+  build failures through their named constructors, and catch `Configuration`
+  where you caught `Validation` for a key or `NotFound` for a store.
+
+### Removed
+
+- The throughput per eviction policy in SPEC-001 §10, which named no PHP
+  version, mode, statistic or revision (§17.4, E-037).
+
 ## [5.0.0] - 2026-12-16
 
 The folders of `src/` follow the project structure of the KaririCode

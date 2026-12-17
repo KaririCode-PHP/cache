@@ -11,6 +11,7 @@ use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Eviction\LruPolicy;
 use KaririCode\Cache\Tests\Fixture\FrozenClock;
 use KaririCode\Cache\Tests\Fixture\RecordingEventListener;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -23,7 +24,8 @@ final class CacheEventsTest extends TestCase
         return new Cache(new ArrayAdapter(), new LruPolicy(capacity: 2), eventListener: $listener);
     }
 
-    public function testHitsAndMissesAreReported(): void
+    #[Test]
+    public function hitsAndMissesAreReported(): void
     {
         $listener = new RecordingEventListener();
         $cache = $this->lruCache($listener);
@@ -38,7 +40,8 @@ final class CacheEventsTest extends TestCase
         self::assertContains('miss:m', $listener->events);
     }
 
-    public function testReadsRefreshRecency(): void
+    #[Test]
+    public function readsRefreshRecency(): void
     {
         $listener = new RecordingEventListener();
         $cache = $this->lruCache($listener);
@@ -53,7 +56,8 @@ final class CacheEventsTest extends TestCase
         self::assertFalse($cache->has('b'));
     }
 
-    public function testDeleteAndClearReleaseCapacity(): void
+    #[Test]
+    public function deleteAndClearReleaseCapacity(): void
     {
         $listener = new RecordingEventListener();
         $cache = $this->lruCache($listener);
@@ -70,7 +74,8 @@ final class CacheEventsTest extends TestCase
         self::assertTrue($cache->has('d') && $cache->has('e'));
     }
 
-    public function testRecomputeIsAnnouncedWithTheGapToTheLogicalExpiry(): void
+    #[Test]
+    public function recomputeIsAnnouncedWithTheGapToTheLogicalExpiry(): void
     {
         $clock = new FrozenClock();
         $gaps = [];
@@ -117,7 +122,8 @@ final class CacheEventsTest extends TestCase
         self::assertSame([500.0, 0.0], $gaps);
     }
 
-    public function testRememberStaleStoresWhatItComputes(): void
+    #[Test]
+    public function rememberStaleStoresWhatItComputes(): void
     {
         $cache = new Cache(new ArrayAdapter());
         $calls = 0;

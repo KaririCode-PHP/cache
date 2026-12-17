@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\Core\Eviction;
 
 use KaririCode\Cache\Core\Eviction\SievePolicy;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class SievePolicyTest extends TestCase
@@ -16,7 +17,8 @@ final class SievePolicyTest extends TestCase
         $this->sieve = new SievePolicy();
     }
 
-    public function testEvictFromEmptyCacheReturnsEmpty(): void
+    #[Test]
+    public function evictFromEmptyCacheReturnsEmpty(): void
     {
         $result = $this->sieve->evict();
 
@@ -24,7 +26,8 @@ final class SievePolicyTest extends TestCase
         self::assertNull($result->evictedKey);
     }
 
-    public function testInsertionAndCountTracking(): void
+    #[Test]
+    public function insertionAndCountTracking(): void
     {
         $this->sieve->recordInsertion('a');
         $this->sieve->recordInsertion('b');
@@ -33,7 +36,8 @@ final class SievePolicyTest extends TestCase
         self::assertSame(3, $this->sieve->count());
     }
 
-    public function testEvictsUnvisitedEntry(): void
+    #[Test]
+    public function evictsUnvisitedEntry(): void
     {
         // Insert a, b, c — none visited
         $this->sieve->recordInsertion('a');
@@ -48,7 +52,8 @@ final class SievePolicyTest extends TestCase
         self::assertSame(2, $this->sieve->count());
     }
 
-    public function testVisitedEntrySkippedDuringEviction(): void
+    #[Test]
+    public function visitedEntrySkippedDuringEviction(): void
     {
         $this->sieve->recordInsertion('a');
         $this->sieve->recordInsertion('b');
@@ -65,7 +70,8 @@ final class SievePolicyTest extends TestCase
         self::assertSame('b', $result->evictedKey);
     }
 
-    public function testLazyPromotionDoesNotReorderList(): void
+    #[Test]
+    public function lazyPromotionDoesNotReorderList(): void
     {
         $this->sieve->recordInsertion('a');
         $this->sieve->recordInsertion('b');
@@ -83,7 +89,8 @@ final class SievePolicyTest extends TestCase
         self::assertSame('c', $result->evictedKey);
     }
 
-    public function testQuickDemotionOfNewEntries(): void
+    #[Test]
+    public function quickDemotionOfNewEntries(): void
     {
         // Insert popular items
         $this->sieve->recordInsertion('popular1');
@@ -101,7 +108,8 @@ final class SievePolicyTest extends TestCase
         self::assertTrue($result->success);
     }
 
-    public function testRemovalUpdatesCount(): void
+    #[Test]
+    public function removalUpdatesCount(): void
     {
         $this->sieve->recordInsertion('a');
         $this->sieve->recordInsertion('b');
@@ -110,7 +118,8 @@ final class SievePolicyTest extends TestCase
         self::assertSame(1, $this->sieve->count());
     }
 
-    public function testClearResetsAllState(): void
+    #[Test]
+    public function clearResetsAllState(): void
     {
         $this->sieve->recordInsertion('a');
         $this->sieve->recordInsertion('b');
@@ -123,12 +132,14 @@ final class SievePolicyTest extends TestCase
         self::assertFalse($result->success);
     }
 
-    public function testNameReturnsSieve(): void
+    #[Test]
+    public function nameReturnsSieve(): void
     {
         self::assertSame('sieve', $this->sieve->name());
     }
 
-    public function testIdempotentReinsertionDoesNotDuplicate(): void
+    #[Test]
+    public function idempotentReinsertionDoesNotDuplicate(): void
     {
         $this->sieve->recordInsertion('a');
         $this->sieve->recordInsertion('a');
@@ -136,7 +147,8 @@ final class SievePolicyTest extends TestCase
         self::assertSame(1, $this->sieve->count());
     }
 
-    public function testFullEvictionCycle(): void
+    #[Test]
+    public function fullEvictionCycle(): void
     {
         $this->sieve->recordInsertion('a');
         $this->sieve->recordInsertion('b');
@@ -155,7 +167,8 @@ final class SievePolicyTest extends TestCase
         self::assertSame(0, $this->sieve->count());
     }
 
-    public function testAllVisitedWithHandAtTailEvictsTheTail(): void
+    #[Test]
+    public function allVisitedWithHandAtTailEvictsTheTail(): void
     {
         $this->sieve->recordInsertion('a');
         $this->sieve->recordInsertion('b');
@@ -169,7 +182,8 @@ final class SievePolicyTest extends TestCase
         self::assertSame(1, $this->sieve->count());
     }
 
-    public function testRemoveNodeThatHandPointsTo(): void
+    #[Test]
+    public function removeNodeThatHandPointsTo(): void
     {
         $this->sieve->recordInsertion('a');
         $this->sieve->recordInsertion('b');

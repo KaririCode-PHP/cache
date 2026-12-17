@@ -9,6 +9,7 @@ use KaririCode\Cache\Contract\Cache as CacheContract;
 use KaririCode\Cache\Contract\CacheWarmer;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Warming\CacheWarmerRunner;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,7 +44,8 @@ final class WarmerResultsTest extends TestCase
         };
     }
 
-    public function testOptionalWarmersRunUnlessSkipped(): void
+    #[Test]
+    public function optionalWarmersRunUnlessSkipped(): void
     {
         $cache = new Cache(new ArrayAdapter());
         $runner = new CacheWarmerRunner($cache, [$this->warmer('required', false), $this->warmer('optional', true)]);
@@ -63,7 +65,8 @@ final class WarmerResultsTest extends TestCase
         self::assertSame(0.0, $skipping[1]->elapsedMs);
     }
 
-    public function testAFailingWarmerIsReportedAndTheOthersStillRun(): void
+    #[Test]
+    public function AFailingWarmerIsReportedAndTheOthersStillRun(): void
     {
         $failure = new \RuntimeException('boom');
         $cache = new Cache(new ArrayAdapter());

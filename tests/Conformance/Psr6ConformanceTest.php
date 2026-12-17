@@ -8,6 +8,7 @@ use KaririCode\Cache\Cache;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Integration\Psr6Bridge;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheException;
 use Psr\Cache\InvalidArgumentException;
@@ -29,7 +30,8 @@ final class Psr6ConformanceTest extends TestCase
         $this->pool = new Psr6Bridge(new Cache($this->adapter));
     }
 
-    public function testMissThenSaveThenHit(): void
+    #[Test]
+    public function missThenSaveThenHit(): void
     {
         $item = $this->pool->getItem('k');
         self::assertFalse($item->isHit());
@@ -43,14 +45,16 @@ final class Psr6ConformanceTest extends TestCase
         self::assertTrue($this->pool->hasItem('k'));
     }
 
-    public function testCachedNullIsAHit(): void
+    #[Test]
+    public function cachedNullIsAHit(): void
     {
         $this->pool->save($this->pool->getItem('n')->set(null));
 
         self::assertTrue($this->pool->getItem('n')->isHit());
     }
 
-    public function testDeferredItemsAreVisibleBeforeCommit(): void
+    #[Test]
+    public function deferredItemsAreVisibleBeforeCommit(): void
     {
         $this->pool->saveDeferred($this->pool->getItem('d')->set('deferred'));
 
@@ -63,7 +67,8 @@ final class Psr6ConformanceTest extends TestCase
         self::assertNotNull($this->adapter->read('d'));
     }
 
-    public function testDeferredItemsAreCommittedOnDestruction(): void
+    #[Test]
+    public function deferredItemsAreCommittedOnDestruction(): void
     {
         $pool = new Psr6Bridge(new Cache($this->adapter));
         $pool->saveDeferred($pool->getItem('late')->set('v'));
@@ -73,7 +78,8 @@ final class Psr6ConformanceTest extends TestCase
         self::assertSame('v', (new Psr6Bridge(new Cache($this->adapter)))->getItem('late')->get());
     }
 
-    public function testExpirationInThePastOrZeroDeletes(): void
+    #[Test]
+    public function expirationInThePastOrZeroDeletes(): void
     {
         $this->pool->save($this->pool->getItem('a')->set(1));
         $this->pool->save($this->pool->getItem('a')->set(1)->expiresAfter(0));
@@ -83,7 +89,8 @@ final class Psr6ConformanceTest extends TestCase
         self::assertFalse($this->pool->hasItem('b'));
     }
 
-    public function testExpiresAfterIsHonoured(): void
+    #[Test]
+    public function expiresAfterIsHonoured(): void
     {
         $this->pool->save($this->pool->getItem('t')->set(1)->expiresAfter(1));
 
@@ -92,7 +99,8 @@ final class Psr6ConformanceTest extends TestCase
         self::assertFalse($this->pool->getItem('t')->isHit());
     }
 
-    public function testBatchAndClear(): void
+    #[Test]
+    public function batchAndClear(): void
     {
         $this->pool->save($this->pool->getItem('a')->set(1));
 
@@ -106,7 +114,8 @@ final class Psr6ConformanceTest extends TestCase
         self::assertFalse($this->pool->hasItem('d'), 'clear() drops deferred items');
     }
 
-    public function testIllegalKeysRaiseThePsrInvalidArgumentException(): void
+    #[Test]
+    public function illegalKeysRaiseThePsrInvalidArgumentException(): void
     {
         foreach (['', 'a:b', 'a{b', 'a@b'] as $key) {
             try {

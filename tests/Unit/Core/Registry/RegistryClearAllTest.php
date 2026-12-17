@@ -8,6 +8,7 @@ use KaririCode\Cache\Cache;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Registry\CacheRegistry;
 use KaririCode\Cache\Tests\Fixture\FlakyAdapter;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -15,7 +16,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class RegistryClearAllTest extends TestCase
 {
-    public function testAFailedStoreIsReportedAndTheOthersAreStillCleared(): void
+    #[Test]
+    public function AFailedStoreIsReportedAndTheOthersAreStillCleared(): void
     {
         foreach ([true, false] as $failingFirst) {
             $flaky = new FlakyAdapter();

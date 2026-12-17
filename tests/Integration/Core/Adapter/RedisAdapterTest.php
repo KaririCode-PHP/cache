@@ -15,6 +15,7 @@ use KaririCode\Cache\Exception\CacheException;
 use KaririCode\Cache\Exception\ConnectionException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,7 +47,8 @@ final class RedisAdapterTest extends TestCase
         }
     }
 
-    public function testReadWriteExistsRemove(): void
+    #[Test]
+    public function readWriteExistsRemove(): void
     {
         $adapter = $this->adapter('t1:');
 
@@ -58,7 +60,8 @@ final class RedisAdapterTest extends TestCase
         self::assertNull($adapter->read('k'));
     }
 
-    public function testNonPositiveTtlDeletesInsteadOfFailing(): void
+    #[Test]
+    public function nonPositiveTtlDeletesInsteadOfFailing(): void
     {
         $adapter = $this->adapter('t2:');
         $adapter->write('k', 'v');
@@ -68,7 +71,8 @@ final class RedisAdapterTest extends TestCase
         self::assertTrue($adapter->writeMultiple(['a' => 1, 'b' => 2], -1));
     }
 
-    public function testFlushWithPrefixRemovesOnlyThatPrefixEvenAmongManyKeys(): void
+    #[Test]
+    public function flushWithPrefixRemovesOnlyThatPrefixEvenAmongManyKeys(): void
     {
         $pipeline = $this->raw->pipeline();
         for ($i = 0; $i < 20_000; ++$i) {
@@ -86,7 +90,8 @@ final class RedisAdapterTest extends TestCase
         self::assertCount(20_000, $this->raw->keys('other:*'));
     }
 
-    public function testGlobCharactersInThePrefixAreEscaped(): void
+    #[Test]
+    public function globCharactersInThePrefixAreEscaped(): void
     {
         $this->raw->set('a1:k', '1');
         $adapter = $this->adapter('a?:');
@@ -97,7 +102,8 @@ final class RedisAdapterTest extends TestCase
         self::assertSame('1', $this->raw->get('a1:k'), '"?" in the prefix must not match "1"');
     }
 
-    public function testBatchOperations(): void
+    #[Test]
+    public function batchOperations(): void
     {
         $adapter = $this->adapter('t3:');
 
@@ -108,7 +114,8 @@ final class RedisAdapterTest extends TestCase
     }
 
     #[Group('security')]
-    public function testUndecodablePayloadIsAMissAndIsDeleted(): void
+    #[Test]
+    public function undecodablePayloadIsAMissAndIsDeleted(): void
     {
         $adapter = $this->adapter('t4:');
         $this->raw->set('t4:bad', 'not a serialized payload');
@@ -117,7 +124,8 @@ final class RedisAdapterTest extends TestCase
         self::assertSame(0, $this->raw->exists('t4:bad'));
     }
 
-    public function testCompressionRoundTripThroughCache(): void
+    #[Test]
+    public function compressionRoundTripThroughCache(): void
     {
         $adapter = $this->adapter('t5:', new ZlibCompressor(threshold: 16));
         $cache = new Cache($adapter);
@@ -130,7 +138,8 @@ final class RedisAdapterTest extends TestCase
     }
 
     #[Group('security')]
-    public function testRestrictiveAllowlistStillReadsThePackageEnvelopes(): void
+    #[Test]
+    public function restrictiveAllowlistStillReadsThePackageEnvelopes(): void
     {
         $cache = new Cache(new RedisAdapter(new RedisConnection($this->host, $this->port, 15), 'allow:', new PayloadCodec(new PhpSerializer([]))));
         $cache->set('scalar', 42, 60);
@@ -139,7 +148,8 @@ final class RedisAdapterTest extends TestCase
     }
 
     #[Group('security')]
-    public function testBackendFailureDuringAnOperationIsWrapped(): void
+    #[Test]
+    public function backendFailureDuringAnOperationIsWrapped(): void
     {
         $adapter = new RedisAdapter(new RedisConnection($this->host, $this->port, 15, readTimeout: 0.1), 'pause:');
         $admin = new \Redis();
@@ -179,7 +189,8 @@ final class RedisAdapterTest extends TestCase
      */
     #[Group('security')]
     #[DataProvider('operationsUnderAnUnresponsiveServer')]
-    public function testEveryOperationWrapsBackendFailures(\Closure $operation, int $expectedCode): void
+    #[Test]
+    public function everyOperationWrapsBackendFailures(\Closure $operation, int $expectedCode): void
     {
         $adapter = new RedisAdapter(new RedisConnection($this->host, $this->port, 15, readTimeout: 0.1), 'pause:');
         $admin = new \Redis();
@@ -198,7 +209,8 @@ final class RedisAdapterTest extends TestCase
         }
     }
 
-    public function testIsAvailableAndConnectionFailure(): void
+    #[Test]
+    public function isAvailableAndConnectionFailure(): void
     {
         self::assertTrue($this->adapter('t6:')->isAvailable());
 
