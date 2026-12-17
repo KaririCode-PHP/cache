@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Tests\Unit;
 
-use KaririCode\Cache\Adapter\ArrayAdapter;
 use KaririCode\Cache\Cache;
 use KaririCode\Cache\Contract\CacheEventListener;
 use KaririCode\Cache\Contract\StampedePrevention;
-use KaririCode\Cache\Eviction\LruPolicy;
-use KaririCode\Cache\Tests\Fixtures\FrozenClock;
-use KaririCode\Cache\Tests\Fixtures\RecordingEventListener;
+use KaririCode\Cache\Core\Adapter\ArrayAdapter;
+use KaririCode\Cache\Core\Eviction\LruPolicy;
+use KaririCode\Cache\Tests\Fixture\FrozenClock;
+use KaririCode\Cache\Tests\Fixture\RecordingEventListener;
 use PHPUnit\Framework\TestCase;
 
 /**

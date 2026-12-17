@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Tests\Unit\Exception;
 
-use KaririCode\Cache\Adapter\ArrayAdapter;
-use KaririCode\Cache\Bridge\Exception\Psr16CacheException;
-use KaririCode\Cache\Bridge\Exception\Psr16InvalidArgumentException;
-use KaririCode\Cache\Bridge\Exception\Psr6CacheException;
-use KaririCode\Cache\Bridge\Exception\Psr6InvalidArgumentException;
-use KaririCode\Cache\Bridge\Psr16Bridge;
 use KaririCode\Cache\Cache;
+use KaririCode\Cache\Core\Adapter\ArrayAdapter;
+use KaririCode\Cache\Core\Registry\CacheRegistry;
 use KaririCode\Cache\Exception\BackendException;
 use KaririCode\Cache\Exception\CacheException;
 use KaririCode\Cache\Exception\ConfigurationException;
 use KaririCode\Cache\Exception\ConnectionException;
 use KaririCode\Cache\Exception\InvalidKeyException;
 use KaririCode\Cache\Exception\StoreNotFoundException;
-use KaririCode\Cache\Registry\CacheRegistry;
+use KaririCode\Cache\Integration\Exception\Psr16CacheException;
+use KaririCode\Cache\Integration\Exception\Psr16InvalidArgumentException;
+use KaririCode\Cache\Integration\Exception\Psr6CacheException;
+use KaririCode\Cache\Integration\Exception\Psr6InvalidArgumentException;
+use KaririCode\Cache\Integration\Psr16Bridge;
 use KaririCode\Contract\Exception\Configuration;
 use KaririCode\Contract\Exception\ContainerFailure;
 use KaririCode\Contract\Exception\ExceptionInterface;

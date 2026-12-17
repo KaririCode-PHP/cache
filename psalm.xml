@@ -31,12 +31,12 @@
              declares, so the defensive checks look redundant to it. -->
         <RedundantCondition>
             <errorLevel type="suppress">
-                <file name="src/Adapter/RedisAdapter.php"/>
+                <file name="src/Core/Adapter/RedisAdapter.php"/>
             </errorLevel>
         </RedundantCondition>
         <TypeDoesNotContainType>
             <errorLevel type="suppress">
-                <file name="src/Adapter/RedisAdapter.php"/>
+                <file name="src/Core/Adapter/RedisAdapter.php"/>
             </errorLevel>
         </TypeDoesNotContainType>
     </issueHandlers>

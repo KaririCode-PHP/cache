@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Tests\Conformance;
 
-use KaririCode\Cache\Adapter\ArrayAdapter;
-use KaririCode\Cache\Bridge\Psr6Bridge;
 use KaririCode\Cache\Cache;
+use KaririCode\Cache\Core\Adapter\ArrayAdapter;
+use KaririCode\Cache\Integration\Psr6Bridge;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheException;

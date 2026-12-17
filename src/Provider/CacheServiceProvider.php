@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Provider;
 
-use KaririCode\Cache\Bridge\Psr16Bridge;
-use KaririCode\Cache\Bridge\Psr6Bridge;
 use KaririCode\Cache\Contract\Cache;
+use KaririCode\Cache\Core\Registry\CacheRegistry;
 use KaririCode\Cache\Exception\ConfigurationException;
-use KaririCode\Cache\Registry\CacheRegistry;
+use KaririCode\Cache\Integration\Psr16Bridge;
+use KaririCode\Cache\Integration\Psr6Bridge;
 use KaririCode\Contract\DI\BindableContainer;
 use KaririCode\Contract\DI\ServiceProvider;
 

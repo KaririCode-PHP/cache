@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Tests\Unit;
 
-use KaririCode\Cache\Adapter\ArrayAdapter;
 use KaririCode\Cache\Cache;
 use KaririCode\Cache\Contract\Cache as CacheContract;
+use KaririCode\Cache\Core\Adapter\ArrayAdapter;
+use KaririCode\Cache\Core\Layered\LayeredCache;
+use KaririCode\Cache\Core\Tag\TagAwareCache;
 use KaririCode\Cache\Exception\InvalidKeyException;
-use KaririCode\Cache\Layered\LayeredCache;
-use KaririCode\Cache\Tag\TagAwareCache;
-use KaririCode\Cache\Tests\Fixtures\FlakyAdapter;
+use KaririCode\Cache\Tests\Fixture\FlakyAdapter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
