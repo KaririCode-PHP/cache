@@ -4,8 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| 4.1.x | yes |
-| 4.0.x | no — it could not be installed (it required a missing `kariricode/contract` version) |
+| 5.x | yes |
+| < 5.0 | no |
 
 ## Reporting a Vulnerability
 
