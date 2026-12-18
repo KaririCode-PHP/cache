@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Contract;
 
+use KaririCode\Cache\Exception\DeleteFailedException;
+use KaririCode\Cache\Exception\WriteFailedException;
+
 /**
  * Cache with tag-based invalidation: invalidating a tag makes every entry
  * written under an older version of that tag a miss.
@@ -26,11 +29,15 @@ namespace KaririCode\Cache\Contract;
 interface TagAwareCache extends Cache
 {
     /**
+     * Stores the value under the tags' current versions; a TTL <= 0 deletes
+     * the entry, as PSR-16 requires.
+     *
      * @param list<string> $tags
      *
-     * @deprecated 5.1.0 Returns void in 6.0.0: a name that reads as a setter does not answer (Specification 4.8.1 §18, E-089); a write the backend refuses then throws BackendException::writeFailed() (ADR-016).
+     * @throws WriteFailedException when the backend refuses the write
+     * @throws DeleteFailedException when the backend refuses the delete of a TTL <= 0
      */
-    public function setTagged(string $key, mixed $value, array $tags, ?int $ttl = null): bool;
+    public function setTagged(string $key, mixed $value, array $tags, ?int $ttl = null): void;
 
     /**
      * @param list<string> $tags

@@ -16,8 +16,7 @@ use KaririCode\Cache\Core\Eviction\SievePolicy;
 use KaririCode\Cache\Core\Scope\ScopedCache;
 use KaririCode\Cache\Core\Stampede\NullPrevention;
 use KaririCode\Cache\Core\Stampede\XFetchPrevention;
-use KaririCode\Cache\Exception\BackendException;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use KaririCode\Cache\ValueObject\CacheEntry;
 use KaririCode\Cache\ValueObject\TaggedEntry;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -99,8 +98,8 @@ final class OptionBoundariesTest extends TestCase
     #[Test]
     public function valuesPastTheEdgeAreRejected(\Closure $build): void
     {
-        $this->expectException(ConfigurationException::class);
-        $this->expectExceptionCode(ConfigurationException::INVALID_OPTION);
+        $this->expectException(InvalidOptionException::class);
+        $this->expectExceptionCode(InvalidOptionException::CODE);
 
         $build();
     }
@@ -165,17 +164,10 @@ final class OptionBoundariesTest extends TestCase
             try {
                 new ScopedCache(new Cache(new ArrayAdapter()), (string) $scope);
                 self::fail("scope '{$scope}' must be rejected");
-            } catch (ConfigurationException $e) {
+            } catch (InvalidOptionException $e) {
                 self::assertStringContainsString($constraint, $e->getMessage());
             }
         }
-    }
-
-    #[Test]
-    public function decompressionDetailIsAppendedOnlyWhenGiven(): void
-    {
-        self::assertStringContainsString('bad header', BackendException::decompressionFailed('bad header')->getMessage());
-        self::assertStringNotContainsString(': .', BackendException::decompressionFailed(null)->getMessage());
     }
 
     /**
@@ -188,8 +180,8 @@ final class OptionBoundariesTest extends TestCase
         try {
             $build();
             self::fail("{$option} must be rejected");
-        } catch (ConfigurationException $e) {
-            self::assertSame([ConfigurationException::INVALID_OPTION, $option, $minimum, $maximum], [$e->getCode(), $e->option, $e->minimum, $e->maximum]);
+        } catch (InvalidOptionException $e) {
+            self::assertSame([InvalidOptionException::CODE, $option, $minimum, $maximum], [$e->getCode(), $e->option, $e->minimum, $e->maximum]);
         }
     }
 

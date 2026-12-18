@@ -12,7 +12,7 @@ use KaririCode\Cache\Core\Layered\LayeredCache;
 use KaririCode\Cache\Core\Registry\CacheRegistry;
 use KaririCode\Cache\Core\Stampede\XFetchPrevention;
 use KaririCode\Cache\Core\Tag\TagAwareCache;
-use KaririCode\Cache\Integration\Psr16Bridge;
+use KaririCode\Cache\Integration\SimpleCache;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -146,7 +146,7 @@ final class FullPipelineTest extends TestCase
     public function psr16BridgeIntegration(): void
     {
         $cache = new Cache(new ArrayAdapter(maxItems: 100));
-        $bridge = new Psr16Bridge($cache);
+        $bridge = new SimpleCache($cache);
 
         $bridge->set('psr16.key', 'psr16_value');
 

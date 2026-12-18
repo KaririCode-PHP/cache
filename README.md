@@ -52,7 +52,7 @@ Cache library for PHP 8.4+. One `CacheAdapter` port with five adapters
 - `TagAwareCache` — invalidation by tags with random versions;
 - `LayeredCache` — multi-tier read-through / write-through;
 - `ScopedCache` — per-tenant key namespaces;
-- `Psr6Bridge` / `Psr16Bridge` — PSR-6 and PSR-16 interoperability.
+- `CacheItemPool` / `SimpleCache` — PSR-6 and PSR-16 interoperability.
 
 At runtime it depends only on interface packages — `kariricode/contract`
 (exception families, DI provider) and `psr/clock` — as Spec V4 §31 requires
@@ -75,8 +75,8 @@ not claimed.
 | ext-apcu (and `apc.enable_cli=1` on the CLI) | `ApcuAdapter` |
 | ext-igbinary | `IgbinarySerializer` |
 | ext-zlib | `ZlibCompressor` |
-| `psr/simple-cache` ^3.0 | `Psr16Bridge` |
-| `psr/cache` ^3.0 | `Psr6Bridge` |
+| `psr/simple-cache` ^3.0 | `SimpleCache` |
+| `psr/cache` ^3.0 | `CacheItemPool` |
 
 ## Installation
 
@@ -113,11 +113,13 @@ $report = $cache->remember('report:daily', fn (): array => buildReport(), ttl: 6
 | `FilesystemAdapter(directory: '/var/cache/app', options: new FilesystemOptions(...), codec:, clock:)` | persistent, single host | only files it created |
 | `NullAdapter` | disable caching by configuration | — |
 
-Backend failures raise `BackendException` (8600–8603); a backend that is
-unreachable or refuses the password or database index raises
-`ConnectionException` (8610); a missing extension raises
-`ConfigurationException` (8641) when the adapter is built. An entry that
-cannot be decoded is deleted and treated as a miss.
+Backend failures raise `ReadFailedException`, `WriteFailedException`,
+`DeleteFailedException` or `FlushFailedException` (8600–8603); a backend that
+is unreachable or refuses the database index raises `ConnectionException`
+(8610), and one that rejects the password raises
+`CredentialsRejectedException` (8642), a configuration fault; a missing
+extension raises `ExtensionMissingException` (8641) when the adapter is
+built. An entry that cannot be decoded is deleted and treated as a miss.
 
 ## TTL and delete semantics
 
@@ -169,7 +171,7 @@ use KaririCode\Cache\Core\Tag\TagAwareCache;
 
 $tagged = new TagAwareCache(new RedisAdapter(prefix: 'tags:'));
 
-$tagged->setTagged('user:42:profile', $profile, ['user:42'], ttl: 3600);
+$tagged->setTagged('user:42:profile', $profile, ['user:42'], ttl: 3600); // a refused write throws WriteFailedException
 $orders = $tagged->remember('user:42:orders', fn (): array => loadOrders(42), ttl: 600, tags: ['user:42', 'orders']);
 
 $tagged->invalidateTags(['user:42']);                 // both entries become misses
@@ -321,7 +323,7 @@ $provider = new CacheServiceProvider(static fn (): CacheRegistry => (new CacheRe
 $provider->register($container);   // any kariricode/contract BindableContainer
 $provider->boot();
 
-$cache = $container->get(CacheInterface::class);   // Psr16Bridge over the default store
+$cache = $container->get(CacheInterface::class);   // SimpleCache over the default store
 ```
 
 `register()` binds four ids as singletons and builds nothing; the factory
@@ -331,8 +333,8 @@ runs on the first resolution.
 |---|---|
 | `CacheRegistry::class` | the registry the factory returns |
 | `KaririCode\Cache\Contract\Cache` | the default store |
-| `Psr\SimpleCache\CacheInterface` | `Psr16Bridge` over the default store (when `psr/simple-cache` is installed) |
-| `Psr\Cache\CacheItemPoolInterface` | `Psr6Bridge` over the default store (when `psr/cache` is installed) |
+| `Psr\SimpleCache\CacheInterface` | `SimpleCache` over the default store (when `psr/simple-cache` is installed) |
+| `Psr\Cache\CacheItemPoolInterface` | `CacheItemPool` over the default store (when `psr/cache` is installed) |
 
 Other components should type against the PSR interfaces and receive the
 cache this way, instead of duck-typing a cache object.
@@ -381,7 +383,7 @@ Cache ──────────── CacheAdapter ── ArrayAdapter | Ap
 TagAwareCache ──── CacheAdapter
 LayeredCache ───── CacheAdapter × n (fastest first)
 ScopedCache ────── any Cache
-Psr16Bridge / Psr6Bridge ── any Cache
+SimpleCache / CacheItemPool ── any Cache
 CacheServiceProvider ── CacheRegistry → default store as Cache, PSR-16, PSR-6
 ```
 
@@ -397,28 +399,37 @@ remember($key, $factory, $ttl)
 
 | Code | Exception | Family | Meaning |
 |---|---|---|---|
-| 8600–8603 | `BackendException` | Runtime | backend read, write, delete, flush failed |
-| 8604 | `BackendException` | Runtime | payload cannot be (un)serialized |
-| 8605 | `BackendException` | Runtime | compressed payload is corrupt |
-| 8610 | `ConnectionException` | Runtime | cannot connect to the backend |
-| 8620 | `StoreNotFoundException` | Configuration (and NotFound until 6.0.0) | `CacheRegistry` store not registered |
-| 8630–8632 | `InvalidKeyException` | Configuration (and Validation until 6.0.0) | empty key, reserved character, reserved prefix |
-| 8640 | `ConfigurationException` | Configuration | invalid option or argument |
-| 8641 | `ConfigurationException` | Configuration | required extension missing or disabled |
-| 8650, 8651 | PSR-16 bridge exceptions | Configuration (and Validation until 6.0.0), Runtime | invalid key, backend failure |
-| 8652, 8653 | PSR-6 bridge exceptions | Configuration (and Validation until 6.0.0), Runtime | invalid key, backend failure |
+| 8600 | `ReadFailedException` | Runtime | backend read failed |
+| 8601 | `WriteFailedException` | Runtime | backend write failed |
+| 8602 | `DeleteFailedException` | Runtime | backend delete failed |
+| 8603 | `FlushFailedException` | Runtime | backend flush failed |
+| 8604 | `SerializationFailedException` | Runtime | payload cannot be (un)serialized |
+| 8605 | `DecompressionFailedException` | Runtime | compressed payload is corrupt |
+| 8610 | `ConnectionException` | Runtime | cannot connect to the backend, or it refuses the database |
+| 8620 | `StoreNotFoundException` | Configuration | `CacheRegistry` store not registered |
+| 8630 | `EmptyKeyException` | Configuration | empty key |
+| 8631 | `ReservedCharacterException` | Configuration | reserved character in the key |
+| 8632 | `ReservedPrefixException` | Configuration | key uses an internal prefix |
+| 8640 | `InvalidOptionException` | Configuration | invalid option or argument |
+| 8641 | `ExtensionMissingException` | Configuration | required extension missing or disabled |
+| 8642 | `CredentialsRejectedException` | Configuration | the backend rejects the configured credentials |
+| 8650, 8651 | `SimpleCacheInvalidArgumentException`, `SimpleCacheException` | Configuration, Runtime | invalid key, failure behind the PSR-16 bridge |
+| 8652, 8653 | `CacheItemPoolInvalidArgumentException`, `CacheItemPoolException` | Configuration, Runtime | invalid key, failure behind the PSR-6 bridge |
+
+Each code has its own final class with a private constructor; `CODE` holds
+it (ADR-017).
 
 Every exception implements the marker interface `CacheException` (catch it
 for any cache failure) and the `kariricode/contract` family that says who can
 fix it, which the edges map to responses (KaririCode Specification 4.8.1
 §8.4). The application's code chooses its keys and names its stores, so an
-invalid key and an unknown store are `Configuration` faults; they keep their
-5.0 family until 6.0.0, and `Category::of()` of `kariricode/exception` reads
-`Configuration` first. Messages never echo keys, rejected values or store
+invalid key and an unknown store are `Configuration` faults, and so is a
+backend that rejects the configured credentials. Messages never echo keys, rejected values or store
 names (Spec E-047): the option, its bounds, the reserved set, the prefix, the
 backend and PHP's decoding warning are typed properties of each exception.
 Package range 8600–8699; 8660–8699 reserved
-([ADR-016](docs/adr/ADR-016-specification-4-8-1.md)).
+([ADR-016](docs/adr/ADR-016-specification-4-8-1.md),
+[ADR-017](docs/adr/ADR-017-one-class-per-failure-and-names-of-the-domain.md)).
 
 The 4.0 codes (1001–1005, 2001, 3001–3002) collided with other KaririCode
 packages and are retired. The 8400–8499 block used by 4.1.0 drafts moved to
@@ -439,11 +450,11 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 
 ```php
 // illustrative — needs the SimpleCache PSR package
-use KaririCode\Cache\Integration\Psr16Bridge;
-use KaririCode\Cache\Integration\Psr6Bridge;
+use KaririCode\Cache\Integration\SimpleCache;
+use KaririCode\Cache\Integration\CacheItemPool;
 
-$simpleCache = new Psr16Bridge($cache);               // Psr\SimpleCache\CacheInterface
-$pool = new Psr6Bridge($cache);                       // Psr\Cache\CacheItemPoolInterface
+$simpleCache = new SimpleCache($cache);               // Psr\SimpleCache\CacheInterface
+$pool = new CacheItemPool($cache);                       // Psr\Cache\CacheItemPoolInterface
 ```
 
 | Rule | Behaviour |
@@ -462,7 +473,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 57 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
+The 66 public types tagged `@api` are covered: within 6.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 

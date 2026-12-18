@@ -6,10 +6,12 @@ namespace KaririCode\Cache\Integration;
 
 use KaririCode\Cache\Contract\Cache;
 use KaririCode\Cache\Core\Clock\SystemClock;
+use KaririCode\Cache\Core\Key\KeyValidator;
 use KaririCode\Cache\Exception\CacheException;
-use KaririCode\Cache\Exception\InvalidKeyException;
-use KaririCode\Cache\Integration\Exception\Psr16CacheException;
-use KaririCode\Cache\Integration\Exception\Psr16InvalidArgumentException;
+use KaririCode\Cache\Exception\EmptyKeyException;
+use KaririCode\Cache\Exception\ReservedCharacterException;
+use KaririCode\Cache\Integration\Exception\SimpleCacheException;
+use KaririCode\Cache\Integration\Exception\SimpleCacheInvalidArgumentException;
 use Psr\Clock\ClockInterface;
 use Psr\SimpleCache\CacheInterface;
 
@@ -18,8 +20,8 @@ use Psr\SimpleCache\CacheInterface;
  *
  * Boundary rules (ADR-011): keys are validated with the full PSR reserved
  * set {}()/\@: (the native API also accepts ':'); invalid keys raise
- * Psr16InvalidArgumentException and backend failures raise
- * Psr16CacheException, both implementing the PSR-16 interfaces; a TTL of
+ * SimpleCacheInvalidArgumentException and backend failures raise
+ * SimpleCacheException, both implementing the PSR-16 interfaces; a TTL of
  * zero or less, integer or DateInterval, deletes the entry; deleting a
  * missing key returns true.
  *
@@ -32,7 +34,7 @@ use Psr\SimpleCache\CacheInterface;
  * Side effects: delegates to the wrapped cache and translates its exceptions.
  *
  * Example:
- *     $simple = new Psr16Bridge($cache); $simple->set('user.42', $user, new \DateInterval('PT5M'));
+ *     $simple = new SimpleCache($cache); $simple->set('user.42', $user, new \DateInterval('PT5M'));
  *
  * References: ADR-011; SPEC-001 §2.3.
  *
@@ -40,7 +42,7 @@ use Psr\SimpleCache\CacheInterface;
  *
  * @api
  */
-final readonly class Psr16Bridge implements CacheInterface
+final readonly class SimpleCache implements CacheInterface
 {
     public function __construct(
         private Cache $cache,
@@ -142,9 +144,9 @@ final readonly class Psr16Bridge implements CacheInterface
     private function validate(string $key): void
     {
         try {
-            InvalidKeyException::validate($key, psrStrict: true);
-        } catch (InvalidKeyException $e) {
-            throw Psr16InvalidArgumentException::fromInvalidKey($e);
+            KeyValidator::check($key, psrStrict: true);
+        } catch (EmptyKeyException|ReservedCharacterException $e) {
+            throw SimpleCacheInvalidArgumentException::fromInvalidKey($e);
         }
     }
 
@@ -178,7 +180,7 @@ final readonly class Psr16Bridge implements CacheInterface
         try {
             return $operation();
         } catch (CacheException $e) {
-            throw Psr16CacheException::fromCacheFailure($e);
+            throw SimpleCacheException::fromCacheFailure($e);
         }
     }
 
@@ -192,7 +194,7 @@ final readonly class Psr16Bridge implements CacheInterface
             return (string) $key;
         }
 
-        throw Psr16InvalidArgumentException::fromInvalidKey(InvalidKeyException::empty());
+        throw SimpleCacheInvalidArgumentException::fromInvalidKey(EmptyKeyException::rejected());
     }
 
     private function seconds(int|\DateInterval|null $ttl): ?int

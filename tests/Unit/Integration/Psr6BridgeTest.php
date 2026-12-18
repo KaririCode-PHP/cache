@@ -6,8 +6,8 @@ namespace KaririCode\Cache\Tests\Unit\Integration;
 
 use KaririCode\Cache\Cache;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
-use KaririCode\Cache\Integration\Psr6Bridge;
-use KaririCode\Cache\Integration\Psr6CacheItem;
+use KaririCode\Cache\Integration\CacheItem;
+use KaririCode\Cache\Integration\CacheItemPool;
 use KaririCode\Cache\Tests\Fixture\FrozenClock;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -18,7 +18,7 @@ final class Psr6BridgeTest extends TestCase
     public function itemTtlResolution(): void
     {
         $clock = new FrozenClock();
-        $item = new Psr6CacheItem(key: 'k', clock: $clock);
+        $item = new CacheItem(key: 'k', clock: $clock);
         $now = $clock->now();
 
         self::assertNull($item->resolveTtl($now));
@@ -32,7 +32,7 @@ final class Psr6BridgeTest extends TestCase
     public function expiresAfterCountsFromTheCallNotFromTheSave(): void
     {
         $clock = new FrozenClock();
-        $item = (new Psr6CacheItem(key: 'k', clock: $clock))->expiresAfter(30);
+        $item = (new CacheItem(key: 'k', clock: $clock))->expiresAfter(30);
 
         $clock->advance(10);
 
@@ -44,7 +44,7 @@ final class Psr6BridgeTest extends TestCase
     public function saveUsesTheItemTtl(): void
     {
         $adapter = new ArrayAdapter();
-        $pool = new Psr6Bridge(new Cache($adapter));
+        $pool = new CacheItemPool(new Cache($adapter));
 
         $pool->save($pool->getItem('k')->set('v')->expiresAfter(60));
 
@@ -57,7 +57,7 @@ final class Psr6BridgeTest extends TestCase
     #[Test]
     public function commitReportsAndClearsTheQueue(): void
     {
-        $pool = new Psr6Bridge(new Cache(new ArrayAdapter()));
+        $pool = new CacheItemPool(new Cache(new ArrayAdapter()));
         $pool->saveDeferred($pool->getItem('a')->set(1));
         $pool->saveDeferred($pool->getItem('b')->set(2));
 

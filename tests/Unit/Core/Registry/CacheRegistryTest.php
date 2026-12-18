@@ -8,7 +8,7 @@ use KaririCode\Cache\Cache;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Registry\CacheRegistry;
 use KaririCode\Cache\Exception\CacheException;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use KaririCode\Cache\Exception\StoreNotFoundException;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -45,7 +45,7 @@ final class CacheRegistryTest extends TestCase
     public function unknownStoreHasAStableCode(): void
     {
         $this->expectException(CacheException::class);
-        $this->expectExceptionCode(StoreNotFoundException::STORE_NOT_REGISTERED);
+        $this->expectExceptionCode(StoreNotFoundException::CODE);
 
         (new CacheRegistry())->register('a', new Cache(new ArrayAdapter()))->store('missing');
     }
@@ -54,7 +54,7 @@ final class CacheRegistryTest extends TestCase
     public function unregisteredDefaultHasAStableCode(): void
     {
         $this->expectException(CacheException::class);
-        $this->expectExceptionCode(StoreNotFoundException::STORE_NOT_REGISTERED);
+        $this->expectExceptionCode(StoreNotFoundException::CODE);
 
         (new CacheRegistry(defaultStore: 'missing'))->store();
     }
@@ -88,7 +88,7 @@ final class CacheRegistryTest extends TestCase
     #[Test]
     public function emptyNamesAreRejected(): void
     {
-        $this->expectException(ConfigurationException::class);
+        $this->expectException(InvalidOptionException::class);
 
         (new CacheRegistry())->register('', new Cache(new ArrayAdapter()));
     }

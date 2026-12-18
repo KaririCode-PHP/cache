@@ -10,6 +10,7 @@ use KaririCode\Cache\Core\Adapter\ApcuAdapter;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Adapter\FilesystemAdapter;
 use KaririCode\Cache\Core\Adapter\RedisAdapter;
+use KaririCode\Cache\Exception\ExtensionMissingException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -48,13 +49,17 @@ final class AdapterAccountingTest extends TestCase
 
     private function fresh(string $name): CacheAdapter
     {
-        $adapter = match ($name) {
-            'array' => new ArrayAdapter(),
-            'apcu' => new ApcuAdapter(prefix: 'acct:'),
-            'filesystem' => new FilesystemAdapter(self::directory()),
-            'redis' => new RedisAdapter(new RedisConnection(host: (string) (getenv('KARIRICODE_CACHE_REDIS_HOST') ?: '127.0.0.1'), port: (int) (getenv('KARIRICODE_CACHE_REDIS_PORT') ?: 6379), database: 15), 'acct:'),
-            default => throw new \LogicException($name),
-        };
+        try {
+            $adapter = match ($name) {
+                'array' => new ArrayAdapter(),
+                'apcu' => new ApcuAdapter(prefix: 'acct:'),
+                'filesystem' => new FilesystemAdapter(self::directory()),
+                'redis' => new RedisAdapter(new RedisConnection(host: (string) (getenv('KARIRICODE_CACHE_REDIS_HOST') ?: '127.0.0.1'), port: (int) (getenv('KARIRICODE_CACHE_REDIS_PORT') ?: 6379), database: 15), 'acct:'),
+                default => throw new \LogicException($name),
+            };
+        } catch (ExtensionMissingException) {
+            self::markTestSkipped("{$name} extension not loaded");
+        }
 
         if (!$adapter->isAvailable()) {
             self::markTestSkipped("{$name} backend not available");
@@ -146,10 +151,10 @@ final class AdapterAccountingTest extends TestCase
     #[Test]
     public function apcuFlushTreatsThePrefixLiterally(): void
     {
-        $dotted = new ApcuAdapter(prefix: 'p.q:');
-        $lookalike = new ApcuAdapter(prefix: 'pXq:');
-
-        if (!$dotted->isAvailable()) {
+        try {
+            $dotted = new ApcuAdapter(prefix: 'p.q:');
+            $lookalike = new ApcuAdapter(prefix: 'pXq:');
+        } catch (ExtensionMissingException) {
             self::markTestSkipped('APCu not available');
         }
 
@@ -180,9 +185,9 @@ final class AdapterAccountingTest extends TestCase
     #[Test]
     public function apcuReportsTheSegmentSize(): void
     {
-        $adapter = new ApcuAdapter();
-
-        if (!$adapter->isAvailable()) {
+        try {
+            $adapter = new ApcuAdapter();
+        } catch (ExtensionMissingException) {
             self::markTestSkipped('APCu not available');
         }
 

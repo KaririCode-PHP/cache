@@ -38,7 +38,7 @@ final class InjectedTimeAndRandomnessTest extends TestCase
     }
 
     #[Test]
-    public function XFetchDecisionsReplayFromASeed(): void
+    public function xFetchDecisionsReplayFromASeed(): void
     {
         $decide = static function (int $seed): array {
             $xfetch = new XFetchPrevention(beta: 1.0, randomizer: new Randomizer(new Mt19937($seed)));

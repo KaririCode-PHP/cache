@@ -6,18 +6,28 @@ namespace KaririCode\Cache\Tests\Unit\Exception;
 
 use KaririCode\Cache\Cache;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
+use KaririCode\Cache\Core\Key\KeyValidator;
 use KaririCode\Cache\Core\Registry\CacheRegistry;
-use KaririCode\Cache\Exception\BackendException;
 use KaririCode\Cache\Exception\CacheException;
-use KaririCode\Cache\Exception\ConfigurationException;
 use KaririCode\Cache\Exception\ConnectionException;
-use KaririCode\Cache\Exception\InvalidKeyException;
+use KaririCode\Cache\Exception\CredentialsRejectedException;
+use KaririCode\Cache\Exception\DecompressionFailedException;
+use KaririCode\Cache\Exception\DeleteFailedException;
+use KaririCode\Cache\Exception\EmptyKeyException;
+use KaririCode\Cache\Exception\ExtensionMissingException;
+use KaririCode\Cache\Exception\FlushFailedException;
+use KaririCode\Cache\Exception\InvalidOptionException;
+use KaririCode\Cache\Exception\ReadFailedException;
+use KaririCode\Cache\Exception\ReservedCharacterException;
+use KaririCode\Cache\Exception\ReservedPrefixException;
+use KaririCode\Cache\Exception\SerializationFailedException;
 use KaririCode\Cache\Exception\StoreNotFoundException;
-use KaririCode\Cache\Integration\Exception\Psr16CacheException;
-use KaririCode\Cache\Integration\Exception\Psr16InvalidArgumentException;
-use KaririCode\Cache\Integration\Exception\Psr6CacheException;
-use KaririCode\Cache\Integration\Exception\Psr6InvalidArgumentException;
-use KaririCode\Cache\Integration\Psr16Bridge;
+use KaririCode\Cache\Exception\WriteFailedException;
+use KaririCode\Cache\Integration\Exception\CacheItemPoolException;
+use KaririCode\Cache\Integration\Exception\CacheItemPoolInvalidArgumentException;
+use KaririCode\Cache\Integration\Exception\SimpleCacheException;
+use KaririCode\Cache\Integration\Exception\SimpleCacheInvalidArgumentException;
+use KaririCode\Cache\Integration\SimpleCache;
 use KaririCode\Contract\Exception\Configuration;
 use KaririCode\Contract\Exception\ContainerFailure;
 use KaririCode\Contract\Exception\ExceptionInterface;
@@ -37,10 +47,14 @@ final class ExceptionTest extends TestCase
 
     private const array FAMILIES = [Validation::class, NotFound::class, Configuration::class, Protocol::class, ContainerFailure::class, Runtime::class];
 
+    /** One final class per code (ADR-017). */
     private const array CONCRETE = [
-        BackendException::class, ConnectionException::class, StoreNotFoundException::class, InvalidKeyException::class,
-        ConfigurationException::class, Psr16InvalidArgumentException::class, Psr16CacheException::class,
-        Psr6InvalidArgumentException::class, Psr6CacheException::class,
+        ReadFailedException::class, WriteFailedException::class, DeleteFailedException::class, FlushFailedException::class,
+        SerializationFailedException::class, DecompressionFailedException::class, ConnectionException::class,
+        StoreNotFoundException::class, EmptyKeyException::class, ReservedCharacterException::class, ReservedPrefixException::class,
+        InvalidOptionException::class, ExtensionMissingException::class, CredentialsRejectedException::class,
+        SimpleCacheInvalidArgumentException::class, SimpleCacheException::class,
+        CacheItemPoolInvalidArgumentException::class, CacheItemPoolException::class,
     ];
 
     /**
@@ -48,38 +62,35 @@ final class ExceptionTest extends TestCase
      */
     public static function factories(): iterable
     {
-        yield 'read' => [BackendException::readFailed(), 8600, Runtime::class];
-        yield 'write' => [BackendException::writeFailed(), 8601, Runtime::class];
-        yield 'delete' => [BackendException::deleteFailed(), 8602, Runtime::class];
-        yield 'flush' => [BackendException::flushFailed(), 8603, Runtime::class];
-        yield 'serialization' => [BackendException::serializationFailed('offset 0'), 8604, Runtime::class];
-        yield 'not serializable' => [BackendException::notSerializable(), 8604, Runtime::class];
-        yield 'not unserializable' => [BackendException::notUnserializable('Error at offset 0 of 5 bytes'), 8604, Runtime::class];
-        yield 'decompression' => [BackendException::decompressionFailed(), 8605, Runtime::class];
-        yield 'not decompressible' => [BackendException::notDecompressible('data error'), 8605, Runtime::class];
-        yield 'connection' => [ConnectionException::connectionFailed('redis'), 8610, Runtime::class];
-        yield 'store' => [StoreNotFoundException::storeNotRegistered(), 8620, Configuration::class];
-        yield 'empty key' => [InvalidKeyException::empty(), 8630, Configuration::class];
-        yield 'reserved characters' => [InvalidKeyException::reservedCharacters('{}'), 8631, Configuration::class];
-        yield 'reserved native character' => [InvalidKeyException::reservedNativeCharacter(), 8631, Configuration::class];
-        yield 'reserved PSR character' => [InvalidKeyException::reservedPsrCharacter(), 8631, Configuration::class];
-        yield 'reserved prefix' => [InvalidKeyException::reservedPrefix('__tag_version:'), 8632, Configuration::class];
-        yield 'invalid option' => [ConfigurationException::invalidOption('maxItems', 'must be >= 0'), 8640, Configuration::class];
-        yield 'empty option' => [ConfigurationException::emptyOption('host'), 8640, Configuration::class];
-        yield 'below minimum' => [ConfigurationException::belowMinimum(option: 'capacity', minimum: 0), 8640, Configuration::class];
-        yield 'outside range' => [ConfigurationException::outsideRange(option: 'port', minimum: 0, maximum: 65535), 8640, Configuration::class];
-        yield 'not positive' => [ConfigurationException::notPositive('beta'), 8640, Configuration::class];
-        yield 'not finite or negative' => [ConfigurationException::notFiniteOrNegative('timeout'), 8640, Configuration::class];
-        yield 'not a file mode' => [ConfigurationException::notAFileMode('directoryMode'), 8640, Configuration::class];
-        yield 'stale shorter than fresh' => [ConfigurationException::staleShorterThanFresh(), 8640, Configuration::class];
-        yield 'reserved scope character' => [ConfigurationException::reservedScopeCharacter(), 8640, Configuration::class];
-        yield 'directory not writable' => [ConfigurationException::directoryNotWritable(), 8640, Configuration::class];
-        yield 'registry not resolved' => [ConfigurationException::registryNotResolved(), 8640, Configuration::class];
-        yield 'extension missing' => [ConfigurationException::extensionMissing('redis'), 8641, Configuration::class];
-        yield 'psr-16 key' => [Psr16InvalidArgumentException::fromInvalidKey(InvalidKeyException::empty()), 8650, Configuration::class];
-        yield 'psr-16 failure' => [Psr16CacheException::fromCacheFailure(BackendException::flushFailed()), 8651, Runtime::class];
-        yield 'psr-6 key' => [Psr6InvalidArgumentException::fromInvalidKey(InvalidKeyException::empty()), 8652, Configuration::class];
-        yield 'psr-6 failure' => [Psr6CacheException::fromCacheFailure(BackendException::flushFailed()), 8653, Runtime::class];
+        yield 'read' => [ReadFailedException::fromBackend(), 8600, Runtime::class];
+        yield 'write' => [WriteFailedException::fromBackend(), 8601, Runtime::class];
+        yield 'delete' => [DeleteFailedException::fromBackend(), 8602, Runtime::class];
+        yield 'flush' => [FlushFailedException::fromBackend(), 8603, Runtime::class];
+        yield 'not serializable' => [SerializationFailedException::notSerializable(), 8604, Runtime::class];
+        yield 'not unserializable' => [SerializationFailedException::notUnserializable('Error at offset 0 of 5 bytes'), 8604, Runtime::class];
+        yield 'not decompressible' => [DecompressionFailedException::notDecompressible('data error'), 8605, Runtime::class];
+        yield 'connection' => [ConnectionException::toBackend('redis'), 8610, Runtime::class];
+        yield 'store' => [StoreNotFoundException::notRegistered(), 8620, Configuration::class];
+        yield 'empty key' => [EmptyKeyException::rejected(), 8630, Configuration::class];
+        yield 'reserved native character' => [ReservedCharacterException::ofNativeSet(), 8631, Configuration::class];
+        yield 'reserved PSR character' => [ReservedCharacterException::ofPsrSet(), 8631, Configuration::class];
+        yield 'reserved prefix' => [ReservedPrefixException::startsWith('__tag_version:'), 8632, Configuration::class];
+        yield 'empty option' => [InvalidOptionException::empty('host'), 8640, Configuration::class];
+        yield 'below minimum' => [InvalidOptionException::belowMinimum(option: 'capacity', minimum: 0), 8640, Configuration::class];
+        yield 'outside range' => [InvalidOptionException::outsideRange(option: 'port', minimum: 0, maximum: 65535), 8640, Configuration::class];
+        yield 'not positive' => [InvalidOptionException::notPositive('beta'), 8640, Configuration::class];
+        yield 'not finite or negative' => [InvalidOptionException::notFiniteOrNegative('timeout'), 8640, Configuration::class];
+        yield 'not a file mode' => [InvalidOptionException::notAFileMode('directoryMode'), 8640, Configuration::class];
+        yield 'stale shorter than fresh' => [InvalidOptionException::staleShorterThanFresh(), 8640, Configuration::class];
+        yield 'reserved scope character' => [InvalidOptionException::reservedScopeCharacter(), 8640, Configuration::class];
+        yield 'directory not writable' => [InvalidOptionException::directoryNotWritable(), 8640, Configuration::class];
+        yield 'registry not resolved' => [InvalidOptionException::registryNotResolved(), 8640, Configuration::class];
+        yield 'extension missing' => [ExtensionMissingException::notLoaded('redis'), 8641, Configuration::class];
+        yield 'credentials rejected' => [CredentialsRejectedException::byBackend('redis'), 8642, Configuration::class];
+        yield 'psr-16 key' => [SimpleCacheInvalidArgumentException::fromInvalidKey(EmptyKeyException::rejected()), 8650, Configuration::class];
+        yield 'psr-16 failure' => [SimpleCacheException::fromCacheFailure(FlushFailedException::fromBackend()), 8651, Runtime::class];
+        yield 'psr-6 key' => [CacheItemPoolInvalidArgumentException::fromInvalidKey(EmptyKeyException::rejected()), 8652, Configuration::class];
+        yield 'psr-6 failure' => [CacheItemPoolException::fromCacheFailure(FlushFailedException::fromBackend()), 8653, Runtime::class];
     }
 
     /**
@@ -100,26 +111,11 @@ final class ExceptionTest extends TestCase
     #[Test]
     public function eachExceptionTakesTheFamilyOfWhoCanFixIt(): void
     {
-        // Specification 4.8.1 §8.4: a misuse is Configuration; the 5.0 family stays beside it until 6.0.0 (ADR-016).
-        $keptUntil600 = [
-            StoreNotFoundException::class => NotFound::class,
-            InvalidKeyException::class => Validation::class,
-            Psr16InvalidArgumentException::class => Validation::class,
-            Psr6InvalidArgumentException::class => Validation::class,
-        ];
-
+        // Specification 4.8.1 §8.4: a misuse is Configuration; 6.0.0 drops the 5.0 families (ADR-016, ADR-017).
         foreach (self::CONCRETE as $class) {
             $families = array_values(array_filter(self::FAMILIES, static fn(string $family): bool => is_subclass_of($class, $family)));
-            $expected = isset($keptUntil600[$class]) ? [Configuration::class, $keptUntil600[$class]] : null;
 
-            if ($expected === null) {
-                self::assertCount(1, $families, "{$class} must implement one family");
-            } else {
-                sort($expected);
-                sort($families);
-                self::assertSame($expected, $families, $class);
-            }
-
+            self::assertCount(1, $families, "{$class} must implement one family");
             self::assertTrue(is_subclass_of($class, CacheException::class), $class);
             self::assertTrue((new \ReflectionClass($class))->isFinal(), $class);
         }
@@ -128,40 +124,34 @@ final class ExceptionTest extends TestCase
     #[Test]
     public function eachFailureKeepsItsDataTyped(): void
     {
-        $range = ConfigurationException::outsideRange(option: 'port', minimum: 0, maximum: 65535);
-        $minimum = ConfigurationException::belowMinimum(option: 'capacity', minimum: 0);
-        $extension = ConfigurationException::extensionMissing('apcu');
-        $warning = BackendException::notUnserializable('Error at offset 0 of 5 bytes');
-        $native = InvalidKeyException::reservedNativeCharacter();
-        $psr = InvalidKeyException::reservedPsrCharacter();
-        $prefix = InvalidKeyException::reservedPrefix('__tag_version:');
+        $range = InvalidOptionException::outsideRange(option: 'port', minimum: 0, maximum: 65535);
+        $minimum = InvalidOptionException::belowMinimum(option: 'capacity', minimum: 0);
+        $extension = ExtensionMissingException::notLoaded('apcu');
+        $warning = SerializationFailedException::notUnserializable('Error at offset 0 of 5 bytes');
+        $native = ReservedCharacterException::ofNativeSet();
+        $psr = ReservedCharacterException::ofPsrSet();
+        $prefix = ReservedPrefixException::startsWith('__tag_version:');
 
-        self::assertSame(['port', 0, 65535, null], [$range->option, $range->minimum, $range->maximum, $range->extension]);
+        self::assertSame(['port', 0, 65535], [$range->option, $range->minimum, $range->maximum]);
         self::assertSame(['capacity', 0, null], [$minimum->option, $minimum->minimum, $minimum->maximum]);
-        self::assertSame(['', 'apcu'], [$extension->option, $extension->extension]);
-        self::assertSame('staleTtl', ConfigurationException::staleShorterThanFresh()->option);
+        self::assertSame('apcu', $extension->extension);
+        self::assertSame('staleTtl', InvalidOptionException::staleShorterThanFresh()->option);
         self::assertSame('Error at offset 0 of 5 bytes', $warning->warning);
         self::assertStringNotContainsString('offset', $warning->getMessage());
-        self::assertNull(BackendException::notDecompressible()->warning);
-        self::assertSame(['{}()/\\@', null], [$native->reserved, $native->prefix]);
+        self::assertNull(DecompressionFailedException::notDecompressible()->warning);
+        self::assertSame('{}()/\\@', $native->reserved);
         self::assertSame('{}()/\\@:', $psr->reserved);
-        self::assertSame([null, '__tag_version:'], [$prefix->reserved, $prefix->prefix]);
-        self::assertSame('redis', ConnectionException::connectionFailed('redis')->backend);
+        self::assertSame('__tag_version:', $prefix->prefix);
+        self::assertSame('redis', ConnectionException::toBackend('redis')->backend);
+        self::assertSame('redis', CredentialsRejectedException::byBackend('redis')->backend);
     }
 
     #[Test]
-    public function aDeprecatedConstructorKeepsTheDefaultsOfAnException(): void
+    public function noExceptionCanBeBuiltWithNew(): void
     {
-        $failures = [
-            new BackendException(), new ConnectionException(), new StoreNotFoundException(), new InvalidKeyException(),
-            new ConfigurationException(), new Psr16InvalidArgumentException(), new Psr16CacheException(),
-            new Psr6InvalidArgumentException(), new Psr6CacheException(),
-        ];
-
-        self::assertSame(
-            array_fill(0, 9, ['', 0, null]),
-            array_map(static fn(\Throwable $failure): array => [$failure->getMessage(), $failure->getCode(), $failure->getPrevious()], $failures),
-        );
+        foreach (self::CONCRETE as $class) {
+            self::assertTrue((new \ReflectionMethod($class, '__construct'))->isPrivate(), $class);
+        }
     }
 
     #[Test]
@@ -182,7 +172,8 @@ final class ExceptionTest extends TestCase
         }
 
         self::assertCount(count($codes), array_unique($codes), 'codes must be unique');
-        self::assertCount(17, $codes);
+        self::assertCount(18, $codes);
+        self::assertCount(count(self::CONCRETE), $codes, 'one code per class');
     }
 
     #[Group('security')]
@@ -194,15 +185,15 @@ final class ExceptionTest extends TestCase
 
         foreach (['{' . $sensitive, '', $sensitive . '/x'] as $key) {
             try {
-                InvalidKeyException::validate($key);
-            } catch (InvalidKeyException $e) {
+                KeyValidator::check($key);
+            } catch (EmptyKeyException|ReservedCharacterException $e) {
                 $messages[] = $e->getMessage();
             }
         }
 
         try {
-            (new Psr16Bridge(new Cache(new ArrayAdapter())))->get($sensitive);
-        } catch (Psr16InvalidArgumentException $e) {
+            (new SimpleCache(new Cache(new ArrayAdapter())))->get($sensitive);
+        } catch (SimpleCacheInvalidArgumentException $e) {
             $messages[] = $e->getMessage();
         }
 
@@ -214,7 +205,7 @@ final class ExceptionTest extends TestCase
 
         try {
             new ArrayAdapter(maxItems: -987654);
-        } catch (ConfigurationException $e) {
+        } catch (InvalidOptionException $e) {
             $messages[] = $e->getMessage();
         }
 
@@ -231,8 +222,8 @@ final class ExceptionTest extends TestCase
     {
         $cause = new \RuntimeException('socket closed');
 
-        self::assertSame($cause, BackendException::readFailed($cause)->getPrevious());
-        self::assertSame($cause, ConnectionException::connectionFailed('redis', $cause)->getPrevious());
+        self::assertSame($cause, ReadFailedException::fromBackend($cause)->getPrevious());
+        self::assertSame($cause, ConnectionException::toBackend('redis', $cause)->getPrevious());
     }
 
     /**
@@ -240,10 +231,10 @@ final class ExceptionTest extends TestCase
      */
     public static function invalidKeys(): iterable
     {
-        yield 'empty' => ['', InvalidKeyException::EMPTY_KEY];
+        yield 'empty' => ['', EmptyKeyException::CODE];
 
         foreach (str_split('{}()/\@') as $char) {
-            yield "reserved {$char}" => ["a{$char}b", InvalidKeyException::RESERVED_CHARACTERS];
+            yield "reserved {$char}" => ["a{$char}b", ReservedCharacterException::CODE];
         }
     }
 
@@ -251,17 +242,17 @@ final class ExceptionTest extends TestCase
     #[Test]
     public function nativeValidationRejects(string $key, int $code): void
     {
-        $this->expectException(InvalidKeyException::class);
+        $this->expectException(CacheException::class);
         $this->expectExceptionCode($code);
 
-        InvalidKeyException::validate($key);
+        KeyValidator::check($key);
     }
 
     #[Test]
     public function nativeValidationAcceptsColonAndCommonKeys(): void
     {
         foreach (['user:42', 'a.b_c-d', 'tenant:1:users:7', str_repeat('k', 250)] as $key) {
-            InvalidKeyException::validate($key);
+            KeyValidator::check($key);
         }
 
         $this->addToAssertionCount(4);
@@ -270,23 +261,22 @@ final class ExceptionTest extends TestCase
     #[Test]
     public function psrStrictValidationRejectsColon(): void
     {
-        $this->expectException(InvalidKeyException::class);
-        $this->expectExceptionCode(InvalidKeyException::RESERVED_CHARACTERS);
+        $this->expectException(ReservedCharacterException::class);
 
-        InvalidKeyException::validate('user:42', psrStrict: true);
+        KeyValidator::check('user:42', psrStrict: true);
     }
 
     #[Test]
     public function staleWindowValidation(): void
     {
-        ConfigurationException::validateStaleWindow(freshTtl: 1, staleTtl: 1);
+        InvalidOptionException::validateStaleWindow(freshTtl: 1, staleTtl: 1);
 
         foreach ([[0, 10], [10, 5]] as [$fresh, $stale]) {
             try {
-                ConfigurationException::validateStaleWindow(freshTtl: $fresh, staleTtl: $stale);
+                InvalidOptionException::validateStaleWindow(freshTtl: $fresh, staleTtl: $stale);
                 self::fail("window {$fresh}/{$stale} must be rejected");
-            } catch (ConfigurationException $e) {
-                self::assertSame(ConfigurationException::INVALID_OPTION, $e->getCode());
+            } catch (InvalidOptionException $e) {
+                self::assertSame(InvalidOptionException::CODE, $e->getCode());
             }
         }
     }
@@ -298,8 +288,8 @@ final class ExceptionTest extends TestCase
 
         foreach ([[0, 10], [10, 5]] as [$fresh, $stale]) {
             try {
-                ConfigurationException::validateStaleWindow(freshTtl: $fresh, staleTtl: $stale);
-            } catch (ConfigurationException $e) {
+                InvalidOptionException::validateStaleWindow(freshTtl: $fresh, staleTtl: $stale);
+            } catch (InvalidOptionException $e) {
                 $failures[] = [$e->option, $e->minimum];
             }
         }
@@ -314,8 +304,8 @@ final class ExceptionTest extends TestCase
 
         foreach ([false, true] as $psrStrict) {
             try {
-                InvalidKeyException::validate('a{b', psrStrict: $psrStrict);
-            } catch (InvalidKeyException $e) {
+                KeyValidator::check('a{b', psrStrict: $psrStrict);
+            } catch (ReservedCharacterException $e) {
                 $reserved[] = $e->reserved;
             }
         }

@@ -8,8 +8,8 @@ use KaririCode\Cache\Cache;
 use KaririCode\Cache\Contract\Cache as CacheContract;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Registry\CacheRegistry;
-use KaririCode\Cache\Integration\Psr16Bridge;
-use KaririCode\Cache\Integration\Psr6Bridge;
+use KaririCode\Cache\Integration\CacheItemPool;
+use KaririCode\Cache\Integration\SimpleCache;
 use KaririCode\Cache\Provider\CacheServiceProvider;
 use KaririCode\Cache\Tests\Fixture\RecordingContainer;
 use KaririCode\Contract\DI\ServiceProvider;
@@ -55,8 +55,8 @@ final class CacheServiceProviderTest extends TestCase
         $simple = $container->get(CacheInterface::class);
         $pool = $container->get(CacheItemPoolInterface::class);
 
-        self::assertInstanceOf(Psr16Bridge::class, $simple);
-        self::assertInstanceOf(Psr6Bridge::class, $pool);
+        self::assertInstanceOf(SimpleCache::class, $simple);
+        self::assertInstanceOf(CacheItemPool::class, $pool);
         $simple->set('k', 'v');
         self::assertSame('v', $default->get('k'));
         self::assertTrue($pool->getItem('k')->isHit());

@@ -9,10 +9,10 @@ use KaririCode\Cache\Contract\CacheAdapter;
 use KaririCode\Cache\Contract\LayeredCache as LayeredCacheContract;
 use KaririCode\Cache\Contract\StampedePrevention;
 use KaririCode\Cache\Core\Clock\SystemClock;
+use KaririCode\Cache\Core\Key\KeyValidator;
 use KaririCode\Cache\Core\Scope\ScopedCache;
 use KaririCode\Cache\Core\Stampede\XFetchPrevention;
-use KaririCode\Cache\Exception\ConfigurationException;
-use KaririCode\Cache\Exception\InvalidKeyException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use KaririCode\Cache\ValueObject\CacheEntry;
 use Psr\Clock\ClockInterface;
 use Random\Randomizer;
@@ -58,7 +58,7 @@ final class LayeredCache implements LayeredCacheContract
     public function addLayer(CacheAdapter $adapter, ?int $ttl = null): static
     {
         if (null !== $ttl && $ttl <= 0) {
-            throw ConfigurationException::notPositive('layer ttl');
+            throw InvalidOptionException::notPositive('layer ttl');
         }
 
         $this->layers[] = ['adapter' => $adapter, 'ttl' => $ttl];
@@ -77,7 +77,7 @@ final class LayeredCache implements LayeredCacheContract
     #[\Override]
     public function get(string $key, mixed $default = null): mixed
     {
-        InvalidKeyException::validate($key);
+        KeyValidator::check($key);
 
         $stored = $this->lookup($key);
 
@@ -91,7 +91,7 @@ final class LayeredCache implements LayeredCacheContract
     #[\Override]
     public function set(string $key, mixed $value, ?int $ttl = null): bool
     {
-        InvalidKeyException::validate($key);
+        KeyValidator::check($key);
 
         if (null !== $ttl && $ttl <= 0) {
             return $this->delete($key);
@@ -103,7 +103,7 @@ final class LayeredCache implements LayeredCacheContract
     #[\Override]
     public function delete(string $key): bool
     {
-        InvalidKeyException::validate($key);
+        KeyValidator::check($key);
 
         $success = true;
 
@@ -117,7 +117,7 @@ final class LayeredCache implements LayeredCacheContract
     #[\Override]
     public function has(string $key): bool
     {
-        InvalidKeyException::validate($key);
+        KeyValidator::check($key);
 
         foreach ($this->layers as $layer) {
             if ($layer['adapter']->exists($key)) {
@@ -183,7 +183,7 @@ final class LayeredCache implements LayeredCacheContract
     #[\Override]
     public function remember(string $key, callable $factory, ?int $ttl = null, array $tags = []): mixed
     {
-        InvalidKeyException::validate($key);
+        KeyValidator::check($key);
 
         if (null !== $ttl && $ttl <= 0) {
             $this->delete($key);
@@ -206,8 +206,8 @@ final class LayeredCache implements LayeredCacheContract
     #[\Override]
     public function rememberStale(string $key, callable $factory, int $freshTtl, int $staleTtl): mixed
     {
-        InvalidKeyException::validate($key);
-        ConfigurationException::validateStaleWindow($freshTtl, $staleTtl);
+        KeyValidator::check($key);
+        InvalidOptionException::validateStaleWindow($freshTtl, $staleTtl);
 
         $stored = $this->lookup($key);
 

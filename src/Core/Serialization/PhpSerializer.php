@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Core\Serialization;
 
 use KaririCode\Cache\Contract\Serializer;
-use KaririCode\Cache\Exception\BackendException;
+use KaririCode\Cache\Exception\SerializationFailedException;
 use KaririCode\Cache\ValueObject\CacheEntry;
 use KaririCode\Cache\ValueObject\TaggedEntry;
 
@@ -15,7 +15,7 @@ use KaririCode\Cache\ValueObject\TaggedEntry;
  * The envelopes this package persists (CacheEntry, TaggedEntry) are always
  * added to a restrictive allowlist; without that, a hardened allowlist
  * turned every cached entry into __PHP_Incomplete_Class (fixed in 4.1.0).
- * Malformed payloads raise BackendException::notUnserializable() instead
+ * Malformed payloads raise SerializationFailedException::notUnserializable() instead
  * of emitting a PHP warning and returning false.
  *
  * Security: the PHP manual warns against unserializing untrusted input
@@ -64,7 +64,7 @@ final readonly class PhpSerializer implements Serializer
         try {
             return \serialize($value);
         } catch (\Throwable $e) {
-            throw BackendException::notSerializable($e);
+            throw SerializationFailedException::notSerializable($e);
         }
     }
 
@@ -81,13 +81,13 @@ final readonly class PhpSerializer implements Serializer
         try {
             $value = \unserialize($data, ['allowed_classes' => $this->allowedClasses]);
         } catch (\Throwable $e) {
-            throw BackendException::notUnserializable(previous: $e);
+            throw SerializationFailedException::notUnserializable(previous: $e);
         } finally {
             restore_error_handler();
         }
 
         if (null !== $warning || (false === $value && 'b:0;' !== $data)) {
-            throw BackendException::notUnserializable($warning);
+            throw SerializationFailedException::notUnserializable($warning);
         }
 
         return $value;

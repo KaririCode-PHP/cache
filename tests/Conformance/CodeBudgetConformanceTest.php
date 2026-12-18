@@ -23,7 +23,7 @@ final class CodeBudgetConformanceTest extends TestCase
 {
     /** Magic methods allowed besides __construct, with the reason. */
     private const array ALLOWED_MAGIC = [
-        'Psr6Bridge::__destruct' => 'PSR-6: deferred items must eventually be persisted',
+        'CacheItemPool::__destruct' => 'PSR-6: deferred items must eventually be persisted',
     ];
 
     /** @var list<array{file: string, class: Node\Stmt\ClassLike}>|null */

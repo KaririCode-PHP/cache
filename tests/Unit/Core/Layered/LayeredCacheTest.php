@@ -8,7 +8,7 @@ use KaririCode\Cache\Contract\StampedePrevention;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Layered\LayeredCache;
 use KaririCode\Cache\Core\Stampede\NullPrevention;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use KaririCode\Cache\Tests\Fixture\TtlRecordingAdapter;
 use KaririCode\Cache\ValueObject\CacheEntry;
 use PHPUnit\Framework\Attributes\Test;
@@ -198,7 +198,7 @@ final class LayeredCacheTest extends TestCase
     #[Test]
     public function invalidStaleWindowIsRejected(): void
     {
-        $this->expectException(ConfigurationException::class);
+        $this->expectException(InvalidOptionException::class);
 
         $this->cache->rememberStale('s', static fn(): int => 1, 60, 10);
     }
@@ -206,7 +206,7 @@ final class LayeredCacheTest extends TestCase
     #[Test]
     public function invalidLayerTtlIsRejected(): void
     {
-        $this->expectException(ConfigurationException::class);
+        $this->expectException(InvalidOptionException::class);
 
         (new LayeredCache())->addLayer(new ArrayAdapter(), 0);
     }

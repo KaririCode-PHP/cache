@@ -6,7 +6,7 @@ namespace KaririCode\Cache\Tests\Conformance;
 
 use KaririCode\Cache\Cache;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
-use KaririCode\Cache\Integration\Psr6Bridge;
+use KaririCode\Cache\Integration\CacheItemPool;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -14,7 +14,7 @@ use Psr\Cache\CacheException;
 use Psr\Cache\InvalidArgumentException;
 
 /**
- * PSR-6 clauses for Psr6Bridge.
+ * PSR-6 clauses for CacheItemPool.
  *
  * @see https://www.php-fig.org/psr/psr-6/
  */
@@ -22,12 +22,12 @@ use Psr\Cache\InvalidArgumentException;
 final class Psr6ConformanceTest extends TestCase
 {
     private ArrayAdapter $adapter;
-    private Psr6Bridge $pool;
+    private CacheItemPool $pool;
 
     protected function setUp(): void
     {
         $this->adapter = new ArrayAdapter();
-        $this->pool = new Psr6Bridge(new Cache($this->adapter));
+        $this->pool = new CacheItemPool(new Cache($this->adapter));
     }
 
     #[Test]
@@ -70,12 +70,12 @@ final class Psr6ConformanceTest extends TestCase
     #[Test]
     public function deferredItemsAreCommittedOnDestruction(): void
     {
-        $pool = new Psr6Bridge(new Cache($this->adapter));
+        $pool = new CacheItemPool(new Cache($this->adapter));
         $pool->saveDeferred($pool->getItem('late')->set('v'));
 
         unset($pool);
 
-        self::assertSame('v', (new Psr6Bridge(new Cache($this->adapter)))->getItem('late')->get());
+        self::assertSame('v', (new CacheItemPool(new Cache($this->adapter)))->getItem('late')->get());
     }
 
     #[Test]

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Core\Serialization;
 
 use KaririCode\Cache\Contract\Serializer;
-use KaririCode\Cache\Exception\BackendException;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\ExtensionMissingException;
+use KaririCode\Cache\Exception\SerializationFailedException;
 
 /**
  * igbinary serializer: compact binary encoding of PHP values.
@@ -37,7 +37,7 @@ final readonly class IgbinarySerializer implements Serializer
     public function __construct()
     {
         if (!extension_loaded('igbinary')) {
-            throw ConfigurationException::extensionMissing('igbinary');
+            throw ExtensionMissingException::notLoaded('igbinary');
         }
     }
 
@@ -47,7 +47,7 @@ final readonly class IgbinarySerializer implements Serializer
         $data = igbinary_serialize($value);
 
         if (!is_string($data)) {
-            throw BackendException::notSerializable();
+            throw SerializationFailedException::notSerializable();
         }
 
         return $data;
@@ -70,7 +70,7 @@ final readonly class IgbinarySerializer implements Serializer
         }
 
         if (null !== $warning) {
-            throw BackendException::notUnserializable($warning);
+            throw SerializationFailedException::notUnserializable($warning);
         }
 
         return $value;

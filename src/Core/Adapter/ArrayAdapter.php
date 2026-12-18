@@ -6,7 +6,7 @@ namespace KaririCode\Cache\Core\Adapter;
 
 use KaririCode\Cache\Contract\CacheAdapter;
 use KaririCode\Cache\Core\Clock\SystemClock;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use KaririCode\Cache\ValueObject\AdapterStats;
 use Psr\Clock\ClockInterface;
 
@@ -58,7 +58,7 @@ final class ArrayAdapter implements CacheAdapter
         private readonly ClockInterface $clock = new SystemClock(),
     ) {
         if ($maxItems < 0) {
-            throw ConfigurationException::belowMinimum(option: 'maxItems', minimum: 0);
+            throw InvalidOptionException::belowMinimum(option: 'maxItems', minimum: 0);
         }
     }
 

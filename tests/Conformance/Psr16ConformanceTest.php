@@ -10,8 +10,9 @@ use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Adapter\NullAdapter;
 use KaririCode\Cache\Core\Layered\LayeredCache;
 use KaririCode\Cache\Core\Tag\TagAwareCache;
-use KaririCode\Cache\Exception\BackendException;
-use KaririCode\Cache\Integration\Psr16Bridge;
+use KaririCode\Cache\Exception\ReadFailedException;
+use KaririCode\Cache\Exception\WriteFailedException;
+use KaririCode\Cache\Integration\SimpleCache;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -33,9 +34,9 @@ final class Psr16ConformanceTest extends TestCase
      */
     public static function pools(): iterable
     {
-        yield 'Cache' => [static fn(): CacheInterface => new Psr16Bridge(new Cache(new ArrayAdapter()))];
-        yield 'LayeredCache' => [static fn(): CacheInterface => new Psr16Bridge((new LayeredCache())->addLayer(new ArrayAdapter())->addLayer(new ArrayAdapter()))];
-        yield 'TagAwareCache' => [static fn(): CacheInterface => new Psr16Bridge(new TagAwareCache(new ArrayAdapter()))];
+        yield 'Cache' => [static fn(): CacheInterface => new SimpleCache(new Cache(new ArrayAdapter()))];
+        yield 'LayeredCache' => [static fn(): CacheInterface => new SimpleCache((new LayeredCache())->addLayer(new ArrayAdapter())->addLayer(new ArrayAdapter()))];
+        yield 'TagAwareCache' => [static fn(): CacheInterface => new SimpleCache(new TagAwareCache(new ArrayAdapter()))];
     }
 
     /**
@@ -134,7 +135,7 @@ final class Psr16ConformanceTest extends TestCase
     #[Test]
     public function illegalKeysRaiseThePsrInvalidArgumentException(string $key): void
     {
-        $cache = new Psr16Bridge(new Cache(new ArrayAdapter()));
+        $cache = new SimpleCache(new Cache(new ArrayAdapter()));
 
         foreach ([
             static fn() => $cache->get($key),
@@ -157,7 +158,7 @@ final class Psr16ConformanceTest extends TestCase
     #[Test]
     public function legalKeysOfTheMinimumSetAreAccepted(): void
     {
-        $cache = new Psr16Bridge(new Cache(new ArrayAdapter()));
+        $cache = new SimpleCache(new Cache(new ArrayAdapter()));
         $key = str_repeat('Az09_.', 10) . 'abcd';     // 64 characters
 
         self::assertTrue($cache->set($key, 1));
@@ -170,12 +171,12 @@ final class Psr16ConformanceTest extends TestCase
         $failing = new class implements CacheAdapter {
             public function read(string $key): mixed
             {
-                throw BackendException::readFailed();
+                throw ReadFailedException::fromBackend();
             }
 
             public function write(string $key, mixed $value, ?int $ttl = null): bool
             {
-                throw BackendException::writeFailed();
+                throw WriteFailedException::fromBackend();
             }
 
             public function remove(string $key): bool
@@ -226,7 +227,7 @@ final class Psr16ConformanceTest extends TestCase
 
         $this->expectException(PsrCacheException::class);
 
-        (new Psr16Bridge(new Cache($failing)))->get('k');
+        (new SimpleCache(new Cache($failing)))->get('k');
     }
 
     /**

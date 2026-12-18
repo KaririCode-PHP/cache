@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Core\Adapter;
 
 use KaririCode\Cache\Contract\CacheAdapter;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\ExtensionMissingException;
 use KaririCode\Cache\ValueObject\AdapterStats;
 
 /**
@@ -46,7 +46,7 @@ final class ApcuAdapter implements CacheAdapter
         private readonly string $prefix = '',
     ) {
         if (!$this->isAvailable()) {
-            throw ConfigurationException::extensionMissing('apcu');
+            throw ExtensionMissingException::notLoaded('apcu');
         }
     }
 

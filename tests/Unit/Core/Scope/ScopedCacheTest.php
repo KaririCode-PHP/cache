@@ -6,8 +6,8 @@ namespace KaririCode\Cache\Tests\Unit\Core\Scope;
 
 use KaririCode\Cache\Cache;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
-use KaririCode\Cache\Exception\ConfigurationException;
-use KaririCode\Cache\Exception\InvalidKeyException;
+use KaririCode\Cache\Exception\EmptyKeyException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -62,8 +62,8 @@ final class ScopedCacheTest extends TestCase
             try {
                 $cache->withScope($scope);
                 self::fail("scope '{$scope}' accepted");
-            } catch (ConfigurationException $e) {
-                self::assertSame(ConfigurationException::INVALID_OPTION, $e->getCode());
+            } catch (InvalidOptionException $e) {
+                self::assertSame(InvalidOptionException::CODE, $e->getCode());
             }
         }
     }
@@ -71,7 +71,7 @@ final class ScopedCacheTest extends TestCase
     #[Test]
     public function keysAreValidatedBeforePrefixing(): void
     {
-        $this->expectException(InvalidKeyException::class);
+        $this->expectException(EmptyKeyException::class);
 
         (new Cache(new ArrayAdapter()))->withScope('s')->get('');
     }

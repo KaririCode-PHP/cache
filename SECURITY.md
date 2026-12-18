@@ -4,8 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| 5.x | yes |
-| < 5.0 | no |
+| 6.x | yes |
+| < 6.0 | no |
 
 ## Reporting a Vulnerability
 
@@ -52,7 +52,7 @@ and what stays with the application. Requirement texts:
 | V13.3.1 secrets management | 2 | the Redis password is private to `RedisConnection` and `#[\SensitiveParameter]` | read it from a secret store | `RedisConnection` |
 | V15.1.2 SBOM | 2 | `composer.lock` committed; `composer sbom` writes CycloneDX 1.5; both locks audited | keep the application's own inventory | `composer security`, `composer sbom` |
 | V15.2.2 resource-demanding functionality | 2 | eviction policies enforce a capacity (10,000 entries by default) and `ArrayAdapter` a `maxItems` | set backend limits where processes share a backend | `testCapacityIsEnforcedThroughThePolicyAndReported`, `testDefaultCapacityIsTenThousand` |
-| V16.5.1 generic error messages | 2 | messages never echo a key, a rejected value or a store name (E-047); `\RedisException` never leaks, it stays the previous exception | answer clients without exception messages | `ExceptionTest::testMessagesNeverEchoARejectedValue` |
+| V16.5.1 generic error messages | 2 | messages never echo a key, a rejected value or a store name (E-047); `\RedisException` never leaks, it stays the previous exception | answer clients without exception messages | `ExceptionTest::messagesNeverEchoARejectedValue` |
 | V16.5.3 fail securely | 2 | a refused database index or password fails the connection instead of falling back to database 0; an unreadable entry is a miss, never a partial value; a failing layer does not stop the others | — | `testAMissingDatabaseFailsInsteadOfUsingDatabaseZero`, `testARejectedPasswordFailsTheConnection`, `testLayersAreAllWrittenRemovedAndFlushedEvenWhenOneFails` |
 
 ## Assets and Trust Boundaries
@@ -74,8 +74,8 @@ and what stays with the application. Requirement texts:
 | Destructive clear of foreign data | `FilesystemAdapter::flush()` deletes only files it named; Redis `flush()` scans its prefix | Redis `flush()` without a prefix is `FLUSHDB` (documented) |
 | Credential exposure | password private in `RedisConnection`, `#[\SensitiveParameter]` | `var_dump()` of the object still shows private properties |
 | Denial of service by unbounded growth | policy capacity, `ArrayAdapter(maxItems)`, backend limits (ADR-010) | under PHP-FPM with a shared backend only backend limits apply |
-| Personal data in logs through exception messages | messages never echo keys, rejected values or store names (E-047); `ExceptionTest::testMessagesNeverEchoARejectedValue` | values a listener logs are the listener's responsibility |
-| Failure hiding (A10) | backend errors raise `BackendException` (8600–8603, 8610); unreadable entries are misses, never partial values | a listener that throws aborts the cache call (ADR-007) |
+| Personal data in logs through exception messages | messages never echo keys, rejected values or store names (E-047); `ExceptionTest::messagesNeverEchoARejectedValue` | values a listener logs are the listener's responsibility |
+| Failure hiding (A10) | backend errors raise `ReadFailedException`, `WriteFailedException`, `DeleteFailedException`, `FlushFailedException` (8600–8603) or `ConnectionException` (8610); unreadable entries are misses, never partial values | a listener that throws aborts the cache call (ADR-007) |
 
 ## Fail-Closed Behaviour
 
@@ -88,7 +88,8 @@ properties above:
   partial value;
 - keys break no backend command or path; the PSR bridges apply the full PSR
   reserved set;
-- backend failures surface as `BackendException`/`ConnectionException` with
+- backend failures surface as `ReadFailedException`, `WriteFailedException`,
+  `DeleteFailedException`, `FlushFailedException` or `ConnectionException` with
   the cause kept as the previous exception; `\RedisException` never leaks;
 - a Redis database index or password the server refuses fails the
   connection; it never falls back to database 0;

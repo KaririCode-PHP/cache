@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Exception;
 
 use KaririCode\Contract\Exception\Configuration;
-use KaririCode\Contract\Exception\NotFound;
 
 /**
  * CacheRegistry::store() was asked for a store that is not registered.
@@ -16,9 +15,7 @@ use KaririCode\Contract\Exception\NotFound;
  *
  * The application's code names the store, so only a change of its setup fixes
  * the failure: the class implements `Configuration` (Specification 4.8.1 §8.4,
- * E-076) and keeps `NotFound`, its family in 5.0, until 6.0.0;
- * `Category::of()` of kariricode/exception reads `Configuration` first
- * (ADR-016).
+ * E-076); 6.0.0 dropped `NotFound`, its family in 5.0 (ADR-016, ADR-017).
  *
  * Preconditions: none.
  * Thread-safety: immutable once thrown.
@@ -34,20 +31,17 @@ use KaririCode\Contract\Exception\NotFound;
  *
  * @api
  */
-final class StoreNotFoundException extends \OutOfBoundsException implements CacheException, Configuration, NotFound
+final class StoreNotFoundException extends \OutOfBoundsException implements CacheException, Configuration
 {
-    public const int STORE_NOT_REGISTERED = 8620;
+    public const int CODE = 8620;
 
-    /**
-     * @deprecated 5.1.0 Private in 6.0.0: build it through its named constructors (Specification 4.8.1 §8.4; ADR-016).
-     */
-    public function __construct(string $message = '', int $code = 0, ?\Throwable $previous = null)
+    private function __construct(string $message)
     {
-        parent::__construct(message: $message, code: $code, previous: $previous);
+        parent::__construct(message: $message, code: self::CODE);
     }
 
-    public static function storeNotRegistered(): self
+    public static function notRegistered(): self
     {
-        return new self(message: 'The requested cache store is not registered.', code: self::STORE_NOT_REGISTERED);
+        return new self(message: 'The requested cache store is not registered.');
     }
 }

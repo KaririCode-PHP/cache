@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Core\Scope;
 
 use KaririCode\Cache\Contract\Cache;
-use KaririCode\Cache\Exception\ConfigurationException;
-use KaririCode\Cache\Exception\InvalidKeyException;
+use KaririCode\Cache\Core\Key\KeyValidator;
+use KaririCode\Cache\Exception\InvalidOptionException;
+use KaririCode\Cache\Exception\ReservedCharacterException;
 
 /**
  * Namespace-scoped view of another cache: every key becomes
@@ -40,13 +41,13 @@ final readonly class ScopedCache implements Cache
         private string $scope,
     ) {
         if ('' === $scope) {
-            throw ConfigurationException::emptyOption('scope');
+            throw InvalidOptionException::empty('scope');
         }
 
         try {
-            InvalidKeyException::validate($scope);
-        } catch (InvalidKeyException) {
-            throw ConfigurationException::reservedScopeCharacter();
+            KeyValidator::check($scope);
+        } catch (ReservedCharacterException) {
+            throw InvalidOptionException::reservedScopeCharacter();
         }
     }
 
@@ -136,7 +137,7 @@ final readonly class ScopedCache implements Cache
 
     private function scoped(string $key): string
     {
-        InvalidKeyException::validate($key);
+        KeyValidator::check($key);
 
         return $this->scope . ':' . $key;
     }

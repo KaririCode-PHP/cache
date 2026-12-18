@@ -20,7 +20,7 @@ tools locked in `devkit.lock`. The component version is 5.1.0, released from thi
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 402 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
 | Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 60 file(s) in 72 ms, 0 finding(s), 0 accepted by the baseline | pass |
-| Instruction counts | `composer perf-cachegrind` | every lane within 1% of the baseline (§13.4, E-078) | cache-get 2,841,008 (opcache) and 1,309,352 (jit), cache-set 16,433,744 (opcache) and 13,674,109 (jit) instructions per steady pass, PHP 8.4.28, +0.00% of the baseline (local run; ADR-016) | pass |
+| Instruction counts | `composer perf-cachegrind` | every lane within 1% of the baseline (§13.4, E-078) | cache-get 2,859,008 (opcache) and 1,314,353 (jit), cache-set 16,451,744 (opcache) and 13,722,517 (jit) instructions per steady pass, PHP 8.4.28, +0.63%, +0.38%, +0.11% and +0.35% of the 5.1.0 baseline with `opcache.file_update_protection=0`; every key check now calls `Core\Key\KeyValidator` (local run; ADR-016, ADR-017) | pass |
 | Unit tests | `composer test`, `composer test-integration`, `composer test-conformance` | every suite passes; failOn* set | 548 tests, 29912 assertions (428 unit, 66 integration with Redis and APCu, 54 conformance); `composer security` reruns the 109 of the security group | pass |
 | Mutation | `composer infection` | MSI and covered MSI ≥ 80% | covered-code MSI 90%, mutation code coverage 100%, 143 escaped | pass |
 | Security | `composer security` | no advisory; secret scan clean | no advisory, secret-scan: 0 finding(s) | pass |

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Core\Stampede;
 
 use KaririCode\Cache\Contract\StampedePrevention;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 
 /**
  * Per-key, process-local lock: after the logical expiry, the first caller
@@ -47,7 +47,7 @@ final class LockingPrevention implements StampedePrevention
         private readonly float $lockDuration = 10.0,
     ) {
         if (!is_finite($lockDuration) || $lockDuration <= 0.0) {
-            throw ConfigurationException::notPositive('lockDuration');
+            throw InvalidOptionException::notPositive('lockDuration');
         }
     }
 

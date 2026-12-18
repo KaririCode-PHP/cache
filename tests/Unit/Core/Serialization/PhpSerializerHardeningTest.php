@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\Core\Serialization;
 
 use KaririCode\Cache\Core\Serialization\PhpSerializer;
-use KaririCode\Cache\Exception\BackendException;
+use KaririCode\Cache\Exception\SerializationFailedException;
 use KaririCode\Cache\ValueObject\CacheEntry;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -34,8 +34,8 @@ final class PhpSerializerHardeningTest extends TestCase
         try {
             (new PhpSerializer())->unserialize('i:1;garbage');
             self::fail('trailing bytes must be rejected');
-        } catch (BackendException $e) {
-            self::assertSame(BackendException::SERIALIZATION_FAILED, $e->getCode());
+        } catch (SerializationFailedException $e) {
+            self::assertSame(SerializationFailedException::CODE, $e->getCode());
             self::assertStringContainsString('offset', $e->warning ?? '');
             self::assertStringNotContainsString('offset', $e->getMessage());
         }
@@ -55,7 +55,7 @@ final class PhpSerializerHardeningTest extends TestCase
 
         try {
             (new PhpSerializer())->unserialize('not serialized');
-        } catch (BackendException) {
+        } catch (SerializationFailedException) {
         }
 
         $current = set_error_handler(null);

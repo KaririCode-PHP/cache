@@ -56,7 +56,7 @@ loop in a persistent runtime; this package offers neither, so 4.0's
 
 ### 2.3 PSR-6 / PSR-16
 
-Through `Psr6Bridge` and `Psr16Bridge` (ADR-011). Verified by
+Through `CacheItemPool` and `SimpleCache` (ADR-011). Verified by
 `tests/Conformance/Psr6ConformanceTest.php` and `Psr16ConformanceTest.php`.
 
 | Requirement | Result |
@@ -117,9 +117,9 @@ Plus `declare(strict_types=1)`, alphabetical imports and no unused imports.
 | `Core/Warming/` | CacheWarmerRunner |
 | `Enum/` | EvictionStrategy |
 | `Event/` | NullEventListener |
-| `Exception/` | CacheException (marker interface), BackendException, ConfigurationException, ConnectionException, InvalidKeyException, StoreNotFoundException |
-| `Integration/` | Psr16Bridge, Psr6Bridge, Psr6CacheItem |
-| `Integration/Exception/` | Psr16CacheException, Psr16InvalidArgumentException, Psr6CacheException, Psr6InvalidArgumentException |
+| `Exception/` | CacheException (marker interface) and one final class per code: ReadFailedException, WriteFailedException, DeleteFailedException, FlushFailedException, SerializationFailedException, DecompressionFailedException, ConnectionException, StoreNotFoundException, EmptyKeyException, ReservedCharacterException, ReservedPrefixException, InvalidOptionException, ExtensionMissingException, CredentialsRejectedException |
+| `Integration/` | SimpleCache, CacheItemPool, CacheItem |
+| `Integration/Exception/` | SimpleCacheException, SimpleCacheInvalidArgumentException, CacheItemPoolException, CacheItemPoolInvalidArgumentException |
 | `Provider/` | CacheServiceProvider |
 | `ValueObject/` | AdapterStats, CacheEntry, EvictionResult, TaggedEntry, WarmupResult |
 
@@ -129,8 +129,8 @@ Plus `declare(strict_types=1)`, alphabetical imports and no unused imports.
 |---|---|
 | Value Object — `final readonly class`, derived values as query methods (E-040) | CacheEntry, AdapterStats, EvictionResult |
 | DPO — `final readonly class`, no behaviour | TaggedEntry, WarmupResult, FilesystemOptions (self-validating) |
-| Entity — `final class`, mutable state behind methods | LayeredCache, CacheRegistry, CacheWarmerRunner, Psr6Bridge, Psr6CacheItem, ArrayAdapter, ApcuAdapter, RedisAdapter, FilesystemAdapter, SievePolicy, LruPolicy, LfuPolicy, FifoPolicy, LockingPrevention, SieveNode, LruNode |
-| Stateless service — `final readonly class` | Cache, TagAwareCache, ScopedCache, Psr16Bridge, PayloadCodec, PhpSerializer, IgbinarySerializer, ZlibCompressor, NullCompressor, XFetchPrevention, NullPrevention, NullEventListener, SystemClock, CacheServiceProvider, RedisConnection (configuration with one behaviour, `open()`) |
+| Entity — `final class`, mutable state behind methods | LayeredCache, CacheRegistry, CacheWarmerRunner, CacheItemPool, CacheItem, ArrayAdapter, ApcuAdapter, RedisAdapter, FilesystemAdapter, SievePolicy, LruPolicy, LfuPolicy, FifoPolicy, LockingPrevention, SieveNode, LruNode |
+| Stateless service — `final readonly class` | Cache, TagAwareCache, ScopedCache, SimpleCache, PayloadCodec, PhpSerializer, IgbinarySerializer, ZlibCompressor, NullCompressor, XFetchPrevention, NullPrevention, NullEventListener, SystemClock, CacheServiceProvider, RedisConnection (configuration with one behaviour, `open()`) |
 | Stateless service — `final class` | NullAdapter, NullEvictionPolicy (property hook for `capacity`, allowed on non-readonly classes) |
 | Contract | the ten interfaces in `Contract/` |
 | Pure enum (E-003) | EvictionStrategy |
@@ -140,7 +140,7 @@ Plus `declare(strict_types=1)`, alphabetical imports and no unused imports.
 in the policy, the adapter and the listener they receive.
 
 No `toArray()`, `fromArray()`, `jsonSerialize()` or `get*()` getters, except
-the PSR-6 methods mandated by an external contract (`Psr6CacheItem`).
+the PSR-6 methods mandated by an external contract (`CacheItem`).
 
 ---
 
@@ -245,32 +245,38 @@ as §13.4 says.
 
 ## 11. Error Model
 
-| Code | Exception · constant | Family | Factory | Raised when |
+| Code | Exception (`CODE`) | Family | Named constructors | Raised when |
 |---|---|---|---|---|
-| 8600 | `BackendException::READ_FAILED` | Runtime | `readFailed()` | backend read failed (previous kept) |
-| 8601 | `BackendException::WRITE_FAILED` | Runtime | `writeFailed()` | backend write failed |
-| 8602 | `BackendException::DELETE_FAILED` | Runtime | `deleteFailed()` | backend delete failed |
-| 8603 | `BackendException::FLUSH_FAILED` | Runtime | `flushFailed()` | backend flush failed |
-| 8604 | `BackendException::SERIALIZATION_FAILED` | Runtime | `notSerializable()`, `notUnserializable()` (`$warning`) | a value cannot be serialized, or a payload unserialized |
-| 8605 | `BackendException::DECOMPRESSION_FAILED` | Runtime | `notDecompressible()` (`$warning`) | marked-compressed payload is corrupt |
-| 8610 | `ConnectionException::CONNECTION_FAILED` | Runtime | `connectionFailed()` (`$backend`) | cannot connect to the backend |
-| 8620 | `StoreNotFoundException::STORE_NOT_REGISTERED` | Configuration, and NotFound until 6.0.0 | `storeNotRegistered()` | unknown `CacheRegistry` store |
-| 8630 | `InvalidKeyException::EMPTY_KEY` | Configuration, and Validation until 6.0.0 | `empty()` | empty key |
-| 8631 | `InvalidKeyException::RESERVED_CHARACTERS` | Configuration, and Validation until 6.0.0 | `reservedNativeCharacter()`, `reservedPsrCharacter()` (`$reserved`) | reserved character in the key |
-| 8632 | `InvalidKeyException::RESERVED_PREFIX` | Configuration, and Validation until 6.0.0 | `reservedPrefix()` (`$prefix`) | key uses TagAwareCache's internal prefix |
-| 8640 | `ConfigurationException::INVALID_OPTION` | Configuration | `emptyOption()`, `belowMinimum()`, `outsideRange()`, `notPositive()`, `notFiniteOrNegative()`, `notAFileMode()`, `staleShorterThanFresh()`, `reservedScopeCharacter()`, `directoryNotWritable()`, `registryNotResolved()`, `validateStaleWindow()` (`$option`, `$minimum`, `$maximum`) | impossible option or argument |
-| 8641 | `ConfigurationException::EXTENSION_MISSING` | Configuration | `extensionMissing()` (`$extension`) | required extension missing or disabled |
-| 8650 | `Psr16InvalidArgumentException::INVALID_KEY` | Configuration, and Validation until 6.0.0 | `fromInvalidKey()` | PSR-16 key rule violated |
-| 8651 | `Psr16CacheException::BACKEND_FAILURE` | Runtime | `fromCacheFailure()` | failure behind the PSR-16 bridge |
-| 8652 | `Psr6InvalidArgumentException::INVALID_KEY` | Configuration, and Validation until 6.0.0 | `fromInvalidKey()` | PSR-6 key rule violated |
-| 8653 | `Psr6CacheException::BACKEND_FAILURE` | Runtime | `fromCacheFailure()` | failure behind the PSR-6 bridge |
+| 8600 | `ReadFailedException` | Runtime | `fromBackend()` | backend read failed (previous kept) |
+| 8601 | `WriteFailedException` | Runtime | `fromBackend()` | backend write failed, or refused a tagged write |
+| 8602 | `DeleteFailedException` | Runtime | `fromBackend()` | backend delete failed |
+| 8603 | `FlushFailedException` | Runtime | `fromBackend()` | backend flush failed |
+| 8604 | `SerializationFailedException` | Runtime | `notSerializable()`, `notUnserializable()` (`$warning`) | a value cannot be serialized, or a payload unserialized |
+| 8605 | `DecompressionFailedException` | Runtime | `notDecompressible()` (`$warning`) | marked-compressed payload is corrupt |
+| 8610 | `ConnectionException` | Runtime | `toBackend()` (`$backend`) | cannot connect to the backend, or it refuses the database |
+| 8620 | `StoreNotFoundException` | Configuration | `notRegistered()` | unknown `CacheRegistry` store |
+| 8630 | `EmptyKeyException` | Configuration | `rejected()` | empty key |
+| 8631 | `ReservedCharacterException` | Configuration | `ofNativeSet()`, `ofPsrSet()` (`$reserved`) | reserved character in the key |
+| 8632 | `ReservedPrefixException` | Configuration | `startsWith()` (`$prefix`) | key uses TagAwareCache's internal prefix |
+| 8640 | `InvalidOptionException` | Configuration | `empty()`, `belowMinimum()`, `outsideRange()`, `notPositive()`, `notFiniteOrNegative()`, `notAFileMode()`, `staleShorterThanFresh()`, `reservedScopeCharacter()`, `directoryNotWritable()`, `registryNotResolved()`; the guard `validateStaleWindow()` (`$option`, `$minimum`, `$maximum`) | impossible option or argument |
+| 8641 | `ExtensionMissingException` | Configuration | `notLoaded()` (`$extension`) | required extension missing or disabled |
+| 8642 | `CredentialsRejectedException` | Configuration | `byBackend()` (`$backend`) | the backend rejects the configured credentials |
+| 8650 | `SimpleCacheInvalidArgumentException` | Configuration | `fromInvalidKey()` | PSR-16 key rule violated |
+| 8651 | `SimpleCacheException` | Runtime | `fromCacheFailure()` | failure behind the PSR-16 bridge |
+| 8652 | `CacheItemPoolInvalidArgumentException` | Configuration | `fromInvalidKey()` | PSR-6 key rule violated |
+| 8653 | `CacheItemPoolException` | Runtime | `fromCacheFailure()` | failure behind the PSR-6 bridge |
+
+`Core\Key\KeyValidator` (`@internal`) checks every key at the entry points and
+throws `EmptyKeyException` or `ReservedCharacterException` where it finds the
+fault.
 
 Sub-ranges: 8600–8609 backend, 8610–8619 connection, 8620–8629 lookup,
 8630–8639 keys, 8640–8649 configuration, 8650–8659 PSR boundary; 8660–8699
 reserved. Every exception implements the marker `CacheException` and the
 family of kariricode/contract that says who can fix it (Specification 4.8.1
 §8.4): an invalid key and an unknown store are misuses of the application's
-code, so `Configuration`, and keep their 5.0 family until 6.0.0 (ADR-016).
+code, so `Configuration`; 6.0.0 dropped their 5.0 families (ADR-016,
+ADR-017). Each code has its own final class with a private constructor.
 Messages state the rule or the option, never the key, the rejected value or
 the store name (E-047); the option, its bounds, the reserved set, the prefix,
 the backend and PHP's decoding warning are typed properties.

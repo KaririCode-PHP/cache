@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Configuration;
 
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 
 /**
  * Validated options of FilesystemAdapter: file and directory modes,
@@ -45,20 +45,20 @@ final readonly class FilesystemOptions
     ) {
         foreach (['directoryPermissions' => $directoryPermissions, 'filePermissions' => $filePermissions] as $option => $mode) {
             if ($mode < 0 || $mode > 0o7777) {
-                throw ConfigurationException::notAFileMode($option);
+                throw InvalidOptionException::notAFileMode($option);
             }
         }
 
         if ($shardingLevels < 0 || $shardingLevels > 8) {
-            throw ConfigurationException::outsideRange(option: 'shardingLevels', minimum: 0, maximum: 8);
+            throw InvalidOptionException::outsideRange(option: 'shardingLevels', minimum: 0, maximum: 8);
         }
 
         if ($gcProbability < 0) {
-            throw ConfigurationException::belowMinimum(option: 'gcProbability', minimum: 0);
+            throw InvalidOptionException::belowMinimum(option: 'gcProbability', minimum: 0);
         }
 
         if ($gcDivisor < 1) {
-            throw ConfigurationException::belowMinimum(option: 'gcDivisor', minimum: 1);
+            throw InvalidOptionException::belowMinimum(option: 'gcDivisor', minimum: 1);
         }
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Core\Stampede;
 
 use KaririCode\Cache\Contract\StampedePrevention;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use Random\IntervalBoundary;
 use Random\Randomizer;
 
@@ -43,7 +43,7 @@ final readonly class XFetchPrevention implements StampedePrevention
         private Randomizer $randomizer = new Randomizer(),
     ) {
         if (!is_finite($beta) || $beta <= 0.0) {
-            throw ConfigurationException::notPositive('beta');
+            throw InvalidOptionException::notPositive('beta');
         }
     }
 

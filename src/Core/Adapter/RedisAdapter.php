@@ -7,8 +7,12 @@ namespace KaririCode\Cache\Core\Adapter;
 use KaririCode\Cache\Configuration\RedisConnection;
 use KaririCode\Cache\Contract\CacheAdapter;
 use KaririCode\Cache\Core\Serialization\PayloadCodec;
-use KaririCode\Cache\Exception\BackendException;
 use KaririCode\Cache\Exception\CacheException;
+use KaririCode\Cache\Exception\ConnectionException;
+use KaririCode\Cache\Exception\DeleteFailedException;
+use KaririCode\Cache\Exception\FlushFailedException;
+use KaririCode\Cache\Exception\ReadFailedException;
+use KaririCode\Cache\Exception\WriteFailedException;
 use KaririCode\Cache\ValueObject\AdapterStats;
 
 /**
@@ -65,7 +69,7 @@ final class RedisAdapter implements CacheAdapter
         try {
             $data = $this->redis->get($this->prefix . $key);
         } catch (\RedisException $e) {
-            throw BackendException::readFailed($e);
+            throw ReadFailedException::fromBackend($e);
         }
 
         if (!is_string($data)) {
@@ -91,7 +95,7 @@ final class RedisAdapter implements CacheAdapter
                 ? $this->redis->set($this->prefix . $key, $payload)
                 : $this->redis->setex(key: $this->prefix . $key, expire: $ttl, value: $payload);
         } catch (\RedisException $e) {
-            throw BackendException::writeFailed($e);
+            throw WriteFailedException::fromBackend($e);
         }
 
         ++$this->writes;
@@ -105,7 +109,7 @@ final class RedisAdapter implements CacheAdapter
         try {
             $deleted = $this->redis->del($this->prefix . $key);
         } catch (\RedisException $e) {
-            throw BackendException::deleteFailed($e);
+            throw DeleteFailedException::fromBackend($e);
         }
 
         if (is_int($deleted)) {
@@ -123,7 +127,7 @@ final class RedisAdapter implements CacheAdapter
         try {
             $count = $this->redis->exists($this->prefix . $key);
         } catch (\RedisException $e) {
-            throw BackendException::readFailed($e);
+            throw ReadFailedException::fromBackend($e);
         }
 
         return is_int($count) ? $count > 0 : true === $count;
@@ -149,7 +153,7 @@ final class RedisAdapter implements CacheAdapter
 
             return true;
         } catch (\RedisException $e) {
-            throw BackendException::flushFailed($e);
+            throw FlushFailedException::fromBackend($e);
         }
     }
 
@@ -163,7 +167,7 @@ final class RedisAdapter implements CacheAdapter
         try {
             $values = $this->redis->mget(array_map(fn(string $key): string => $this->prefix . $key, $keys));
         } catch (\RedisException $e) {
-            throw BackendException::readFailed($e);
+            throw ReadFailedException::fromBackend($e);
         }
 
         $values = is_array($values) ? array_values($values) : [];
@@ -206,7 +210,7 @@ final class RedisAdapter implements CacheAdapter
 
             $results = $pipeline->exec();
         } catch (\RedisException $e) {
-            throw BackendException::writeFailed($e);
+            throw WriteFailedException::fromBackend($e);
         }
 
         $this->writes += count($values);
@@ -224,7 +228,7 @@ final class RedisAdapter implements CacheAdapter
         try {
             $deleted = $this->redis->del(array_map(fn(string $key): string => $this->prefix . $key, $keys));
         } catch (\RedisException $e) {
-            throw BackendException::deleteFailed($e);
+            throw DeleteFailedException::fromBackend($e);
         }
 
         if (is_int($deleted)) {
@@ -247,7 +251,7 @@ final class RedisAdapter implements CacheAdapter
             $size = $this->redis->dbSize();
             $memory = $this->redis->info('memory');
         } catch (\RedisException $e) {
-            throw BackendException::readFailed($e);
+            throw ReadFailedException::fromBackend($e);
         }
 
         $used = is_array($memory) ? ($memory['used_memory'] ?? 0) : 0;
