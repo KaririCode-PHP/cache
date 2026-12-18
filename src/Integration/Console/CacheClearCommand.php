@@ -69,13 +69,13 @@ final class CacheClearCommand implements Command
         try {
             $cleared = $store !== '' ? $this->registry->store($store)->clear() : $this->registry->clearAll();
         } catch (ExceptionInterface $e) {
-            $output->writeln('<error>✗ ' . AnsiFormatter::escape($e->getMessage()) . '</error>');
+            $output->writeln('<e>✗ ' . AnsiFormatter::escape($e->getMessage()) . '</e>');
 
             return ExitCode::Failure;
         }
 
         if (!$cleared) {
-            $output->writeln('<error>✗ A store could not clear its entries; see its backend.</error>');
+            $output->writeln('<e>✗ A store could not clear its entries; see its backend.</e>');
 
             return ExitCode::Failure;
         }
