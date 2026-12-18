@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 final class RegistryClearAllTest extends TestCase
 {
     #[Test]
-    public function AFailedStoreIsReportedAndTheOthersAreStillCleared(): void
+    public function aFailedStoreIsReportedAndTheOthersAreStillCleared(): void
     {
         foreach ([true, false] as $failingFirst) {
             $flaky = new FlakyAdapter();

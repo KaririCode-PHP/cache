@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Core\Eviction;
 
 use KaririCode\Cache\Contract\EvictionPolicy;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use KaririCode\Cache\ValueObject\EvictionResult;
 
 /**
@@ -46,7 +46,7 @@ final class FifoPolicy implements EvictionPolicy
         public readonly int $capacity = 10_000,
     ) {
         if ($capacity < 0) {
-            throw ConfigurationException::belowMinimum(option: 'capacity', minimum: 0);
+            throw InvalidOptionException::belowMinimum(option: 'capacity', minimum: 0);
         }
     }
 

@@ -20,7 +20,7 @@ use Psr\Clock\ClockInterface;
  * ARFA 1.3 P4 (Protocol Agnosticism): PSR types stay in Bridge/.
  * Spec V4: Entity (external contract).
  *
- * Preconditions: obtained from Psr6Bridge::getItem().
+ * Preconditions: obtained from CacheItemPool::getItem().
  * Thread-safety: mutable by the PSR-6 contract; confine to one request.
  *
  * Side effects: none; the pool persists it.
@@ -34,7 +34,7 @@ use Psr\Clock\ClockInterface;
  *
  * @api
  */
-final class Psr6CacheItem implements CacheItemInterface
+final class CacheItem implements CacheItemInterface
 {
     private mixed $value;
 
@@ -104,7 +104,7 @@ final class Psr6CacheItem implements CacheItemInterface
     /**
      * Seconds left at $now; zero or less means expired, null means no expiry.
      *
-     * @internal Used by Psr6Bridge.
+     * @internal Used by CacheItemPool.
      */
     public function resolveTtl(\DateTimeImmutable $now): ?int
     {

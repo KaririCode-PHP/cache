@@ -11,7 +11,7 @@ use KaririCode\Cache\Core\Eviction\LruPolicy;
 use KaririCode\Cache\Core\Eviction\NullEvictionPolicy;
 use KaririCode\Cache\Core\Eviction\SievePolicy;
 use KaririCode\Cache\Enum\EvictionStrategy;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -67,8 +67,8 @@ final class EvictionStrategyTest extends TestCase
     #[Test]
     public function negativeCapacityIsRejected(EvictionStrategy $strategy, string $class): void
     {
-        $this->expectException(ConfigurationException::class);
-        $this->expectExceptionCode(ConfigurationException::INVALID_OPTION);
+        $this->expectException(InvalidOptionException::class);
+        $this->expectExceptionCode(InvalidOptionException::CODE);
 
         new $class(-1);
     }

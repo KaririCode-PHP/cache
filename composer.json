@@ -100,7 +100,7 @@
             "error-code-range": "8600–8699"
         },
         "branch-alias": {
-            "dev-main": "5.x-dev"
+            "dev-main": "6.x-dev"
         }
     },
     "support": {

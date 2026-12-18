@@ -8,9 +8,9 @@ use KaririCode\Cache\Configuration\FilesystemOptions;
 use KaririCode\Cache\Contract\CacheAdapter;
 use KaririCode\Cache\Core\Clock\SystemClock;
 use KaririCode\Cache\Core\Serialization\PayloadCodec;
-use KaririCode\Cache\Exception\BackendException;
 use KaririCode\Cache\Exception\CacheException;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
+use KaririCode\Cache\Exception\WriteFailedException;
 use KaririCode\Cache\ValueObject\AdapterStats;
 use Psr\Clock\ClockInterface;
 
@@ -63,7 +63,7 @@ final class FilesystemAdapter implements CacheAdapter
         private readonly ClockInterface $clock = new SystemClock(),
     ) {
         if ('' === $directory) {
-            throw ConfigurationException::emptyOption('directory');
+            throw InvalidOptionException::empty('directory');
         }
 
         if (!is_dir($directory)) {
@@ -72,7 +72,7 @@ final class FilesystemAdapter implements CacheAdapter
         }
 
         if (!is_dir($directory) || !is_writable($directory)) {
-            throw ConfigurationException::directoryNotWritable();
+            throw InvalidOptionException::directoryNotWritable();
         }
     }
 
@@ -120,7 +120,7 @@ final class FilesystemAdapter implements CacheAdapter
         $temporary = $path . '.' . bin2hex(random_bytes(6)) . '.tmp';
 
         if (false === self::quietly(static fn(): int|false => file_put_contents($temporary, $data, LOCK_EX))) {
-            throw BackendException::writeFailed();
+            throw WriteFailedException::fromBackend();
         }
 
         $permissions = $this->options->filePermissions;
@@ -129,7 +129,7 @@ final class FilesystemAdapter implements CacheAdapter
         if (!self::quietly(static fn(): bool => rename($temporary, $path))) {
             self::quietly(static fn(): bool => unlink($temporary));
 
-            throw BackendException::writeFailed();
+            throw WriteFailedException::fromBackend();
         }
 
         ++$this->writes;
@@ -368,7 +368,7 @@ final class FilesystemAdapter implements CacheAdapter
         self::quietly(static fn(): bool => mkdir($directory, $permissions, true));
 
         if (!is_dir($directory)) {
-            throw BackendException::writeFailed();
+            throw WriteFailedException::fromBackend();
         }
     }
 

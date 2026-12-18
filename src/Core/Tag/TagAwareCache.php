@@ -9,10 +9,13 @@ use KaririCode\Cache\Contract\CacheAdapter;
 use KaririCode\Cache\Contract\StampedePrevention;
 use KaririCode\Cache\Contract\TagAwareCache as TagAwareCacheContract;
 use KaririCode\Cache\Core\Clock\SystemClock;
+use KaririCode\Cache\Core\Key\KeyValidator;
 use KaririCode\Cache\Core\Scope\ScopedCache;
 use KaririCode\Cache\Core\Stampede\XFetchPrevention;
-use KaririCode\Cache\Exception\ConfigurationException;
-use KaririCode\Cache\Exception\InvalidKeyException;
+use KaririCode\Cache\Exception\DeleteFailedException;
+use KaririCode\Cache\Exception\InvalidOptionException;
+use KaririCode\Cache\Exception\ReservedPrefixException;
+use KaririCode\Cache\Exception\WriteFailedException;
 use KaririCode\Cache\ValueObject\TaggedEntry;
 use Psr\Clock\ClockInterface;
 use Random\Randomizer;
@@ -60,19 +63,22 @@ final readonly class TagAwareCache implements TagAwareCacheContract
 
     // ── Tagging ──────────────────────────────────────────────────────────
 
-    /**
-     * @deprecated 5.1.0 Returns void in 6.0.0: a name that reads as a setter does not answer (Specification 4.8.1 §18, E-089); a write the backend refuses then throws BackendException::writeFailed() (ADR-016).
-     */
     #[\Override]
-    public function setTagged(string $key, mixed $value, array $tags, ?int $ttl = null): bool
+    public function setTagged(string $key, mixed $value, array $tags, ?int $ttl = null): void
     {
         $this->validateKey($key);
 
         if (null !== $ttl && $ttl <= 0) {
-            return $this->delete($key);
+            if (!$this->adapter->remove($key)) {
+                throw DeleteFailedException::fromBackend();
+            }
+
+            return;
         }
 
-        return $this->adapter->write(key: $key, value: new TaggedEntry($value, $this->currentVersions($tags)), ttl: $ttl);
+        if (!$this->adapter->write(key: $key, value: new TaggedEntry($value, $this->currentVersions($tags)), ttl: $ttl)) {
+            throw WriteFailedException::fromBackend();
+        }
     }
 
     #[\Override]
@@ -81,7 +87,7 @@ final readonly class TagAwareCache implements TagAwareCacheContract
         $success = true;
 
         foreach ($tags as $tag) {
-            InvalidKeyException::validate($tag);
+            KeyValidator::check($tag);
             $success = $this->adapter->write(self::TAG_PREFIX . $tag, $this->newVersion()) && $success;
         }
 
@@ -211,7 +217,7 @@ final readonly class TagAwareCache implements TagAwareCacheContract
     public function rememberStale(string $key, callable $factory, int $freshTtl, int $staleTtl): mixed
     {
         $this->validateKey($key);
-        ConfigurationException::validateStaleWindow($freshTtl, $staleTtl);
+        InvalidOptionException::validateStaleWindow($freshTtl, $staleTtl);
 
         $stored = $this->adapter->read($key);
 
@@ -235,10 +241,10 @@ final readonly class TagAwareCache implements TagAwareCacheContract
 
     private function validateKey(string $key): void
     {
-        InvalidKeyException::validate($key);
+        KeyValidator::check($key);
 
         if (str_starts_with($key, self::TAG_PREFIX)) {
-            throw InvalidKeyException::reservedPrefix(self::TAG_PREFIX);
+            throw ReservedPrefixException::startsWith(self::TAG_PREFIX);
         }
     }
 
@@ -255,7 +261,7 @@ final readonly class TagAwareCache implements TagAwareCacheContract
         $versions = [];
 
         foreach ($tags as $tag) {
-            InvalidKeyException::validate($tag);
+            KeyValidator::check($tag);
 
             $version = $this->adapter->read(self::TAG_PREFIX . $tag);
 

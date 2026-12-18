@@ -11,7 +11,7 @@ use KaririCode\Cache\Core\Eviction\SievePolicy;
 use KaririCode\Cache\Core\Stampede\LockingPrevention;
 use KaririCode\Cache\Core\Stampede\NullPrevention;
 use KaririCode\Cache\Core\Stampede\XFetchPrevention;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use KaririCode\Cache\Tests\Fixture\RecordingEventListener;
 use KaririCode\Cache\ValueObject\CacheEntry;
 use PHPUnit\Framework\Attributes\Test;
@@ -61,7 +61,7 @@ final class CacheSemanticsTest extends TestCase
     #[Test]
     public function negativeCapacityIsRejected(): void
     {
-        $this->expectException(ConfigurationException::class);
+        $this->expectException(InvalidOptionException::class);
 
         new SievePolicy(capacity: -1);
     }
@@ -125,7 +125,7 @@ final class CacheSemanticsTest extends TestCase
     }
 
     #[Test]
-    public function XFetchDecisionUsesMetadataWrittenByAnotherInstance(): void
+    public function xFetchDecisionUsesMetadataWrittenByAnotherInstance(): void
     {
         // Two Cache instances over one backend stand for two PHP workers.
         $shared = new ArrayAdapter();
@@ -166,7 +166,7 @@ final class CacheSemanticsTest extends TestCase
     {
         $cache = new Cache(new ArrayAdapter());
 
-        $this->expectException(ConfigurationException::class);
+        $this->expectException(InvalidOptionException::class);
         $cache->rememberStale('k', static fn(): int => 1, freshTtl: 60, staleTtl: 10);
     }
 

@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Contract;
 
 use KaririCode\Cache\Exception\CacheException;
-use KaririCode\Cache\Exception\InvalidKeyException;
+use KaririCode\Cache\Exception\EmptyKeyException;
+use KaririCode\Cache\Exception\InvalidOptionException;
+use KaririCode\Cache\Exception\ReservedCharacterException;
 
 /**
  * Primary cache contract: PSR-16-shaped operations plus fetch-or-compute
  * (remember), stale-while-revalidate (rememberStale) and scoping.
  *
- * Keys follow the native key rule (InvalidKeyException): non-empty, none of
- * {}()/\@; ':' is allowed. TTL semantics: null = no expiry; a TTL <= 0
+ * Keys follow the native key rule: non-empty (EmptyKeyException) and none
+ * of {}()/\@ (ReservedCharacterException); ':' is allowed. TTL semantics: null = no expiry; a TTL <= 0
  * deletes the entry, as PSR-16 requires. Implementations that persist a
  * CacheEntry envelope (Cache) distinguish a cached null from a miss;
  * implementations that store raw values (LayeredCache) cannot.
@@ -37,7 +39,8 @@ use KaririCode\Cache\Exception\InvalidKeyException;
 interface Cache
 {
     /**
-     * @throws InvalidKeyException
+     * @throws EmptyKeyException
+     * @throws ReservedCharacterException
      * @throws CacheException
      */
     public function get(string $key, mixed $default = null): mixed;
@@ -45,7 +48,8 @@ interface Cache
     /**
      * @param int|null $ttl Seconds; null = no expiry; <= 0 deletes the entry.
      *
-     * @throws InvalidKeyException
+     * @throws EmptyKeyException
+     * @throws ReservedCharacterException
      * @throws CacheException
      */
     public function set(string $key, mixed $value, ?int $ttl = null): bool;
@@ -111,7 +115,7 @@ interface Cache
      *
      * @return T
      *
-     * @throws \KaririCode\Cache\Exception\ConfigurationException when the window is invalid
+     * @throws InvalidOptionException when the window is invalid
      */
     public function rememberStale(string $key, callable $factory, int $freshTtl, int $staleTtl): mixed;
 

@@ -6,7 +6,7 @@ namespace KaririCode\Cache\Tests\Integration\Core\Adapter;
 
 use KaririCode\Cache\Configuration\FilesystemOptions;
 use KaririCode\Cache\Core\Adapter\FilesystemAdapter;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use KaririCode\Cache\Tests\Fixture\FrozenClock;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -90,7 +90,7 @@ final class FilesystemLifecycleTest extends TestCase
     }
 
     #[Test]
-    public function AZeroTtlLeavesNoFile(): void
+    public function aZeroTtlLeavesNoFile(): void
     {
         $adapter = $this->adapter();
         $adapter->write('k', 'v');
@@ -162,7 +162,7 @@ final class FilesystemLifecycleTest extends TestCase
                 try {
                     new FilesystemAdapter((string) $directory);
                     self::fail("'{$directory}' must be rejected");
-                } catch (ConfigurationException $e) {
+                } catch (InvalidOptionException $e) {
                     self::assertStringContainsString($constraint, $e->getMessage());
                 }
             }

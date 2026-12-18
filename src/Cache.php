@@ -11,11 +11,11 @@ use KaririCode\Cache\Contract\EvictionPolicy;
 use KaririCode\Cache\Contract\StampedePrevention;
 use KaririCode\Cache\Core\Clock\SystemClock;
 use KaririCode\Cache\Core\Eviction\SievePolicy;
+use KaririCode\Cache\Core\Key\KeyValidator;
 use KaririCode\Cache\Core\Scope\ScopedCache;
 use KaririCode\Cache\Core\Stampede\XFetchPrevention;
 use KaririCode\Cache\Event\NullEventListener;
-use KaririCode\Cache\Exception\ConfigurationException;
-use KaririCode\Cache\Exception\InvalidKeyException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use KaririCode\Cache\ValueObject\CacheEntry;
 use Psr\Clock\ClockInterface;
 
@@ -63,7 +63,7 @@ final readonly class Cache implements CacheContract
     #[\Override]
     public function get(string $key, mixed $default = null): mixed
     {
-        InvalidKeyException::validate($key);
+        KeyValidator::check($key);
 
         $stored = $this->adapter->read($key);
 
@@ -82,7 +82,7 @@ final readonly class Cache implements CacheContract
     #[\Override]
     public function set(string $key, mixed $value, ?int $ttl = null): bool
     {
-        InvalidKeyException::validate($key);
+        KeyValidator::check($key);
 
         if (null !== $ttl && $ttl <= 0) {
             $this->delete($key);
@@ -96,7 +96,7 @@ final readonly class Cache implements CacheContract
     #[\Override]
     public function delete(string $key): bool
     {
-        InvalidKeyException::validate($key);
+        KeyValidator::check($key);
 
         $result = $this->adapter->remove($key);
         $this->evictionPolicy->recordRemoval($key);
@@ -108,7 +108,7 @@ final readonly class Cache implements CacheContract
     #[\Override]
     public function has(string $key): bool
     {
-        InvalidKeyException::validate($key);
+        KeyValidator::check($key);
 
         return $this->adapter->exists($key);
     }
@@ -164,7 +164,7 @@ final readonly class Cache implements CacheContract
     #[\Override]
     public function remember(string $key, callable $factory, ?int $ttl = null, array $tags = []): mixed
     {
-        InvalidKeyException::validate($key);
+        KeyValidator::check($key);
 
         if (null !== $ttl && $ttl <= 0) {
             $this->delete($key);
@@ -190,8 +190,8 @@ final readonly class Cache implements CacheContract
     #[\Override]
     public function rememberStale(string $key, callable $factory, int $freshTtl, int $staleTtl): mixed
     {
-        InvalidKeyException::validate($key);
-        ConfigurationException::validateStaleWindow($freshTtl, $staleTtl);
+        KeyValidator::check($key);
+        InvalidOptionException::validateStaleWindow($freshTtl, $staleTtl);
 
         $stored = $this->adapter->read($key);
 

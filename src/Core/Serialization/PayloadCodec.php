@@ -7,7 +7,8 @@ namespace KaririCode\Cache\Core\Serialization;
 use KaririCode\Cache\Contract\Compressor;
 use KaririCode\Cache\Contract\Serializer;
 use KaririCode\Cache\Core\Compression\NullCompressor;
-use KaririCode\Cache\Exception\BackendException;
+use KaririCode\Cache\Exception\DecompressionFailedException;
+use KaririCode\Cache\Exception\SerializationFailedException;
 
 /**
  * Encodes values for backends that store strings: Serializer, then
@@ -43,7 +44,7 @@ final readonly class PayloadCodec
     ) {}
 
     /**
-     * @throws BackendException 8604 when the value cannot be serialized
+     * @throws SerializationFailedException when the value cannot be serialized
      */
     public function encode(mixed $value): string
     {
@@ -51,7 +52,8 @@ final readonly class PayloadCodec
     }
 
     /**
-     * @throws BackendException 8604/8605 when the payload is corrupt or incompatible
+     * @throws SerializationFailedException when the payload does not unserialize
+     * @throws DecompressionFailedException when the payload does not decompress
      */
     public function decode(string $payload): mixed
     {

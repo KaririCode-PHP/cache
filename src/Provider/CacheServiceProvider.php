@@ -6,9 +6,9 @@ namespace KaririCode\Cache\Provider;
 
 use KaririCode\Cache\Contract\Cache;
 use KaririCode\Cache\Core\Registry\CacheRegistry;
-use KaririCode\Cache\Exception\ConfigurationException;
-use KaririCode\Cache\Integration\Psr16Bridge;
-use KaririCode\Cache\Integration\Psr6Bridge;
+use KaririCode\Cache\Exception\InvalidOptionException;
+use KaririCode\Cache\Integration\CacheItemPool;
+use KaririCode\Cache\Integration\SimpleCache;
 use KaririCode\Contract\DI\BindableContainer;
 use KaririCode\Contract\DI\ServiceProvider;
 
@@ -55,7 +55,7 @@ final readonly class CacheServiceProvider implements ServiceProvider
         if (interface_exists(\Psr\SimpleCache\CacheInterface::class)) {
             $container->bind(
                 abstract: \Psr\SimpleCache\CacheInterface::class,
-                concrete: static fn(): Psr16Bridge => new Psr16Bridge(self::registryFrom($container)->store()),
+                concrete: static fn(): SimpleCache => new SimpleCache(self::registryFrom($container)->store()),
                 singleton: true,
             );
         }
@@ -63,7 +63,7 @@ final readonly class CacheServiceProvider implements ServiceProvider
         if (interface_exists(\Psr\Cache\CacheItemPoolInterface::class)) {
             $container->bind(
                 abstract: \Psr\Cache\CacheItemPoolInterface::class,
-                concrete: static fn(): Psr6Bridge => new Psr6Bridge(self::registryFrom($container)->store()),
+                concrete: static fn(): CacheItemPool => new CacheItemPool(self::registryFrom($container)->store()),
                 singleton: true,
             );
         }
@@ -77,7 +77,7 @@ final readonly class CacheServiceProvider implements ServiceProvider
         $registry = $container->get(CacheRegistry::class);
 
         if (!$registry instanceof CacheRegistry) {
-            throw ConfigurationException::registryNotResolved();
+            throw InvalidOptionException::registryNotResolved();
         }
 
         return $registry;

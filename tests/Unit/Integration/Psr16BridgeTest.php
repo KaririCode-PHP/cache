@@ -6,19 +6,19 @@ namespace KaririCode\Cache\Tests\Unit\Integration;
 
 use KaririCode\Cache\Cache;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
-use KaririCode\Cache\Integration\Psr16Bridge;
+use KaririCode\Cache\Integration\SimpleCache;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class Psr16BridgeTest extends TestCase
 {
-    private Psr16Bridge $bridge;
+    private SimpleCache $bridge;
     private Cache $cache;
 
     protected function setUp(): void
     {
         $this->cache = new Cache(new ArrayAdapter(maxItems: 100));
-        $this->bridge = new Psr16Bridge($this->cache);
+        $this->bridge = new SimpleCache($this->cache);
     }
 
     #[Test]

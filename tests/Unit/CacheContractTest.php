@@ -9,7 +9,7 @@ use KaririCode\Cache\Contract\Cache as CacheContract;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Layered\LayeredCache;
 use KaririCode\Cache\Core\Tag\TagAwareCache;
-use KaririCode\Cache\Exception\InvalidKeyException;
+use KaririCode\Cache\Exception\ReservedCharacterException;
 use KaririCode\Cache\Tests\Fixture\FlakyAdapter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -67,7 +67,7 @@ final class CacheContractTest extends TestCase
     #[Test]
     public function everyKeyedOperationValidatesTheKey(\Closure $factory, string $operationName, \Closure $operation): void
     {
-        $this->expectException(InvalidKeyException::class);
+        $this->expectException(ReservedCharacterException::class);
 
         $operation($factory());
     }
@@ -173,8 +173,8 @@ final class CacheContractTest extends TestCase
             try {
                 $operation();
                 self::fail('an invalid tag must be rejected');
-            } catch (InvalidKeyException $e) {
-                self::assertSame(InvalidKeyException::RESERVED_CHARACTERS, $e->getCode());
+            } catch (ReservedCharacterException $e) {
+                self::assertSame(ReservedCharacterException::CODE, $e->getCode());
             }
         }
     }

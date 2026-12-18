@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\Core\Compression;
 
 use KaririCode\Cache\Core\Compression\ZlibCompressor;
-use KaririCode\Cache\Exception\BackendException;
 use KaririCode\Cache\Exception\CacheException;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\DecompressionFailedException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -54,7 +54,7 @@ final class ZlibCompressorTest extends TestCase
     public function corruptCompressedPayloadRaisesSemanticError(): void
     {
         $this->expectException(CacheException::class);
-        $this->expectExceptionCode(BackendException::DECOMPRESSION_FAILED);
+        $this->expectExceptionCode(DecompressionFailedException::CODE);
 
         (new ZlibCompressor())->decompress("\x01garbage");
     }
@@ -66,8 +66,8 @@ final class ZlibCompressorTest extends TestCase
             try {
                 new ZlibCompressor(...$options);
                 self::fail('accepted ' . json_encode($options));
-            } catch (ConfigurationException $e) {
-                self::assertSame(ConfigurationException::INVALID_OPTION, $e->getCode());
+            } catch (InvalidOptionException $e) {
+                self::assertSame(InvalidOptionException::CODE, $e->getCode());
             }
         }
     }

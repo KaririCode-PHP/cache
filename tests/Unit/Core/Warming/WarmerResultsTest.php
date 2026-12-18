@@ -66,7 +66,7 @@ final class WarmerResultsTest extends TestCase
     }
 
     #[Test]
-    public function AFailingWarmerIsReportedAndTheOthersStillRun(): void
+    public function aFailingWarmerIsReportedAndTheOthersStillRun(): void
     {
         $failure = new \RuntimeException('boom');
         $cache = new Cache(new ArrayAdapter());

@@ -6,6 +6,8 @@ namespace KaririCode\Cache\Tests\Integration\Core\Adapter;
 
 use KaririCode\Cache\Configuration\RedisConnection;
 use KaririCode\Cache\Exception\ConnectionException;
+use KaririCode\Cache\Exception\CredentialsRejectedException;
+use KaririCode\Cache\Exception\ExtensionMissingException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -13,7 +15,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * A connection the server refuses fails at open(), including the refusals
  * phpredis reports with false: a database index the server does not have
- * must never fall back to database 0.
+ * must never fall back to database 0, and a rejected password is a
+ * configuration fault, apart from an unreachable server (ADR-017).
  */
 final class RedisConnectionTest extends TestCase
 {
@@ -28,33 +31,33 @@ final class RedisConnectionTest extends TestCase
 
         try {
             (new RedisConnection(host: $this->host, port: $this->port, timeout: 0.5))->open()->close();
-        } catch (ConnectionException) {
+        } catch (ConnectionException|ExtensionMissingException) {
             self::markTestSkipped('Redis not reachable');
         }
     }
 
     #[Group('security')]
     #[Test]
-    public function AMissingDatabaseFailsInsteadOfUsingDatabaseZero(): void
+    public function aMissingDatabaseFailsInsteadOfUsingDatabaseZero(): void
     {
         try {
             (new RedisConnection(host: $this->host, port: $this->port, database: 999))->open();
             self::fail('database 999 must be refused');
         } catch (ConnectionException $e) {
-            self::assertSame(ConnectionException::CONNECTION_FAILED, $e->getCode());
+            self::assertSame(ConnectionException::CODE, $e->getCode());
             self::assertInstanceOf(\RedisException::class, $e->getPrevious());
         }
     }
 
     #[Group('security')]
     #[Test]
-    public function ARejectedPasswordFailsTheConnection(): void
+    public function aRejectedPasswordIsAConfigurationFault(): void
     {
         try {
             (new RedisConnection(host: $this->host, port: $this->port, password: 'wrong-pw'))->open();
             self::fail('a rejected AUTH must fail the connection');
-        } catch (ConnectionException $e) {
-            self::assertSame(ConnectionException::CONNECTION_FAILED, $e->getCode());
+        } catch (CredentialsRejectedException $e) {
+            self::assertSame('redis', $e->backend);
             self::assertStringNotContainsString('wrong-pw', $e->getMessage());
         }
     }

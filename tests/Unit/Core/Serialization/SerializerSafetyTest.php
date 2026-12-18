@@ -6,8 +6,8 @@ namespace KaririCode\Cache\Tests\Unit\Core\Serialization;
 
 use KaririCode\Cache\Core\Serialization\IgbinarySerializer;
 use KaririCode\Cache\Core\Serialization\PhpSerializer;
-use KaririCode\Cache\Exception\BackendException;
 use KaririCode\Cache\Exception\CacheException;
+use KaririCode\Cache\Exception\SerializationFailedException;
 use KaririCode\Cache\ValueObject\CacheEntry;
 use KaririCode\Cache\ValueObject\TaggedEntry;
 use PHPUnit\Framework\Attributes\Group;
@@ -42,7 +42,7 @@ final class SerializerSafetyTest extends TestCase
     public function malformedPayloadRaisesInsteadOfWarning(): void
     {
         $this->expectException(CacheException::class);
-        $this->expectExceptionCode(BackendException::SERIALIZATION_FAILED);
+        $this->expectExceptionCode(SerializationFailedException::CODE);
 
         (new PhpSerializer())->unserialize('this is not serialized');
     }
@@ -51,7 +51,7 @@ final class SerializerSafetyTest extends TestCase
     public function unserializableValueRaisesSerializationFailed(): void
     {
         $this->expectException(CacheException::class);
-        $this->expectExceptionCode(BackendException::SERIALIZATION_FAILED);
+        $this->expectExceptionCode(SerializationFailedException::CODE);
 
         (new PhpSerializer())->serialize(static fn(): int => 1);
     }

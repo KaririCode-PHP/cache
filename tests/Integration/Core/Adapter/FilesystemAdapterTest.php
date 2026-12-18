@@ -8,7 +8,7 @@ use KaririCode\Cache\Configuration\FilesystemOptions;
 use KaririCode\Cache\Core\Adapter\FilesystemAdapter;
 use KaririCode\Cache\Core\Compression\ZlibCompressor;
 use KaririCode\Cache\Core\Serialization\PayloadCodec;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -165,7 +165,7 @@ final class FilesystemAdapterTest extends TestCase
     #[Test]
     public function invalidOptionsFailFast(array $options): void
     {
-        $this->expectException(ConfigurationException::class);
+        $this->expectException(InvalidOptionException::class);
 
         new FilesystemAdapter($this->directory, new FilesystemOptions(...$options));
     }
@@ -173,7 +173,7 @@ final class FilesystemAdapterTest extends TestCase
     #[Test]
     public function emptyDirectoryIsRejected(): void
     {
-        $this->expectException(ConfigurationException::class);
+        $this->expectException(InvalidOptionException::class);
 
         new FilesystemAdapter('');
     }

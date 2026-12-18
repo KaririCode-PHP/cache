@@ -19,7 +19,7 @@ use KaririCode\Contract\Exception\Runtime;
  * Side effects: none.
  *
  * Example:
- *     throw ConnectionException::connectionFailed('redis', $redisException);
+ *     throw ConnectionException::toBackend('redis', $redisException);
  *
  * References: ADR-013; SPEC-001 §7, §11.
  *
@@ -29,7 +29,7 @@ use KaririCode\Contract\Exception\Runtime;
  */
 final class ConnectionException extends \RuntimeException implements CacheException, Runtime
 {
-    public const int CONNECTION_FAILED = 8610;
+    public const int CODE = 8610;
 
     /**
      * @param string $backend Adapter name ("redis"), never a host or credential.
@@ -37,17 +37,14 @@ final class ConnectionException extends \RuntimeException implements CacheExcept
     /** The backend that could not be reached, such as redis. */
     public private(set) string $backend = '';
 
-    /**
-     * @deprecated 5.1.0 Private in 6.0.0: build it through its named constructors (Specification 4.8.1 §8.4; ADR-016).
-     */
-    public function __construct(string $message = '', int $code = 0, ?\Throwable $previous = null)
+    private function __construct(string $message, ?\Throwable $previous = null)
     {
-        parent::__construct(message: $message, code: $code, previous: $previous);
+        parent::__construct(message: $message, code: self::CODE, previous: $previous);
     }
 
-    public static function connectionFailed(string $backend, ?\Throwable $previous = null): self
+    public static function toBackend(string $backend, ?\Throwable $previous = null): self
     {
-        $failed = new self(message: "Could not connect to the {$backend} cache backend.", code: self::CONNECTION_FAILED, previous: $previous);
+        $failed = new self(message: "Could not connect to the {$backend} cache backend.", previous: $previous);
         $failed->backend = $backend;
 
         return $failed;

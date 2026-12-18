@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Core\Compression;
 
 use KaririCode\Cache\Contract\Compressor;
-use KaririCode\Cache\Exception\BackendException;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\DecompressionFailedException;
+use KaririCode\Cache\Exception\ExtensionMissingException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 
 /**
  * gzip compressor with a size threshold.
@@ -48,15 +49,15 @@ final readonly class ZlibCompressor implements Compressor
         private int $level = -1,
     ) {
         if (!function_exists('gzencode')) {
-            throw ConfigurationException::extensionMissing('zlib');
+            throw ExtensionMissingException::notLoaded('zlib');
         }
 
         if ($threshold < 0) {
-            throw ConfigurationException::belowMinimum(option: 'threshold', minimum: 0);
+            throw InvalidOptionException::belowMinimum(option: 'threshold', minimum: 0);
         }
 
         if ($level < -1 || $level > 9) {
-            throw ConfigurationException::outsideRange(option: 'level', minimum: -1, maximum: 9);
+            throw InvalidOptionException::outsideRange(option: 'level', minimum: -1, maximum: 9);
         }
     }
 
@@ -112,7 +113,7 @@ final readonly class ZlibCompressor implements Compressor
         }
 
         if (false === $result) {
-            throw BackendException::notDecompressible($warning);
+            throw DecompressionFailedException::notDecompressible($warning);
         }
 
         return $result;

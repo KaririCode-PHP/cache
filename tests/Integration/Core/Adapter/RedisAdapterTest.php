@@ -10,9 +10,12 @@ use KaririCode\Cache\Core\Adapter\RedisAdapter;
 use KaririCode\Cache\Core\Compression\ZlibCompressor;
 use KaririCode\Cache\Core\Serialization\PayloadCodec;
 use KaririCode\Cache\Core\Serialization\PhpSerializer;
-use KaririCode\Cache\Exception\BackendException;
 use KaririCode\Cache\Exception\CacheException;
 use KaririCode\Cache\Exception\ConnectionException;
+use KaririCode\Cache\Exception\DeleteFailedException;
+use KaririCode\Cache\Exception\FlushFailedException;
+use KaririCode\Cache\Exception\ReadFailedException;
+use KaririCode\Cache\Exception\WriteFailedException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -161,7 +164,7 @@ final class RedisAdapterTest extends TestCase
             $adapter->read('k');
             self::fail('a read timeout must surface as CacheException');
         } catch (CacheException $e) {
-            self::assertSame(BackendException::READ_FAILED, $e->getCode());
+            self::assertSame(ReadFailedException::CODE, $e->getCode());
             self::assertInstanceOf(\RedisException::class, $e->getPrevious());
         } finally {
             usleep(350_000);
@@ -174,14 +177,14 @@ final class RedisAdapterTest extends TestCase
      */
     public static function operationsUnderAnUnresponsiveServer(): iterable
     {
-        yield 'write' => [static fn(RedisAdapter $a): mixed => $a->write('k', 'v', 60), BackendException::WRITE_FAILED];
-        yield 'remove' => [static fn(RedisAdapter $a): mixed => $a->remove('k'), BackendException::DELETE_FAILED];
-        yield 'exists' => [static fn(RedisAdapter $a): mixed => $a->exists('k'), BackendException::READ_FAILED];
-        yield 'flush' => [static fn(RedisAdapter $a): mixed => $a->flush(), BackendException::FLUSH_FAILED];
-        yield 'readMultiple' => [static fn(RedisAdapter $a): mixed => $a->readMultiple(['a', 'b']), BackendException::READ_FAILED];
-        yield 'writeMultiple' => [static fn(RedisAdapter $a): mixed => $a->writeMultiple(['a' => 1], 60), BackendException::WRITE_FAILED];
-        yield 'removeMultiple' => [static fn(RedisAdapter $a): mixed => $a->removeMultiple(['a']), BackendException::DELETE_FAILED];
-        yield 'stats' => [static fn(RedisAdapter $a): mixed => $a->stats(), BackendException::READ_FAILED];
+        yield 'write' => [static fn(RedisAdapter $a): mixed => $a->write('k', 'v', 60), WriteFailedException::CODE];
+        yield 'remove' => [static fn(RedisAdapter $a): mixed => $a->remove('k'), DeleteFailedException::CODE];
+        yield 'exists' => [static fn(RedisAdapter $a): mixed => $a->exists('k'), ReadFailedException::CODE];
+        yield 'flush' => [static fn(RedisAdapter $a): mixed => $a->flush(), FlushFailedException::CODE];
+        yield 'readMultiple' => [static fn(RedisAdapter $a): mixed => $a->readMultiple(['a', 'b']), ReadFailedException::CODE];
+        yield 'writeMultiple' => [static fn(RedisAdapter $a): mixed => $a->writeMultiple(['a' => 1], 60), WriteFailedException::CODE];
+        yield 'removeMultiple' => [static fn(RedisAdapter $a): mixed => $a->removeMultiple(['a']), DeleteFailedException::CODE];
+        yield 'stats' => [static fn(RedisAdapter $a): mixed => $a->stats(), ReadFailedException::CODE];
     }
 
     /**
@@ -215,7 +218,7 @@ final class RedisAdapterTest extends TestCase
         self::assertTrue($this->adapter('t6:')->isAvailable());
 
         $this->expectException(ConnectionException::class);
-        $this->expectExceptionCode(ConnectionException::CONNECTION_FAILED);
+        $this->expectExceptionCode(ConnectionException::CODE);
         new RedisAdapter(new RedisConnection(port: 1, timeout: 0.2));
     }
 

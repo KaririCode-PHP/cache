@@ -6,10 +6,12 @@ namespace KaririCode\Cache\Integration;
 
 use KaririCode\Cache\Contract\Cache;
 use KaririCode\Cache\Core\Clock\SystemClock;
+use KaririCode\Cache\Core\Key\KeyValidator;
 use KaririCode\Cache\Exception\CacheException;
-use KaririCode\Cache\Exception\InvalidKeyException;
-use KaririCode\Cache\Integration\Exception\Psr6CacheException;
-use KaririCode\Cache\Integration\Exception\Psr6InvalidArgumentException;
+use KaririCode\Cache\Exception\EmptyKeyException;
+use KaririCode\Cache\Exception\ReservedCharacterException;
+use KaririCode\Cache\Integration\Exception\CacheItemPoolException;
+use KaririCode\Cache\Integration\Exception\CacheItemPoolInvalidArgumentException;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Clock\ClockInterface;
@@ -32,7 +34,7 @@ use Psr\Clock\ClockInterface;
  * Side effects: writes through the wrapped cache; commits pending deferred items on destruction.
  *
  * Example:
- *     $pool = new Psr6Bridge($cache); $pool->save($pool->getItem('report')->set($report)->expiresAfter(600));
+ *     $pool = new CacheItemPool($cache); $pool->save($pool->getItem('report')->set($report)->expiresAfter(600));
  *
  * References: ADR-011; SPEC-001 §2.3.
  *
@@ -40,7 +42,7 @@ use Psr\Clock\ClockInterface;
  *
  * @api
  */
-final class Psr6Bridge implements CacheItemPoolInterface
+final class CacheItemPool implements CacheItemPoolInterface
 {
     /** @var array<string, CacheItemInterface> */
     private array $deferred = [];
@@ -65,14 +67,14 @@ final class Psr6Bridge implements CacheItemPoolInterface
         $deferred = $this->deferred[$key] ?? null;
 
         if (null !== $deferred && !$this->isExpired($deferred)) {
-            return new Psr6CacheItem(key: $key, value: $deferred->get(), isHit: true, clock: $this->clock);
+            return new CacheItem(key: $key, value: $deferred->get(), isHit: true, clock: $this->clock);
         }
 
         return $this->guard(function () use ($key): CacheItemInterface {
             $value = $this->cache->get($key);
             $isHit = null !== $value || $this->cache->has($key);
 
-            return new Psr6CacheItem(key: $key, value: $value, isHit: $isHit, clock: $this->clock);
+            return new CacheItem(key: $key, value: $value, isHit: $isHit, clock: $this->clock);
         });
     }
 
@@ -145,7 +147,7 @@ final class Psr6Bridge implements CacheItemPoolInterface
         $key = $item->getKey();
         $this->validate($key);
 
-        $ttl = $item instanceof Psr6CacheItem ? $item->resolveTtl($this->clock->now()) : null;
+        $ttl = $item instanceof CacheItem ? $item->resolveTtl($this->clock->now()) : null;
 
         return $this->guard(fn(): bool => $this->cache->set(key: $key, value: $item->get(), ttl: $ttl));
     }
@@ -178,9 +180,9 @@ final class Psr6Bridge implements CacheItemPoolInterface
     private function validate(string $key): void
     {
         try {
-            InvalidKeyException::validate($key, psrStrict: true);
-        } catch (InvalidKeyException $e) {
-            throw Psr6InvalidArgumentException::fromInvalidKey($e);
+            KeyValidator::check($key, psrStrict: true);
+        } catch (EmptyKeyException|ReservedCharacterException $e) {
+            throw CacheItemPoolInvalidArgumentException::fromInvalidKey($e);
         }
     }
 
@@ -195,7 +197,7 @@ final class Psr6Bridge implements CacheItemPoolInterface
 
         foreach ($keys as $key) {
             if (!is_string($key) && !is_int($key)) {
-                throw Psr6InvalidArgumentException::fromInvalidKey(InvalidKeyException::empty());
+                throw CacheItemPoolInvalidArgumentException::fromInvalidKey(EmptyKeyException::rejected());
             }
 
             $key = (string) $key;
@@ -218,13 +220,13 @@ final class Psr6Bridge implements CacheItemPoolInterface
         try {
             return $operation();
         } catch (CacheException $e) {
-            throw Psr6CacheException::fromCacheFailure($e);
+            throw CacheItemPoolException::fromCacheFailure($e);
         }
     }
 
     private function isExpired(CacheItemInterface $item): bool
     {
-        if (!$item instanceof Psr6CacheItem) {
+        if (!$item instanceof CacheItem) {
             return false;
         }
 

@@ -6,9 +6,9 @@ namespace KaririCode\Cache\Tests\Unit\Integration;
 
 use KaririCode\Cache\Cache;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
-use KaririCode\Cache\Integration\Psr16Bridge;
-use KaririCode\Cache\Integration\Psr6Bridge;
-use KaririCode\Cache\Integration\Psr6CacheItem;
+use KaririCode\Cache\Integration\CacheItem;
+use KaririCode\Cache\Integration\CacheItemPool;
+use KaririCode\Cache\Integration\SimpleCache;
 use KaririCode\Cache\Tests\Fixture\FlakyAdapter;
 use KaririCode\Cache\Tests\Fixture\FrozenClock;
 use KaririCode\Cache\Tests\Fixture\TtlRecordingAdapter;
@@ -25,21 +25,21 @@ use PHPUnit\Framework\TestCase;
 final class BridgeContractTest extends TestCase
 {
     /**
-     * @return iterable<string, array{\Closure(Psr16Bridge): mixed}>
+     * @return iterable<string, array{\Closure(SimpleCache): mixed}>
      */
     public static function psr16Operations(): iterable
     {
-        yield 'get' => [static fn(Psr16Bridge $b): mixed => $b->get('a:b')];
-        yield 'set' => [static fn(Psr16Bridge $b): mixed => $b->set('a:b', 1)];
-        yield 'delete' => [static fn(Psr16Bridge $b): mixed => $b->delete('a:b')];
-        yield 'has' => [static fn(Psr16Bridge $b): mixed => $b->has('a:b')];
-        yield 'getMultiple' => [static fn(Psr16Bridge $b): mixed => [...$b->getMultiple(['ok', 'a:b'])]];
-        yield 'setMultiple' => [static fn(Psr16Bridge $b): mixed => $b->setMultiple(['ok' => 1, 'a:b' => 2])];
-        yield 'deleteMultiple' => [static fn(Psr16Bridge $b): mixed => $b->deleteMultiple(['ok', 'a:b'])];
+        yield 'get' => [static fn(SimpleCache $b): mixed => $b->get('a:b')];
+        yield 'set' => [static fn(SimpleCache $b): mixed => $b->set('a:b', 1)];
+        yield 'delete' => [static fn(SimpleCache $b): mixed => $b->delete('a:b')];
+        yield 'has' => [static fn(SimpleCache $b): mixed => $b->has('a:b')];
+        yield 'getMultiple' => [static fn(SimpleCache $b): mixed => [...$b->getMultiple(['ok', 'a:b'])]];
+        yield 'setMultiple' => [static fn(SimpleCache $b): mixed => $b->setMultiple(['ok' => 1, 'a:b' => 2])];
+        yield 'deleteMultiple' => [static fn(SimpleCache $b): mixed => $b->deleteMultiple(['ok', 'a:b'])];
     }
 
     /**
-     * @param \Closure(Psr16Bridge): mixed $operation
+     * @param \Closure(SimpleCache): mixed $operation
      */
     #[DataProvider('psr16Operations')]
     #[Group('security')]
@@ -48,14 +48,14 @@ final class BridgeContractTest extends TestCase
     {
         $this->expectException(\Psr\SimpleCache\InvalidArgumentException::class);
 
-        $operation(new Psr16Bridge(new Cache(new ArrayAdapter())));
+        $operation(new SimpleCache(new Cache(new ArrayAdapter())));
     }
 
     #[Test]
     public function psr16ConvertsADateIntervalToSeconds(): void
     {
         $adapter = new TtlRecordingAdapter();
-        $bridge = new Psr16Bridge(new Cache($adapter), clock: new FrozenClock());
+        $bridge = new SimpleCache(new Cache($adapter), clock: new FrozenClock());
 
         $bridge->set('k', 1, new \DateInterval('PT90S'));
 
@@ -63,20 +63,20 @@ final class BridgeContractTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{\Closure(Psr6Bridge): mixed}>
+     * @return iterable<string, array{\Closure(CacheItemPool): mixed}>
      */
     public static function psr6Operations(): iterable
     {
-        yield 'getItem' => [static fn(Psr6Bridge $p): mixed => $p->getItem('a:b')];
-        yield 'getItems' => [static fn(Psr6Bridge $p): mixed => [...$p->getItems(['ok', 'a:b'])]];
-        yield 'hasItem' => [static fn(Psr6Bridge $p): mixed => $p->hasItem('a:b')];
-        yield 'deleteItem' => [static fn(Psr6Bridge $p): mixed => $p->deleteItem('a:b')];
-        yield 'deleteItems' => [static fn(Psr6Bridge $p): mixed => $p->deleteItems(['ok', 'a:b'])];
-        yield 'save' => [static fn(Psr6Bridge $p): mixed => $p->save(new Psr6CacheItem('a:b', 1))];
+        yield 'getItem' => [static fn(CacheItemPool $p): mixed => $p->getItem('a:b')];
+        yield 'getItems' => [static fn(CacheItemPool $p): mixed => [...$p->getItems(['ok', 'a:b'])]];
+        yield 'hasItem' => [static fn(CacheItemPool $p): mixed => $p->hasItem('a:b')];
+        yield 'deleteItem' => [static fn(CacheItemPool $p): mixed => $p->deleteItem('a:b')];
+        yield 'deleteItems' => [static fn(CacheItemPool $p): mixed => $p->deleteItems(['ok', 'a:b'])];
+        yield 'save' => [static fn(CacheItemPool $p): mixed => $p->save(new CacheItem('a:b', 1))];
     }
 
     /**
-     * @param \Closure(Psr6Bridge): mixed $operation
+     * @param \Closure(CacheItemPool): mixed $operation
      */
     #[DataProvider('psr6Operations')]
     #[Group('security')]
@@ -85,13 +85,13 @@ final class BridgeContractTest extends TestCase
     {
         $this->expectException(\Psr\Cache\InvalidArgumentException::class);
 
-        $operation(new Psr6Bridge(new Cache(new ArrayAdapter())));
+        $operation(new CacheItemPool(new Cache(new ArrayAdapter())));
     }
 
     #[Test]
     public function psr6CachedNullIsAHitAndAbsenceIsAMiss(): void
     {
-        $pool = new Psr6Bridge(new Cache(new ArrayAdapter()));
+        $pool = new CacheItemPool(new Cache(new ArrayAdapter()));
         $pool->save($pool->getItem('n')->set(null));
         $pool->save($pool->getItem('v')->set('value'));
 
@@ -99,14 +99,14 @@ final class BridgeContractTest extends TestCase
         self::assertNull($pool->getItem('n')->get());
         self::assertTrue($pool->getItem('v')->isHit());
         self::assertFalse($pool->getItem('missing')->isHit());
-        self::assertFalse((new Psr6CacheItem('fresh'))->isHit());
+        self::assertFalse((new CacheItem('fresh'))->isHit());
     }
 
     #[Test]
     public function deferredItemsAreHitsUntilTheyExpire(): void
     {
         $clock = new FrozenClock();
-        $pool = new Psr6Bridge(new Cache(new ArrayAdapter(clock: $clock), clock: $clock), clock: $clock);
+        $pool = new CacheItemPool(new Cache(new ArrayAdapter(clock: $clock), clock: $clock), clock: $clock);
 
         self::assertTrue($pool->saveDeferred($pool->getItem('d')->set(1)->expiresAfter(10)));
         self::assertTrue($pool->getItem('d')->isHit());
@@ -119,7 +119,7 @@ final class BridgeContractTest extends TestCase
     {
         foreach ([['fail-a', 'ok-a'], ['ok-b', 'fail-b']] as [$first, $second]) {
             $cache = new Cache(new FlakyAdapter());
-            $pool = new Psr6Bridge($cache);
+            $pool = new CacheItemPool($cache);
             $pool->saveDeferred($pool->getItem($first)->set(1));
             $pool->saveDeferred($pool->getItem($second)->set(2));
 
@@ -132,7 +132,7 @@ final class BridgeContractTest extends TestCase
     public function deferredItemsAreCommittedWhenThePoolIsDestroyed(): void
     {
         $cache = new Cache(new ArrayAdapter());
-        $pool = new Psr6Bridge($cache);
+        $pool = new CacheItemPool($cache);
         $pool->saveDeferred($pool->getItem('x')->set(1));
 
         unset($pool);

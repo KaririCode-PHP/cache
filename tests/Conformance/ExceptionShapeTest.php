@@ -33,24 +33,10 @@ final class ExceptionShapeTest extends TestCase
     private const string SOURCE = __DIR__ . '/../../src';
 
     /** Exceptions whose public constructor stays, deprecated, until the next major release (ADR-016). */
-    private const array PUBLIC_CONSTRUCTORS = [
-        \KaririCode\Cache\Exception\BackendException::class,
-        \KaririCode\Cache\Exception\ConfigurationException::class,
-        \KaririCode\Cache\Exception\ConnectionException::class,
-        \KaririCode\Cache\Exception\InvalidKeyException::class,
-        \KaririCode\Cache\Exception\StoreNotFoundException::class,
-        \KaririCode\Cache\Integration\Exception\Psr16CacheException::class,
-        \KaririCode\Cache\Integration\Exception\Psr16InvalidArgumentException::class,
-        \KaririCode\Cache\Integration\Exception\Psr6CacheException::class,
-        \KaririCode\Cache\Integration\Exception\Psr6InvalidArgumentException::class,
-    ];
+    private const array PUBLIC_CONSTRUCTORS = [];
 
     /** Exceptions that carry several codes until the next major release gives each its own class: class => codes (ADR-016). */
-    private const array SEVERAL_CODES = [
-        \KaririCode\Cache\Exception\BackendException::class => [8600, 8601, 8602, 8603, 8604, 8605],
-        \KaririCode\Cache\Exception\ConfigurationException::class => [8640, 8641],
-        \KaririCode\Cache\Exception\InvalidKeyException::class => [8630, 8631, 8632],
-    ];
+    private const array SEVERAL_CODES = [];
 
     /** Methods outside an exception that return one: adapters that map a caught failure at a boundary (§8.4). */
     private const array ADAPTERS = [];
@@ -62,14 +48,11 @@ final class ExceptionShapeTest extends TestCase
         'KaririCode\\Cache\\Core\\Layered\\LayeredCache::setMultiple' => 'PSR-16 CacheInterface::setMultiple(): bool, which the native API mirrors (ADR-011)',
         'KaririCode\\Cache\\Core\\Scope\\ScopedCache::setMultiple' => 'PSR-16 CacheInterface::setMultiple(): bool, which the native API mirrors (ADR-011)',
         'KaririCode\\Cache\\Core\\Tag\\TagAwareCache::setMultiple' => 'PSR-16 CacheInterface::setMultiple(): bool, which the native API mirrors (ADR-011)',
-        'KaririCode\\Cache\\Integration\\Psr16Bridge::setMultiple' => 'PSR-16 CacheInterface::setMultiple(): bool',
+        'KaririCode\\Cache\\Integration\\SimpleCache::setMultiple' => 'PSR-16 CacheInterface::setMultiple(): bool',
     ];
 
     /** Names that contradict their declarations, deprecated until the next major release changes them (E-089; ADR-016). */
-    private const array CONTRADICTING_NAMES = [
-        'KaririCode\\Cache\\Contract\\TagAwareCache::setTagged',
-        'KaririCode\\Cache\\Core\\Tag\\TagAwareCache::setTagged',
-    ];
+    private const array CONTRADICTING_NAMES = [];
 
     /** The parameter names that would let a caller write the text (§8.4, E-073). */
     private const string TEXT = '/\A(?:reason|rule|message|text|detail|details|requirement|description|why|hint|explanation)\z/';

@@ -6,8 +6,8 @@ namespace KaririCode\Cache\Tests\Unit\Core\Tag;
 
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Tag\TagAwareCache;
-use KaririCode\Cache\Exception\ConfigurationException;
-use KaririCode\Cache\Exception\InvalidKeyException;
+use KaririCode\Cache\Exception\InvalidOptionException;
+use KaririCode\Cache\Exception\ReservedPrefixException;
 use KaririCode\Cache\ValueObject\TaggedEntry;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -98,7 +98,7 @@ final class TagAwareCacheRegressionTest extends TestCase
     #[Test]
     public function invalidStaleWindowIsRejected(): void
     {
-        $this->expectException(ConfigurationException::class);
+        $this->expectException(InvalidOptionException::class);
 
         (new TagAwareCache(new ArrayAdapter()))->rememberStale('s', static fn(): int => 1, 10, 5);
     }
@@ -106,8 +106,8 @@ final class TagAwareCacheRegressionTest extends TestCase
     #[Test]
     public function reservedInternalPrefixIsRejected(): void
     {
-        $this->expectException(InvalidKeyException::class);
-        $this->expectExceptionCode(InvalidKeyException::RESERVED_PREFIX);
+        $this->expectException(ReservedPrefixException::class);
+        $this->expectExceptionCode(ReservedPrefixException::CODE);
 
         (new TagAwareCache(new ArrayAdapter()))->set('__tag_version:x', 1);
     }

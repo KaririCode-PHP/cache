@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Tests\Unit\Configuration;
 
 use KaririCode\Cache\Configuration\RedisConnection;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -32,8 +32,8 @@ final class RedisConnectionTest extends TestCase
     #[Test]
     public function invalidSettingsFailFast(array $settings): void
     {
-        $this->expectException(ConfigurationException::class);
-        $this->expectExceptionCode(ConfigurationException::INVALID_OPTION);
+        $this->expectException(InvalidOptionException::class);
+        $this->expectExceptionCode(InvalidOptionException::CODE);
 
         new RedisConnection(...$settings);
     }

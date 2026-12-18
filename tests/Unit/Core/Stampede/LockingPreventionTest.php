@@ -6,7 +6,7 @@ namespace KaririCode\Cache\Tests\Unit\Core\Stampede;
 
 use KaririCode\Cache\Core\Stampede\LockingPrevention;
 use KaririCode\Cache\Core\Stampede\XFetchPrevention;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -46,7 +46,7 @@ final class LockingPreventionTest extends TestCase
     #[Test]
     public function invalidLockDurationIsRejected(): void
     {
-        $this->expectException(ConfigurationException::class);
+        $this->expectException(InvalidOptionException::class);
 
         new LockingPrevention(0.0);
     }
@@ -54,7 +54,7 @@ final class LockingPreventionTest extends TestCase
     #[Test]
     public function invalidXFetchBetaIsRejected(): void
     {
-        $this->expectException(ConfigurationException::class);
+        $this->expectException(InvalidOptionException::class);
 
         new XFetchPrevention(beta: -1.0);
     }

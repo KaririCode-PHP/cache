@@ -11,13 +11,28 @@ use KaririCode\Contract\Exception\ExceptionInterface;
  * cache failure. Each concrete exception also implements exactly one
  * kariricode/contract family, which the edge maps to a response.
  *
- *   8600-8609  BackendException            Runtime        backend I/O, payload
- *   8610-8619  ConnectionException         Runtime        unreachable backend
- *   8620-8629  StoreNotFoundException      NotFound       registry lookup
- *   8630-8639  InvalidKeyException         Validation     key rules
- *   8640-8649  ConfigurationException      Configuration  options, extensions
- *   8650-8659  Bridge\Exception\*          Validation / Runtime (PSR boundary)
+ *   8600  ReadFailedException                     Runtime        backend I/O
+ *   8601  WriteFailedException                    Runtime        backend I/O
+ *   8602  DeleteFailedException                   Runtime        backend I/O
+ *   8603  FlushFailedException                    Runtime        backend I/O
+ *   8604  SerializationFailedException            Runtime        payload
+ *   8605  DecompressionFailedException            Runtime        payload
+ *   8610  ConnectionException                     Runtime        unreachable backend
+ *   8620  StoreNotFoundException                  Configuration  registry lookup
+ *   8630  EmptyKeyException                       Configuration  key rules
+ *   8631  ReservedCharacterException              Configuration  key rules
+ *   8632  ReservedPrefixException                 Configuration  key rules
+ *   8640  InvalidOptionException                  Configuration  options
+ *   8641  ExtensionMissingException               Configuration  extensions
+ *   8642  CredentialsRejectedException            Configuration  backend credentials
+ *   8650  SimpleCacheInvalidArgumentException     Configuration  PSR-16 boundary
+ *   8651  SimpleCacheException                    Runtime        PSR-16 boundary
+ *   8652  CacheItemPoolInvalidArgumentException   Configuration  PSR-6 boundary
+ *   8653  CacheItemPoolException                  Runtime        PSR-6 boundary
  *   8660-8699  reserved
+ *
+ * Each code has its own final class, whose private constructor fixes it
+ * (`CODE`); ADR-017.
  *
  * Messages never echo keys, rejected values or store names (E-047): keys
  * routinely carry personal data, and messages reach logs.

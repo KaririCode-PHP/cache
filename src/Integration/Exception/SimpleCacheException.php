@@ -24,7 +24,7 @@ use KaririCode\Contract\Exception\Runtime;
  * Side effects: none.
  *
  * Example:
- *     throw Psr16CacheException::fromCacheFailure($backendException);
+ *     throw SimpleCacheException::fromCacheFailure($backendException);
  *
  * References: ADR-011; SPEC-001 §2.3, §11.
  *
@@ -32,20 +32,17 @@ use KaririCode\Contract\Exception\Runtime;
  *
  * @api
  */
-final class Psr16CacheException extends \RuntimeException implements CacheException, Runtime, \Psr\SimpleCache\CacheException
+final class SimpleCacheException extends \RuntimeException implements CacheException, Runtime, \Psr\SimpleCache\CacheException
 {
-    public const int BACKEND_FAILURE = 8651;
+    public const int CODE = 8651;
 
-    /**
-     * @deprecated 5.1.0 Private in 6.0.0: build it through its named constructors (Specification 4.8.1 §8.4; ADR-016).
-     */
-    public function __construct(string $message = '', int $code = 0, ?\Throwable $previous = null)
+    private function __construct(string $message, ?\Throwable $previous = null)
     {
-        parent::__construct(message: $message, code: $code, previous: $previous);
+        parent::__construct(message: $message, code: self::CODE, previous: $previous);
     }
 
     public static function fromCacheFailure(CacheException $previous): self
     {
-        return new self(message: $previous->getMessage(), code: self::BACKEND_FAILURE, previous: $previous);
+        return new self(message: $previous->getMessage(), previous: $previous);
     }
 }

@@ -6,6 +6,53 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-17
+
+One final class per failure, names of the domain, and what 5.1.0 planned for
+this release (ADR-017). Codes and messages stay; a `catch` of
+`CacheException` keeps working.
+
+### Changed
+
+- **Breaking:** each code has its own final class with a private
+  constructor that fixes it in `CODE`. `BackendException` gives way to
+  `ReadFailedException`, `WriteFailedException`, `DeleteFailedException`
+  and `FlushFailedException` (`fromBackend()`), `SerializationFailedException`
+  and `DecompressionFailedException`; `InvalidKeyException` to
+  `EmptyKeyException::rejected()`, `ReservedCharacterException::ofNativeSet()`
+  and `ofPsrSet()`, and `ReservedPrefixException::startsWith()`;
+  `ConfigurationException` to `InvalidOptionException` (`emptyOption()` is
+  `empty()`) and `ExtensionMissingException::notLoaded()`.
+  `ConnectionException::connectionFailed()` is `toBackend()` and
+  `StoreNotFoundException::storeNotRegistered()` is `notRegistered()`; the
+  constants of each class are `CODE`.
+- **Breaking:** `Integration\Psr6Bridge` is `CacheItemPool`, `Psr6CacheItem`
+  is `CacheItem` and `Psr16Bridge` is `SimpleCache`; their exceptions are
+  `CacheItemPoolException`, `CacheItemPoolInvalidArgumentException`,
+  `SimpleCacheException` and `SimpleCacheInvalidArgumentException`.
+- **Breaking:** the key failures, `StoreNotFoundException` and the PSR key
+  exceptions implement `Configuration` only; 6.0.0 drops their 5.0 families
+  (ADR-016).
+- **Breaking:** `TagAwareCache::setTagged()` returns `void` and throws
+  `WriteFailedException` when the backend refuses the write
+  (`DeleteFailedException` for a TTL <= 0).
+- `InvalidKeyException::validate()` moves to `Core\Key\KeyValidator::check()`
+  (`@internal`).
+- Seven test names that started with a capital letter take the camel case of
+  §19.8.
+
+### Added
+
+- `CredentialsRejectedException` (8642, `Configuration`): `RedisConnection`
+  raises it when the server rejects the password, apart from an unreachable
+  server (`ConnectionException`).
+
+### Removed
+
+- **Breaking:** what 5.1.0 deprecated for 6.0.0: the public constructors,
+  `serializationFailed()`, `decompressionFailed()`, `reservedCharacters()` and
+  `invalidOption()`.
+
 ## [5.1.0] - 2026-12-17
 
 The package declares KaririCode Specification 4.8.1. Its failures state one

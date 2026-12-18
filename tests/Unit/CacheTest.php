@@ -8,7 +8,8 @@ use KaririCode\Cache\Cache;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Eviction\SievePolicy;
 use KaririCode\Cache\Core\Stampede\XFetchPrevention;
-use KaririCode\Cache\Exception\InvalidKeyException;
+use KaririCode\Cache\Exception\EmptyKeyException;
+use KaririCode\Cache\Exception\ReservedCharacterException;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -123,7 +124,7 @@ final class CacheTest extends TestCase
     #[Test]
     public function invalidKeyThrowsException(): void
     {
-        $this->expectException(InvalidKeyException::class);
+        $this->expectException(ReservedCharacterException::class);
 
         $this->cache->get('invalid{key}');
     }
@@ -131,7 +132,7 @@ final class CacheTest extends TestCase
     #[Test]
     public function emptyKeyThrowsException(): void
     {
-        $this->expectException(InvalidKeyException::class);
+        $this->expectException(EmptyKeyException::class);
 
         $this->cache->get('');
     }

@@ -72,7 +72,7 @@ The package follows ARFA 1.3 and the KaririCode Specification V4:
 8. Banned names (§18): no `Manager`, `Helper`, `Util` or `Factory` classes and
    no `Interface` suffix; a class that only wraps `new` is replaced by a
    constructor or a named constructor.
-9. Magic methods (§29.2): only `__construct`, plus `Psr6Bridge::__destruct`
+9. Magic methods (§29.2): only `__construct`, plus `CacheItemPool::__destruct`
    (PSR-6 requires deferred items to be persisted); no static properties.
 10. Named arguments (§30): method, static and constructor calls with three or
     more arguments name them.
@@ -152,12 +152,16 @@ This package owns 8600–8699:
 
 | Range | Exception | Family |
 |---|---|---|
-| 8600–8609 | `BackendException` — backend I/O and payload encoding (8600–8605 used) | Runtime |
-| 8610–8619 | `ConnectionException` (8610 used) | Runtime |
-| 8620–8629 | `StoreNotFoundException` (8620 used) | NotFound |
-| 8630–8639 | `InvalidKeyException` (8630–8632 used) | Validation |
-| 8640–8649 | `ConfigurationException` (8640–8641 used) | Configuration |
-| 8650–8659 | PSR bridge exceptions (8650–8653 used) | Validation, Runtime |
+| 8600–8609 | backend I/O and payload encoding: `ReadFailedException`, `WriteFailedException`, `DeleteFailedException`, `FlushFailedException`, `SerializationFailedException`, `DecompressionFailedException` (8600–8605) | Runtime |
+| 8610–8619 | `ConnectionException` (8610) | Runtime |
+| 8620–8629 | `StoreNotFoundException` (8620) | Configuration |
+| 8630–8639 | keys: `EmptyKeyException`, `ReservedCharacterException`, `ReservedPrefixException` (8630–8632) | Configuration |
+| 8640–8649 | `InvalidOptionException`, `ExtensionMissingException`, `CredentialsRejectedException` (8640–8642) | Configuration |
+| 8650–8659 | PSR bridge exceptions (8650–8653) | Configuration, Runtime |
+
+A new failure is a new final class with the next free code of its range, a
+private constructor that fixes it in `CODE`, and one named constructor per
+rule (ADR-017).
 | 8660–8699 | reserved | — |
 
 Retired: the 4.0 codes 1001–1005, 2001 and 3001–3002, and the 8400–8499

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Core\Registry;
 
 use KaririCode\Cache\Contract\Cache;
-use KaririCode\Cache\Exception\ConfigurationException;
+use KaririCode\Cache\Exception\InvalidOptionException;
 use KaririCode\Cache\Exception\StoreNotFoundException;
 
 /**
@@ -42,7 +42,7 @@ final class CacheRegistry
         private readonly string $defaultStore = 'default',
     ) {
         if ('' === $defaultStore) {
-            throw ConfigurationException::emptyOption('defaultStore');
+            throw InvalidOptionException::empty('defaultStore');
         }
     }
 
@@ -52,7 +52,7 @@ final class CacheRegistry
     public function register(string $name, Cache $cache): self
     {
         if ('' === $name) {
-            throw ConfigurationException::emptyOption('store name');
+            throw InvalidOptionException::empty('store name');
         }
 
         $this->stores[$name] = $cache;
@@ -69,7 +69,7 @@ final class CacheRegistry
     {
         $name ??= $this->defaultStore;
 
-        return $this->stores[$name] ?? throw StoreNotFoundException::storeNotRegistered();
+        return $this->stores[$name] ?? throw StoreNotFoundException::notRegistered();
     }
 
     public function has(string $name): bool
