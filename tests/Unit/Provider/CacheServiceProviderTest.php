@@ -9,6 +9,7 @@ use KaririCode\Cache\Contract\Cache as CacheContract;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Registry\CacheRegistry;
 use KaririCode\Cache\Integration\CacheItemPool;
+use KaririCode\Cache\Integration\Console\CacheClearCommand;
 use KaririCode\Cache\Integration\SimpleCache;
 use KaririCode\Cache\Provider\CacheServiceProvider;
 use KaririCode\Cache\Tests\Fixture\RecordingContainer;
@@ -37,8 +38,8 @@ final class CacheServiceProviderTest extends TestCase
 
         self::assertInstanceOf(ServiceProvider::class, $provider);
         self::assertSame(0, $built, 'register() only binds');
-        self::assertSame([CacheRegistry::class, CacheContract::class, CacheInterface::class, CacheItemPoolInterface::class], array_keys($container->bindings));
-        self::assertSame([true, true, true, true], array_column($container->bindings, 'singleton'));
+        self::assertSame([CacheRegistry::class, CacheContract::class, CacheInterface::class, CacheItemPoolInterface::class, CacheClearCommand::class], array_keys($container->bindings));
+        self::assertSame([true, true, true, true, true], array_column($container->bindings, 'singleton'));
 
         self::assertSame($default, $container->get(CacheContract::class));
         self::assertSame($container->get(CacheRegistry::class), $container->get(CacheRegistry::class));

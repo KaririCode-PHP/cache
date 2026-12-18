@@ -61,18 +61,18 @@ final readonly class CacheServiceProvider implements ServiceProvider
             );
         }
 
-        if (interface_exists(\KaririCode\Console\Contract\Command::class)) {
-            $container->bind(
-                abstract: CacheClearCommand::class,
-                concrete: static fn(): CacheClearCommand => new CacheClearCommand(self::registryFrom($container)),
-                singleton: true,
-            );
-        }
-
         if (interface_exists(\Psr\Cache\CacheItemPoolInterface::class)) {
             $container->bind(
                 abstract: \Psr\Cache\CacheItemPoolInterface::class,
                 concrete: static fn(): CacheItemPool => new CacheItemPool(self::registryFrom($container)->store()),
+                singleton: true,
+            );
+        }
+
+        if (interface_exists(\KaririCode\Console\Contract\Command::class)) {
+            $container->bind(
+                abstract: CacheClearCommand::class,
+                concrete: static fn(): CacheClearCommand => new CacheClearCommand(self::registryFrom($container)),
                 singleton: true,
             );
         }
