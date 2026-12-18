@@ -308,6 +308,20 @@ $caches->store()->get('user:42');                     // default store
 An unknown store raises `StoreNotFoundException` 8620 (family `Configuration`);
 call `has()` first when absence is expected.
 
+## From the console
+
+In an application created by `kcli new`, `kcli add cache` installs the
+package and writes `config/packages/cache.php`: one store on files under
+`var/cache`, and `cache:clear` in `bin/console`:
+
+```bash
+php bin/console cache:clear                   # every store
+php bin/console cache:clear --store=default   # one store
+```
+
+Elsewhere, `CacheServiceProvider` binds `CacheClearCommand` when
+kariricode/console is installed ([ADR-018](docs/adr/ADR-018-cache-clear-and-recipe.md)).
+
 ## Container integration
 
 ```php

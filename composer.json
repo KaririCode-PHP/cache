@@ -27,13 +27,17 @@
         "kariricode/contract": "^2.11",
         "psr/clock": "^1.0"
     },
+    "require-dev": {
+        "kariricode/console": "^6.1"
+    },
     "suggest": {
         "ext-apcu": "Required by ApcuAdapter (shared-memory cache)",
         "ext-igbinary": "Required by IgbinarySerializer (compact binary serialization)",
         "ext-redis": "Required by RedisAdapter (distributed, persistent cache)",
         "ext-zlib": "Required by ZlibCompressor",
         "psr/cache": "Required by Psr6Bridge (PSR-6 interoperability)",
-        "psr/simple-cache": "Required by Psr16Bridge (PSR-16 interoperability)"
+        "psr/simple-cache": "Required by Psr16Bridge (PSR-16 interoperability)",
+        "kariricode/console": "cache:clear, through CacheServiceProvider (^6.1)"
     },
     "autoload": {
         "psr-4": {
@@ -97,7 +101,15 @@
                 "version": "5.0",
                 "level": 1
             },
-            "error-code-range": "8600–8699"
+            "error-code-range": "8600–8699",
+            "recipe": {
+                "files": {
+                    "recipe/cache.php": "config/packages/cache.php"
+                },
+                "directories": [
+                    "var/cache"
+                ]
+            }
         },
         "branch-alias": {
             "dev-main": "6.x-dev"
