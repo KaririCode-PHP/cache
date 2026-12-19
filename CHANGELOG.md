@@ -6,6 +6,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [6.1.0] — 2026-12-18
+
 ### Added
 
 - `cache:clear`, a command of kariricode/console that clears every store or
