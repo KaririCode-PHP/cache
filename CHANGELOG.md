@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [6.1.0] — 2026-12-18
+
+### Added
+
+- `cache:clear`, a command of kariricode/console that clears every store or
+  one, bound by `CacheServiceProvider` when the console is installed, and
+  `extra.kariricode.recipe` for `kcli add cache` (ADR-018).
+
 ## [6.0.0] - 2026-12-17
 
 One final class per failure, names of the domain, and what 5.1.0 planned for

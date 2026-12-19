@@ -8,6 +8,7 @@ use KaririCode\Cache\Contract\Cache;
 use KaririCode\Cache\Core\Registry\CacheRegistry;
 use KaririCode\Cache\Exception\InvalidOptionException;
 use KaririCode\Cache\Integration\CacheItemPool;
+use KaririCode\Cache\Integration\Console\CacheClearCommand;
 use KaririCode\Cache\Integration\SimpleCache;
 use KaririCode\Contract\DI\BindableContainer;
 use KaririCode\Contract\DI\ServiceProvider;
@@ -64,6 +65,14 @@ final readonly class CacheServiceProvider implements ServiceProvider
             $container->bind(
                 abstract: \Psr\Cache\CacheItemPoolInterface::class,
                 concrete: static fn(): CacheItemPool => new CacheItemPool(self::registryFrom($container)->store()),
+                singleton: true,
+            );
+        }
+
+        if (interface_exists(\KaririCode\Console\Contract\Command::class)) {
+            $container->bind(
+                abstract: CacheClearCommand::class,
+                concrete: static fn(): CacheClearCommand => new CacheClearCommand(self::registryFrom($container)),
                 singleton: true,
             );
         }
