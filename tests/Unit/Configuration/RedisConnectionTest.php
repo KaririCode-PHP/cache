@@ -49,4 +49,17 @@ final class RedisConnectionTest extends TestCase
         self::assertSame(2.0, $connection->timeout);
         self::assertFalse((new \ReflectionProperty($connection, 'password'))->isPublic(), 'the password is never exposed');
     }
+
+    #[Test]
+    public function aDumpMasksThePassword(): void
+    {
+        $dump = print_r(new RedisConnection(host: 'cache.internal', port: 6380, database: 3, password: 's3cret', timeout: 1.5, readTimeout: 2.5), true);
+
+        self::assertStringNotContainsString('s3cret', $dump);
+        self::assertSame(
+            ['host' => 'cache.internal', 'port' => 6380, 'database' => 3, 'password' => '********', 'timeout' => 1.5, 'readTimeout' => 2.5],
+            (new RedisConnection(host: 'cache.internal', port: 6380, database: 3, password: 's3cret', timeout: 1.5, readTimeout: 2.5))->__debugInfo(),
+        );
+        self::assertNull((new RedisConnection())->__debugInfo()['password']);
+    }
 }
