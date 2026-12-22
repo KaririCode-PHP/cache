@@ -6,10 +6,19 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [6.1.2] — 2026-12-22
+
 ### Security
 
 - `var_dump()` and `print_r()` of a `RedisConnection` mask the password.
   Before, they showed it, although the property is private.
+
+## [6.1.1] — 2026-12-19
+
+### Changed
+
+- SECURITY.md says how to report a vulnerability and which versions are
+  supported. The code is that of 6.1.0.
 
 ## [6.1.0] — 2026-12-18
 
