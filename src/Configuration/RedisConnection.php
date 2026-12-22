@@ -69,6 +69,19 @@ final readonly class RedisConnection
         }
     }
 
+    /** @return array<string, mixed> what var_dump() and print_r() show: every setting, the password masked */
+    public function __debugInfo(): array
+    {
+        return [
+            'host' => $this->host,
+            'port' => $this->port,
+            'database' => $this->database,
+            'password' => $this->password === null ? null : '********',
+            'timeout' => $this->timeout,
+            'readTimeout' => $this->readTimeout,
+        ];
+    }
+
     /**
      * Connect, authenticate, select the database and enable SCAN_RETRY.
      *

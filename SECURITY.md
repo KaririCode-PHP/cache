@@ -87,7 +87,7 @@ and what stays with the application. Requirement texts:
 | Cache poisoning by another tenant or application sharing the backend | per-tenant prefixes (`withScope()`, adapter prefixes); `flush()` limited to the adapter's own prefix or files | a shared backend without authentication cannot be defended by the library |
 | Key injection into backend commands or paths | keys validated (8630–8632); filesystem paths use a hash of the key; Redis keys are sent as arguments, never interpolated | — |
 | Destructive clear of foreign data | `FilesystemAdapter::flush()` deletes only files it named; Redis `flush()` scans its prefix | Redis `flush()` without a prefix is `FLUSHDB` (documented) |
-| Credential exposure | password private in `RedisConnection`, `#[\SensitiveParameter]` | `var_dump()` of the object still shows private properties |
+| Credential exposure | password private in `RedisConnection`, `#[\SensitiveParameter]`, masked in `var_dump()` and `print_r()` | `var_export()` and `serialize()` still show it |
 | Denial of service by unbounded growth | policy capacity, `ArrayAdapter(maxItems)`, backend limits (ADR-010) | under PHP-FPM with a shared backend only backend limits apply |
 | Personal data in logs through exception messages | messages never echo keys, rejected values or store names (E-047); `ExceptionTest::messagesNeverEchoARejectedValue` | values a listener logs are the listener's responsibility |
 | Failure hiding (A10) | backend errors raise `ReadFailedException`, `WriteFailedException`, `DeleteFailedException`, `FlushFailedException` (8600–8603) or `ConnectionException` (8610); unreadable entries are misses, never partial values | a listener that throws aborts the cache call (ADR-007) |
