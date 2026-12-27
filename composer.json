@@ -35,8 +35,8 @@
         "ext-igbinary": "Required by IgbinarySerializer (compact binary serialization)",
         "ext-redis": "Required by RedisAdapter (distributed, persistent cache)",
         "ext-zlib": "Required by ZlibCompressor",
-        "psr/cache": "Required by Psr6Bridge (PSR-6 interoperability)",
-        "psr/simple-cache": "Required by Psr16Bridge (PSR-16 interoperability)",
+        "psr/cache": "Required by CacheItemPool (PSR-6 interoperability)",
+        "psr/simple-cache": "Required by SimpleCache (PSR-16 interoperability)",
         "kariricode/console": "cache:clear, through CacheServiceProvider (^6.1)"
     },
     "autoload": {

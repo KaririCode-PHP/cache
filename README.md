@@ -441,7 +441,7 @@ packages and are retired. The 8400–8499 block used by 4.1.0 drafts moved to
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The previous released revision's quality record is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality). The 7.0.0 candidate evidence and remaining gates are recorded in [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -501,7 +501,7 @@ kcode init         # toolchain into .kcode/
 
 APCu runs in the CLI only with `apc.enable_cli=1` in `php.ini` (CI sets it
 through setup-php). The manifest remains declared against Specification 4.8.1; the current
-engineering target is Specification 4.10.1 (§29.1), not a new admission verdict:
+engineering target is Specification 4.10.3 (§29.1), not a new admission verdict:
 
 ```bash
 composer check             # cs-check, phpstan, psalm, complexity, test, test-conformance, security
