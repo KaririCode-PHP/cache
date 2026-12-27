@@ -50,7 +50,7 @@ loop in a persistent runtime; this package offers neither, so 4.0's
 
 | Concern | Control |
 |---|---|
-| Deserialization of stored data | `PhpSerializer(allowedClasses: [...])` allowlist (package envelopes always admitted); corrupt payloads raise 8604 and become misses. The PHP manual warns that no option makes `unserialize()` safe for untrusted input: only point the cache at backends the application alone can write to. |
+| Deserialization of stored data | `PhpSerializer(allowedClasses: [...])` explicit restrictive allowlist (package envelopes always admitted and the only classes admitted by default); corrupt payloads raise 8604 and become misses. The PHP manual warns that no option makes `unserialize()` safe for untrusted input: only point the cache at backends the application alone can write to. |
 | File permissions | `FilesystemAdapter` modes validated (0–07777), atomic writes (temporary file + rename), `flush()`/`gc()` touch only files named by the adapter |
 | Secrets | Redis password marked `#[\SensitiveParameter]` |
 

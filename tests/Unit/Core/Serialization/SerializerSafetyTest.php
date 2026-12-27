@@ -41,6 +41,31 @@ final class SerializerSafetyTest extends TestCase
 
     #[Test]
     #[Group('fail-closed')]
+    public function defaultOnlyAdmitsPackageEnvelopesAndNoApplicationClasses(): void
+    {
+        $serializer = new PhpSerializer();
+        $payload = serialize(new TaggedEntry(new \ArrayObject(['protected' => 'fixture']), ['t' => 1]));
+        $decoded = $serializer->unserialize($payload);
+
+        self::assertInstanceOf(TaggedEntry::class, $decoded);
+        self::assertInstanceOf(\__PHP_Incomplete_Class::class, $decoded->value);
+        self::assertInstanceOf(\__PHP_Incomplete_Class::class, $serializer->unserialize(serialize(new \ArrayObject())));
+        self::assertSame(['id' => 42], $serializer->unserialize(serialize(['id' => 42])));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function allowEveryClassIsNoLongerAnOption(): void
+    {
+        $constructor = new \ReflectionMethod(PhpSerializer::class, '__construct');
+        self::assertSame('array', (string) $constructor->getParameters()[0]->getType());
+        self::assertSame([], $constructor->getParameters()[0]->getDefaultValue());
+        $this->expectException(\TypeError::class);
+        $constructor->getDeclaringClass()->newInstanceArgs([true]);
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
     public function malformedPayloadRaisesInsteadOfWarning(): void
     {
         $this->expectException(CacheException::class);

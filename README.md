@@ -568,3 +568,14 @@ upgrade table.
 ## License
 
 [MIT](https://github.com/KaririCode-PHP/devkit/blob/main/LICENSE) © Walmir Silva / KaririCode Framework
+
+### Native serialization class policy
+
+The default native serializer admits only the cache envelopes. Scalar and
+array values continue to round-trip unchanged. Applications that cache
+objects must supply their class list with `new PhpSerializer(allowedClasses:
+[Product::class])`. The former unrestricted `true` option is removed in
+the next major version. Existing persisted objects outside the list do not
+instantiate their original classes. Review and invalidate affected cache
+entries during migration. Backends must be writable only by the application;
+no PHP deserialization option makes untrusted serialized input safe.
