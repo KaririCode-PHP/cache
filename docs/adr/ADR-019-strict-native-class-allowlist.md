@@ -1,6 +1,6 @@
 # ADR-019: Require a Restrictive Native Serialization Class Allowlist
 
-**Status:** Proposed next-major migration; not a published contract.
+**Status:** Accepted by the maintainer on 2026-12-27 for the 7.0.0 candidate; release admission remains pending.
 
 Specification 4.10.3 §23.4 prohibits the default which admits every class
 when native deserialization is unavoidable. ADR-009 already guarantees

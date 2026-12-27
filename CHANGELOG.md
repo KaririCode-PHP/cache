@@ -6,11 +6,11 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
-### Breaking security change prepared for the next major
+### Breaking security change prepared for the 7.0.0
 
 - Native PHP deserialization defaults to a restrictive list containing
   only the package envelopes. The unrestricted boolean value is removed;
-  application classes must be explicitly listed (proposed ADR-019).
+  application classes must be explicitly listed (ADR-019).
 
 ### Security assurance
 
