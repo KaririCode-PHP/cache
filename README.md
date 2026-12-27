@@ -496,17 +496,17 @@ The toolchain is installed by [KaririCode Devkit](https://github.com/KaririCode-
 root of this repository (ADR-015):
 
 ```bash
-# kcode 1.9.0, checked against its published SHA-256
-curl -fsSLo kcode.phar https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar
-curl -fsSLo kcode.phar.sha256 https://github.com/KaririCode-PHP/devkit/releases/download/v1.9.0/kcode.phar.sha256
-sha256sum -c kcode.phar.sha256 && sudo install -m 0755 kcode.phar /usr/local/bin/kcode
+# Use the admitted DevKit 1.14.0; verify the signed tag, digest and provenance
+# as documented in its release, before installing the PHAR.
+# https://github.com/KaririCode-PHP/devkit/releases/tag/v1.14.0
 
 composer install   # runtime from composer.lock: kariricode/contract, psr/clock
 kcode init         # toolchain into .kcode/
 ```
 
 APCu runs in the CLI only with `apc.enable_cli=1` in `php.ini` (CI sets it
-through setup-php). The gate is the command set of Specification 4.8.1 §29.1:
+through setup-php). The manifest remains declared against Specification 4.8.1; the current
+engineering target is Specification 4.10.1 (§29.1), not a new admission verdict:
 
 ```bash
 composer check             # cs-check, phpstan, psalm, complexity, test, test-conformance, security

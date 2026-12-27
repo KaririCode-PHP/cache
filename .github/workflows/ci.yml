@@ -1,7 +1,7 @@
 # Spec V4.3.3 quality gate (§29.1) through KaririCode Devkit with the root
 # configs (ADR-015). Actions and the service image are pinned by commit SHA
 # and digest (§32; OWASP Top 10:2025 A03, CVE-2025-30066); kcode is pinned
-# by version and SHA-256, and devkit.lock pins the tools it installs.
+# by signed tag, admitted source, attestation bundle and SHA-256, and devkit.lock pins the tools it installs.
 name: CI
 
 on:
@@ -17,8 +17,11 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  KCODE_VERSION: 1.9.0
-  KCODE_SHA256: a60e91f4e53086d371afae19967cfca9de83092665de304c2cfe7f8d24176d4b
+  KCODE_TAG_OBJECT: d5618dc57f7afdf3ea4bc3701dbd3c6c631fadd4
+  KCODE_SOURCE_COMMIT: 8ab8b17bcc5dc1743bbe0b530f7453cef08c33a6
+  KCODE_BUNDLE_SHA256: e4e684418a8dfd8ddbbff4ec88e6ef9b8c951392970d0c93b2aa436fc434cf1e
+  KCODE_VERSION: 1.14.0
+  KCODE_SHA256: 02abb14ae870e1a0c11c337f031057e48ac8541bba5bc97f5600d2f0f260e86b
 
 jobs:
   gate:
@@ -54,11 +57,13 @@ jobs:
       - name: Install the runtime (kariricode/contract, psr/clock)
         run: composer install --no-interaction --no-progress --prefer-dist --no-scripts --no-plugins
 
-      - name: Install kcode ${{ env.KCODE_VERSION }}, checksum verified
-        run: |
-          curl --retry 3 --retry-all-errors --retry-max-time 60 --connect-timeout 10 --max-time 30 -fsSLo kcode.phar "https://github.com/KaririCode-PHP/devkit/releases/download/v${KCODE_VERSION}/kcode.phar"
-          echo "${KCODE_SHA256}  kcode.phar" | sha256sum -c -
-          sudo install -m 0755 kcode.phar /usr/local/bin/kcode
+      - name: Verify installer token confinement and fail-closed controls (synthetic)
+        run: bash tools/ci/test-install-admitted-devkit.sh
+
+      - name: Verify and install the admitted DevKit artifact
+        env:
+          KCODE_GITHUB_API_TOKEN: ${{ github.token }}
+        run: bash tools/ci/install-admitted-devkit.sh
 
       - name: Install the toolchain pinned in devkit.php
         run: kcode init

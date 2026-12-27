@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Adopt the signed and admitted DevKit 1.14.0 with the first-party E-099
+  cognitive complexity checks, preserving the function ceiling of 15 and
+  the existing class and dependency-tree settings.
+- Verify the admitted DevKit artifact, tag and attestation in CI.
+  Remove the abandoned cognitive complexity engineering dependency.
+
 ## [6.1.2] — 2026-12-22
 
 ### Security

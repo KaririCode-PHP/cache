@@ -31,7 +31,6 @@ return [
         'php-cs-fixer' => '3.95.27',
         'infection/infection' => '0.35.5',
         'phpstan/phpstan-strict-rules' => '2.1.2',
-        'tomasvotruba/cognitive-complexity' => '1.2.0',
         'psr/cache' => '3.0.0',
         'psr/simple-cache' => '3.0.0',
     ],
