@@ -94,6 +94,11 @@ and what stays with the application. Requirement texts:
 
 ## Fail-Closed Behaviour
 
+Run `kcode test --group=fail-closed` to execute the existing invalid-key,
+invalid-scope, restricted deserialization, malformed payload, corrupt entry
+and refused Redis connection tests. Integration cases require Redis and the
+matching PHP extensions; skipped controls are not admission evidence.
+
 The `security` test group (`composer security` runs it; 109 tests) pins the
 properties above:
 

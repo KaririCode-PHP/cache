@@ -6,6 +6,12 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Security assurance
+
+- Expose the existing rejection and fault-injection controls through the
+  required `fail-closed` PHPUnit group (Specification §24.2). No test
+  assertion or runtime behavior is changed.
+
 ### Changed
 
 - Adopt the signed and admitted DevKit 1.14.0 with the first-party E-099

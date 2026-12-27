@@ -31,6 +31,7 @@ final class SerializerSafetyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function classesOutsideTheAllowlistStayIncomplete(): void
     {
         $serializer = new PhpSerializer(allowedClasses: []);
@@ -39,6 +40,7 @@ final class SerializerSafetyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function malformedPayloadRaisesInsteadOfWarning(): void
     {
         $this->expectException(CacheException::class);
@@ -48,6 +50,7 @@ final class SerializerSafetyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function unserializableValueRaisesSerializationFailed(): void
     {
         $this->expectException(CacheException::class);
@@ -63,6 +66,7 @@ final class SerializerSafetyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function igbinaryRoundTripAndMalformedPayload(): void
     {
         if (!extension_loaded('igbinary')) {

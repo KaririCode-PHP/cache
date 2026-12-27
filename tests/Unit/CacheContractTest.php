@@ -65,6 +65,7 @@ final class CacheContractTest extends TestCase
     #[DataProvider('keyedOperations')]
     #[Group('security')]
     #[Test]
+    #[Group('fail-closed')]
     public function everyKeyedOperationValidatesTheKey(\Closure $factory, string $operationName, \Closure $operation): void
     {
         $this->expectException(ReservedCharacterException::class);

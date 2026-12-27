@@ -118,6 +118,7 @@ final class RedisAdapterTest extends TestCase
 
     #[Group('security')]
     #[Test]
+    #[Group('fail-closed')]
     public function undecodablePayloadIsAMissAndIsDeleted(): void
     {
         $adapter = $this->adapter('t4:');

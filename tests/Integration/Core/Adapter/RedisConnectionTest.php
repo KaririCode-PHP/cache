@@ -38,6 +38,7 @@ final class RedisConnectionTest extends TestCase
 
     #[Group('security')]
     #[Test]
+    #[Group('fail-closed')]
     public function aMissingDatabaseFailsInsteadOfUsingDatabaseZero(): void
     {
         try {
@@ -51,6 +52,7 @@ final class RedisConnectionTest extends TestCase
 
     #[Group('security')]
     #[Test]
+    #[Group('fail-closed')]
     public function aRejectedPasswordIsAConfigurationFault(): void
     {
         try {

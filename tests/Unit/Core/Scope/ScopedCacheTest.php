@@ -8,6 +8,7 @@ use KaririCode\Cache\Cache;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Exception\EmptyKeyException;
 use KaririCode\Cache\Exception\InvalidOptionException;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -54,6 +55,7 @@ final class ScopedCacheTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function invalidScopesAreRejected(): void
     {
         $cache = new Cache(new ArrayAdapter());
@@ -69,6 +71,7 @@ final class ScopedCacheTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function keysAreValidatedBeforePrefixing(): void
     {
         $this->expectException(EmptyKeyException::class);
