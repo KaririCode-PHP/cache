@@ -24,7 +24,11 @@ namespace KaririCode\Cache\ValueObject;
  * Side effects: none.
  *
  * Example:
- *     $entry = CacheEntry::withTtl($report, ttl: 600, now: microtime(true));
+ * ```php
+ * $entry = \KaririCode\Cache\ValueObject\CacheEntry::withTtl([42], ttl: 60, now: 100.0);
+ * assert(!$entry->isExpiredAt(159.0));
+ * assert($entry->isExpiredAt(161.0));
+ * ```
  *
  * References: ADR-009; SPEC-001 §6.
  *

@@ -17,7 +17,10 @@ namespace KaririCode\Cache\ValueObject;
  * Side effects: none.
  *
  * Example:
- *     $result = $policy->evict(); if ($result->success) { $adapter->remove((string) $result->evictedKey); }
+ * ```php
+ * $result = \KaririCode\Cache\ValueObject\EvictionResult::evicted("k");
+ * assert($result->success && $result->evictedKey === "k");
+ * ```
  *
  * References: SPEC-001 §10.
  *

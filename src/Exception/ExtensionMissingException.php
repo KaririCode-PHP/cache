@@ -21,7 +21,10 @@ use KaririCode\Contract\Exception\Configuration;
  * Side effects: none.
  *
  * Example:
- *     new RedisAdapter($connection) without ext-redis throws ExtensionMissingException::notLoaded('redis');
+ * ```php
+ * $error = \KaririCode\Cache\Exception\ExtensionMissingException::notLoaded("redis");
+ * assert($error->getCode() === 8641);
+ * ```
  *
  * References: ADR-013, ADR-016, ADR-017; SPEC-001 §11; Specification 4.8.1
  * §8.4.

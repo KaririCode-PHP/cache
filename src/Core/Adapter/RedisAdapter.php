@@ -36,7 +36,15 @@ use KaririCode\Cache\ValueObject\AdapterStats;
  * Side effects: network I/O; flush() runs SCAN + DEL on the prefix, FLUSHDB without one.
  *
  * Example:
- *     $adapter = new RedisAdapter(new RedisConnection(host: 'redis'), prefix: 'app:');
+ * ```php
+ * // illustrative — needs an explicitly configured, private Redis server.
+ * $connection = new \KaririCode\Cache\Configuration\RedisConnection(host: "127.0.0.1", port: (int) (getenv("CACHE_REDIS_PORT") ?: 6379));
+ * $adapter = new \KaririCode\Cache\Core\Adapter\RedisAdapter($connection, prefix: "example:");
+ * $result = $adapter->write("k", 42);
+ * assert($result);
+ * assert($adapter->read("k") === 42);
+ * $adapter->remove("k");
+ * ```
  *
  * References: ADR-005; ADR-010; SPEC-001 §7.
  *

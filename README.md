@@ -90,18 +90,15 @@ interface packages; Composer installs them from Packagist.
 ## Usage
 
 ```php
-// illustrative — needs the setup of your application
-use KaririCode\Cache\Cache;
-use KaririCode\Cache\Configuration\RedisConnection;
-use KaririCode\Cache\Core\Adapter\RedisAdapter;
-
-$cache = new Cache(new RedisAdapter(new RedisConnection(host: '127.0.0.1'), prefix: 'app:'));
-
-$cache->set('user:42', ['name' => 'Walmir'], ttl: 300);
-$user = $cache->get('user:42');                       // ['name' => 'Walmir']
-
-$report = $cache->remember('report:daily', fn (): array => buildReport(), ttl: 600);
+$cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+$cache->set("user:42", ["name" => "Walmir"], ttl: 300);
+$user = $cache->get("user:42");
+$report = $cache->remember("report:daily", fn (): array => ["total" => 42], ttl: 600);
+assert($user === ["name" => "Walmir"] && $report === ["total" => 42]);
 ```
+
+The first example uses the in-memory adapter with no infrastructure. For cross-process
+sharing, choose Redis with an explicitly configured private connection.
 
 ## Adapters
 
@@ -139,10 +136,9 @@ exp(−gap/(δ·β)) (Vattani et al., VLDB 2015), so hot keys are usually
 refreshed before they expire, without locks.
 
 ```php
-// illustrative — a fragment: it needs the imports of the full example
-use KaririCode\Cache\Core\Stampede\XFetchPrevention;
-
-$cache = new Cache($adapter, stampedePrevention: new XFetchPrevention(beta: 1.0));
+$cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter(), stampedePrevention: new \KaririCode\Cache\Core\Stampede\XFetchPrevention(beta: 1.0));
+$value = $cache->remember("report", fn () => 42, ttl: 60);
+assert($value === 42);
 ```
 
 XFetch is not single-flight: after expiry every caller recomputes until one
@@ -151,8 +147,9 @@ of them stores the new value.
 ## Stale-while-revalidate
 
 ```php
-// illustrative — $cache comes from your application or an earlier example
-$stats = $cache->rememberStale('dashboard', fn (): array => loadStats(), freshTtl: 60, staleTtl: 600);
+$cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+$stats = $cache->rememberStale("dashboard", fn (): array => ["count" => 42], freshTtl: 60, staleTtl: 600);
+assert($stats === ["count" => 42]);
 ```
 
 Fresh for 60 s, kept for 600 s. The stampede strategy decides who
@@ -165,16 +162,12 @@ response.
 ## Tags
 
 ```php
-// illustrative — needs the setup of your application
-use KaririCode\Cache\Core\Adapter\RedisAdapter;
-use KaririCode\Cache\Core\Tag\TagAwareCache;
-
-$tagged = new TagAwareCache(new RedisAdapter(prefix: 'tags:'));
-
-$tagged->setTagged('user:42:profile', $profile, ['user:42'], ttl: 3600); // a refused write throws WriteFailedException
-$orders = $tagged->remember('user:42:orders', fn (): array => loadOrders(42), ttl: 600, tags: ['user:42', 'orders']);
-
-$tagged->invalidateTags(['user:42']);                 // both entries become misses
+$tagged = new \KaririCode\Cache\Core\Tag\TagAwareCache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+$tagged->setTagged("user:42:profile", ["id" => 42], ["user:42"], ttl: 3600);
+$orders = $tagged->remember("user:42:orders", fn (): array => [7], ttl: 600, tags: ["user:42", "orders"]);
+$tagged->invalidateTags(["user:42"]);
+assert($orders === [7]);
+assert($tagged->get("user:42:profile") === null && $tagged->get("user:42:orders") === null);
 ```
 
 Each read of an entry with *n* tags costs 1 + *n* backend reads. Keys must
@@ -183,14 +176,11 @@ not start with `__tag_version:`.
 ## Multi-tier layering
 
 ```php
-// illustrative — needs the setup of your application
-use KaririCode\Cache\Core\Adapter\ApcuAdapter;
-use KaririCode\Cache\Core\Adapter\RedisAdapter;
-use KaririCode\Cache\Core\Layered\LayeredCache;
-
-$layered = (new LayeredCache())
-    ->addLayer(new ApcuAdapter(prefix: 'l1:'), ttl: 60)
-    ->addLayer(new RedisAdapter(prefix: 'l2:'), ttl: 3600);
+$layered = (new \KaririCode\Cache\Core\Layered\LayeredCache())
+    ->addLayer(new \KaririCode\Cache\Core\Adapter\ArrayAdapter(), ttl: 60)
+    ->addLayer(new \KaririCode\Cache\Core\Adapter\ArrayAdapter(), ttl: 3600);
+$layered->set("k", 42);
+assert($layered->layerCount() === 2 && $layered->get("k") === 42);
 ```
 
 Hits in a slower layer are copied to the faster ones for
@@ -200,9 +190,12 @@ to every layer.
 ## Scoping
 
 ```php
-// illustrative — $cache comes from your application or an earlier example
-$tenant = $cache->withScope('tenant:42');
-$tenant->set('settings', $settings);                  // stored as "tenant:42:settings"
+$cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+$tenant = $cache->withScope("tenant:42");
+$otherTenant = $cache->withScope("tenant:43");
+$tenant->set("settings", ["theme" => "dark"]);
+assert($tenant->get("settings") === ["theme" => "dark"]);
+assert($otherTenant->get("settings") === null);
 ```
 
 `clear()` on a scope clears the whole underlying cache. To drop one tenant,
@@ -211,13 +204,12 @@ give it its own adapter prefix.
 ## Eviction policies
 
 ```php
-// illustrative — a fragment: it needs the imports of the full example
-use KaririCode\Cache\Core\Adapter\ArrayAdapter;
-use KaririCode\Cache\Core\Eviction\LruPolicy;
-use KaririCode\Cache\Enum\EvictionStrategy;
-
-$cache = new Cache(new ArrayAdapter(maxItems: 0), new LruPolicy(capacity: 1_000));
-$fromConfig = new Cache($adapter, EvictionStrategy::Lru->createPolicy(capacity: 1_000));
+$cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter(maxItems: 0), new \KaririCode\Cache\Core\Eviction\LruPolicy(capacity: 2));
+$cache->set("first", 1);
+$cache->set("second", 2);
+$cache->get("first");
+$cache->set("third", 3);
+assert($cache->get("second") === null && $cache->get("first") === 1);
 ```
 
 SIEVE (default, capacity 10 000), LRU, LFU, FIFO or none. `capacity: 0`
@@ -236,19 +228,10 @@ access pattern before switching policies.
 ## Serialization and compression
 
 ```php
-// illustrative — needs the setup of your application
-use KaririCode\Cache\Core\Adapter\RedisAdapter;
-use KaririCode\Cache\Core\Compression\ZlibCompressor;
-use KaririCode\Cache\Core\Serialization\PayloadCodec;
-use KaririCode\Cache\Core\Serialization\PhpSerializer;
-
-$adapter = new RedisAdapter(
-    prefix: 'app:',
-    codec: new PayloadCodec(
-        serializer: new PhpSerializer(allowedClasses: [Product::class]),
-        compressor: new ZlibCompressor(threshold: 1024),
-    ),
-);
+$codec = new \KaririCode\Cache\Core\Serialization\PayloadCodec(serializer: new \KaririCode\Cache\Core\Serialization\PhpSerializer(allowedClasses: [\stdClass::class]), compressor: new \KaririCode\Cache\Core\Compression\ZlibCompressor(threshold: 1024));
+$object = (object) ["id" => 42];
+$bytes = $codec->encode($object);
+assert($codec->decode($bytes)->id === 42);
 ```
 
 `PayloadCodec` serializes, then compresses; decoding runs the reverse. The
@@ -260,20 +243,19 @@ backend that untrusted parties can write to.
 ## Observation hooks
 
 ```php
-// illustrative — a fragment: it needs the imports of the full example
-use KaririCode\Cache\Contract\CacheEventListener;
-
-final class MetricsListener implements CacheEventListener
-{
-    public function onHit(string $key): void { /* counter++ */ }
-    public function onMiss(string $key): void { /* ... */ }
-    public function onWrite(string $key, ?int $ttl): void { /* ... */ }
-    public function onDelete(string $key): void { /* ... */ }
-    public function onEviction(string $key, string $policyName): void { /* ... */ }
-    public function onStampedeRecompute(string $key, float $gapSeconds): void { /* ... */ }
-}
-
-$cache = new Cache($adapter, eventListener: new MetricsListener());
+$listener = new class implements \KaririCode\Cache\Contract\CacheEventListener {
+    public int $hits = 0;
+    public function onHit(string $key): void { ++$this->hits; }
+    public function onMiss(string $key): void {}
+    public function onWrite(string $key, ?int $ttl): void {}
+    public function onDelete(string $key): void {}
+    public function onEviction(string $key, string $policyName): void {}
+    public function onStampedeRecompute(string $key, float $gapSeconds): void {}
+};
+$cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter(), eventListener: $listener);
+$cache->set("k", 42);
+$cache->get("k");
+assert($listener->hits === 1);
 ```
 
 Hooks run synchronously and are fired by `Cache` (not yet by
@@ -282,27 +264,25 @@ Hooks run synchronously and are fired by `Cache` (not yet by
 ## Cache warming
 
 ```php
-// illustrative — $cache comes from your application or an earlier example
-use KaririCode\Cache\Core\Warming\CacheWarmerRunner;
-
-foreach ((new CacheWarmerRunner($cache, [new ProductCatalogWarmer()]))->warmAll() as $result) {
-    printf("%s: %s (%.1f ms)\n", $result->name, $result->error?->getMessage() ?? 'ok', $result->elapsedMs);
-}
+$cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+$warmer = new class implements \KaririCode\Cache\Contract\CacheWarmer {
+    public function warm(\KaririCode\Cache\Contract\Cache $cache): void { $cache->set("catalog", [42]); }
+    public function isOptional(): bool { return false; }
+    public function name(): string { return "catalog"; }
+};
+$runner = new \KaririCode\Cache\Core\Warming\CacheWarmerRunner($cache, [$warmer]);
+$results = $runner->warmAll();
+assert($results[0]->error === null && $cache->get("catalog") === [42]);
 ```
 
 ## Several stores
 
 ```php
-// illustrative — $cache comes from your application or an earlier example
-use KaririCode\Cache\Core\Adapter\RedisAdapter;
-use KaririCode\Cache\Core\Registry\CacheRegistry;
-
-$caches = (new CacheRegistry(defaultStore: 'default'))
-    ->register('default', $cache)
-    ->register('sessions', new Cache(new RedisAdapter(prefix: 'sess:')));
-
-$caches->store('sessions')->set('abc', $session, 1800);
-$caches->store()->get('user:42');                     // default store
+$cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+$sessions = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+$caches = (new \KaririCode\Cache\Core\Registry\CacheRegistry(defaultStore: "default"))->register("default", $cache)->register("sessions", $sessions);
+$caches->store("sessions")->set("abc", ["id" => 42], 1800);
+assert($caches->store()->get("abc") === null && $sessions->get("abc") === ["id" => 42]);
 ```
 
 An unknown store raises `StoreNotFoundException` 8620 (family `Configuration`);
@@ -325,14 +305,15 @@ kariricode/console is installed ([ADR-018](docs/adr/ADR-018-cache-clear-and-reci
 ## Container integration
 
 ```php
-// illustrative — $container comes from your application or an earlier example
-use KaririCode\Cache\Core\Adapter\RedisAdapter;
+// illustrative — your application supplies BindableContainer and installs psr/simple-cache.
+use KaririCode\Cache\Cache;
+use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Registry\CacheRegistry;
 use KaririCode\Cache\Provider\CacheServiceProvider;
 use Psr\SimpleCache\CacheInterface;
 
 $provider = new CacheServiceProvider(static fn (): CacheRegistry => (new CacheRegistry())
-    ->register('default', new Cache(new RedisAdapter(prefix: 'app:'))));
+    ->register('default', new Cache(new ArrayAdapter())));
 
 $provider->register($container);   // any kariricode/contract BindableContainer
 $provider->boot();
@@ -340,7 +321,9 @@ $provider->boot();
 $cache = $container->get(CacheInterface::class);   // SimpleCache over the default store
 ```
 
-`register()` binds four ids as singletons and builds nothing; the factory
+`register()` binds the registry and default native cache as singletons,
+plus optional PSR bridges and console command when their packages are
+installed. It builds nothing; the factory
 runs on the first resolution.
 
 | Id | Resolves to |
@@ -349,6 +332,7 @@ runs on the first resolution.
 | `KaririCode\Cache\Contract\Cache` | the default store |
 | `Psr\SimpleCache\CacheInterface` | `SimpleCache` over the default store (when `psr/simple-cache` is installed) |
 | `Psr\Cache\CacheItemPoolInterface` | `CacheItemPool` over the default store (when `psr/cache` is installed) |
+| `CacheClearCommand::class` | clear command (when `kariricode/console` is installed) |
 
 Other components should type against the PSR interfaces and receive the
 cache this way, instead of duck-typing a cache object.
@@ -362,17 +346,23 @@ XFetch draws, tag versions and layer TTL jitter come from
 deterministic and benchmark runs reproducible:
 
 ```php
-// illustrative — a fragment: it needs the imports of the full example
+use KaririCode\Cache\Cache;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Stampede\XFetchPrevention;
+use Psr\Clock\ClockInterface;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 
+$clock = new class implements ClockInterface {
+    public function now(): \DateTimeImmutable { return new \DateTimeImmutable('@100'); }
+};
 $cache = new Cache(
     new ArrayAdapter(clock: $clock),
     stampedePrevention: new XFetchPrevention(randomizer: new Randomizer(new Mt19937(42))),
     clock: $clock,
 );
+$cache->set('k', 42, ttl: 60);
+assert($cache->get('k') === 42);
 ```
 
 Two documented exceptions: the recompute cost δ is a duration and is
@@ -463,12 +453,17 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 ### PSR-6 / PSR-16 conformance
 
 ```php
-// illustrative — needs the SimpleCache PSR package
+// illustrative — install psr/cache and psr/simple-cache in your application.
+use KaririCode\Cache\Cache;
+use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Integration\SimpleCache;
 use KaririCode\Cache\Integration\CacheItemPool;
 
-$simpleCache = new SimpleCache($cache);               // Psr\SimpleCache\CacheInterface
-$pool = new CacheItemPool($cache);                       // Psr\Cache\CacheItemPoolInterface
+$cache = new Cache(new ArrayAdapter());
+$simpleCache = new SimpleCache($cache);
+$pool = new CacheItemPool($cache);
+$simpleCache->set("k", 42);
+assert($pool->getItem("k")->get() === 42);
 ```
 
 | Rule | Behaviour |

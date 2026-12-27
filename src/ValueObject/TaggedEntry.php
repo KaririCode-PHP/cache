@@ -21,7 +21,11 @@ namespace KaririCode\Cache\ValueObject;
  * Side effects: none.
  *
  * Example:
- *     $entry = new TaggedEntry($value, ['user:42' => $version], expiresAt: $now + 600);
+ * ```php
+ * $entry = new \KaririCode\Cache\ValueObject\TaggedEntry([42], ["user:42" => "v1"]);
+ * assert($entry->value === [42]);
+ * assert($entry->tagVersions["user:42"] === "v1");
+ * ```
  *
  * References: ADR-012.
  *

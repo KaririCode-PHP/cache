@@ -19,7 +19,10 @@ use KaririCode\Cache\Contract\StampedePrevention;
  * Side effects: none.
  *
  * Example:
- *     $cache = new Cache($adapter, stampedePrevention: new NullPrevention());
+ * ```php
+ * $policy = new \KaririCode\Cache\Core\Stampede\NullPrevention();
+ * assert(!$policy->shouldRecompute("k", 1.0, 10.0, 0.1));
+ * ```
  *
  * References: ADR-002.
  *

@@ -27,7 +27,14 @@ use KaririCode\Cache\ValueObject\AdapterStats;
  * Side effects: reads and writes the APCu segment; flush() without a prefix clears the whole segment.
  *
  * Example:
- *     $cache = new Cache(new ApcuAdapter(prefix: 'app:'));
+ * ```php
+ * // illustrative — requires APCu enabled for the CLI or web process.
+ * $adapter = new \KaririCode\Cache\Core\Adapter\ApcuAdapter(prefix: "example:");
+ * $result = $adapter->write("k", 42);
+ * assert($result);
+ * assert($adapter->read("k") === 42);
+ * $adapter->remove("k");
+ * ```
  *
  * References: ADR-010; SPEC-001 §7.
  *

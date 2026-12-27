@@ -19,7 +19,11 @@ namespace KaririCode\Cache\ValueObject;
  * Side effects: none.
  *
  * Example:
- *     $ratio = $adapter->stats()->hitRatio();
+ * ```php
+ * $stats = new \KaririCode\Cache\ValueObject\AdapterStats(hits: 3, misses: 1);
+ * assert($stats->totalRequests() === 4);
+ * assert($stats->hitRatio() === 0.75);
+ * ```
  *
  * References: ADR-007; SPEC-001 §7.
  *

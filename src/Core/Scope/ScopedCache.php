@@ -26,7 +26,14 @@ use KaririCode\Cache\Exception\ReservedCharacterException;
  * Side effects: delegates to the inner cache; clear() clears the inner cache.
  *
  * Example:
- *     $tenant = $cache->withScope('tenant:42');
+ * ```php
+ * $cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+ * $first = $cache->withScope("tenant:1");
+ * $other = $cache->withScope("tenant:2");
+ * $first->set("k", 42);
+ * assert($other->get("k") === null);
+ * assert($first->get("k") === 42);
+ * ```
  *
  * References: ADR-006.
  *

@@ -27,7 +27,11 @@ use KaririCode\Cache\Exception\InvalidOptionException;
  * Side effects: none.
  *
  * Example:
- *     $codec = new PayloadCodec(compressor: new ZlibCompressor(threshold: 2048, level: 6));
+ * ```php
+ * $compressor = new \KaririCode\Cache\Core\Compression\ZlibCompressor();
+ * $text = str_repeat("cache", 500);
+ * assert($compressor->decompress($compressor->compress($text)) === $text);
+ * ```
  *
  * References: ADR-005; SPEC-001 §7.
  *

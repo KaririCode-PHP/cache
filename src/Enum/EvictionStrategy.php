@@ -26,7 +26,10 @@ use KaririCode\Cache\Core\Eviction\SievePolicy;
  * Side effects: none.
  *
  * Example:
- *     $policy = EvictionStrategy::Lru->createPolicy(capacity: 1_000);
+ * ```php
+ * $policy = \KaririCode\Cache\Enum\EvictionStrategy::Lru->createPolicy(capacity: 2);
+ * assert($policy instanceof \KaririCode\Cache\Core\Eviction\LruPolicy);
+ * ```
  *
  * References: ADR-001.
  *

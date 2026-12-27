@@ -30,7 +30,12 @@ use KaririCode\Contract\DI\ServiceProvider;
  * container resolves one of them. boot() does nothing.
  *
  * Example:
- *     $container->register(new CacheServiceProvider(static fn (): CacheRegistry => (new CacheRegistry())->register('default', $cache)));
+ * ```php
+ * // illustrative — requires an application BindableContainer implementation.
+ * $cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+ * $provider = new \KaririCode\Cache\Provider\CacheServiceProvider(static fn (): \KaririCode\Cache\Core\Registry\CacheRegistry => (new \KaririCode\Cache\Core\Registry\CacheRegistry())->register("default", $cache));
+ * $provider->register($container);
+ * ```
  *
  * References: ADR-013; SPEC-001 §8.
  *

@@ -21,7 +21,11 @@ namespace KaririCode\Cache\Contract;
  * Side effects: none outside the strategy.
  *
  * Example:
- *     $cache = new Cache($adapter, stampedePrevention: new LockingPrevention(lockDuration: 5.0));
+ * ```php
+ * $policy = new \KaririCode\Cache\Core\Stampede\NullPrevention();
+ * assert($policy instanceof \KaririCode\Cache\Contract\StampedePrevention);
+ * assert(!$policy->shouldRecompute("k", 1.0, 10.0, 0.1));
+ * ```
  *
  * References: ADR-002; ADR-008.
  *

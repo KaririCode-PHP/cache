@@ -28,7 +28,12 @@ use Psr\Clock\ClockInterface;
  * Side effects: none outside the process; an overflow drops the oldest entry.
  *
  * Example:
- *     $cache = new Cache(new ArrayAdapter(maxItems: 1_000));
+ * ```php
+ * $adapter = new \KaririCode\Cache\Core\Adapter\ArrayAdapter();
+ * $result = $adapter->write("k", 42);
+ * assert($result);
+ * assert($adapter->read("k") === 42);
+ * ```
  *
  * References: ADR-010; SPEC-001 §7.
  *

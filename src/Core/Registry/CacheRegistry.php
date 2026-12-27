@@ -25,7 +25,12 @@ use KaririCode\Cache\Exception\StoreNotFoundException;
  * Side effects: clearAll() clears every registered store.
  *
  * Example:
- *     $registry->register('sessions', new Cache(new RedisAdapter(prefix: 'sess:')))->store('sessions')->set('abc', $s, 1800);
+ * ```php
+ * $cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+ * $registry = new \KaririCode\Cache\Core\Registry\CacheRegistry();
+ * $registry->register("default", $cache);
+ * assert($registry->store() === $cache);
+ * ```
  *
  * References: ADR-013; SPEC-001 §8.
  *

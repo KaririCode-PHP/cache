@@ -19,7 +19,10 @@ use KaririCode\Contract\Exception\Runtime;
  * Side effects: none.
  *
  * Example:
- *     throw ConnectionException::toBackend('redis', $redisException);
+ * ```php
+ * $error = \KaririCode\Cache\Exception\ConnectionException::toBackend("redis");
+ * assert($error->getCode() === 8610);
+ * ```
  *
  * References: ADR-013; SPEC-001 §7, §11.
  *

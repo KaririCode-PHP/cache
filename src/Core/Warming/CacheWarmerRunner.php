@@ -24,7 +24,17 @@ use KaririCode\Cache\ValueObject\WarmupResult;
  * Side effects: runs every warmer against the cache; failures are recorded, not thrown.
  *
  * Example:
- *     $results = (new CacheWarmerRunner($cache, [new CatalogWarmer()]))->warmAll(skipOptional: true);
+ * ```php
+ * $cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+ * $warmer = new class implements \KaririCode\Cache\Contract\CacheWarmer {
+ *     public function warm(\KaririCode\Cache\Contract\Cache $cache): void { $cache->set("catalog", [42]); }
+ *     public function isOptional(): bool { return false; }
+ *     public function name(): string { return "catalog"; }
+ * };
+ * $runner = new \KaririCode\Cache\Core\Warming\CacheWarmerRunner($cache, [$warmer]);
+ * assert($runner->warmAll()[0]->name === "catalog");
+ * assert($cache->get("catalog") === [42]);
+ * ```
  *
  * References: SPEC-001 §8.
  *

@@ -24,7 +24,11 @@ use KaririCode\Cache\Exception\SerializationFailedException;
  * Side effects: none.
  *
  * Example:
- *     $codec = new PayloadCodec(new IgbinarySerializer());
+ * ```php
+ * // illustrative — requires the optional igbinary PHP extension.
+ * $serializer = new \KaririCode\Cache\Core\Serialization\IgbinarySerializer();
+ * assert($serializer->unserialize($serializer->serialize([42])) === [42]);
+ * ```
  *
  * References: ADR-009; SPEC-001 §2.2.
  *

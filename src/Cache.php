@@ -42,7 +42,11 @@ use Psr\Clock\ClockInterface;
  * Side effects: backend reads and writes, policy bookkeeping, listener hooks and, in remember(), the factory call.
  *
  * Example:
- *     $report = (new Cache(new RedisAdapter(prefix: 'app:')))->remember('report:daily', fn () => buildReport(), 600);
+ * ```php
+ * $cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+ * $report = $cache->remember("report:daily", fn () => ["total" => 42], 600);
+ * assert($report === ["total" => 42]);
+ * ```
  *
  * References: ADR-001; ADR-002; ADR-009; ADR-010; SPEC-001 §6.
  *

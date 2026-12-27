@@ -23,7 +23,14 @@ use KaririCode\Cache\ValueObject\EvictionResult;
  * Side effects: in-memory bookkeeping only.
  *
  * Example:
- *     $cache = new Cache($adapter, new LruPolicy(capacity: 1_000));
+ * ```php
+ * $policy = new \KaririCode\Cache\Core\Eviction\LruPolicy(capacity: 2);
+ * $policy->recordInsertion("a");
+ * $policy->recordInsertion("b");
+ * assert($policy->count() === 2);
+ * $result = $policy->evict();
+ * assert($result->success);
+ * ```
  *
  * References: ADR-001; SPEC-001 §10.
  *

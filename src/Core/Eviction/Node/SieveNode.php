@@ -16,7 +16,11 @@ namespace KaririCode\Cache\Core\Eviction\Node;
  * Side effects: none.
  *
  * Example:
- *     // created by SievePolicy::recordInsertion(); not used directly
+ * ```php
+ * $node = new \KaririCode\Cache\Core\Eviction\Node\SieveNode("k");
+ * assert($node->key === "k");
+ * assert($node->next === null);
+ * ```
  *
  * References: ADR-001.
  *

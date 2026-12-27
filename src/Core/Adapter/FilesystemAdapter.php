@@ -37,7 +37,15 @@ use Psr\Clock\ClockInterface;
  * Side effects: creates, renames and deletes its own files and shard directories; GC may run during a write.
  *
  * Example:
- *     $adapter = new FilesystemAdapter('/var/cache/app', new FilesystemOptions(gcDivisor: 10_000));
+ * ```php
+ * $dir = sys_get_temp_dir() . "/cache-example-" . bin2hex(random_bytes(8));
+ * $adapter = new \KaririCode\Cache\Core\Adapter\FilesystemAdapter($dir, new \KaririCode\Cache\Configuration\FilesystemOptions(shardingLevels: 0));
+ * $result = $adapter->write("k", 42);
+ * assert($result);
+ * assert($adapter->read("k") === 42);
+ * $adapter->flush();
+ * rmdir($dir);
+ * ```
  *
  * References: ADR-010; SPEC-001 §7.
  *

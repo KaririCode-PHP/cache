@@ -28,7 +28,10 @@ use KaririCode\Cache\Exception\SerializationFailedException;
  * Side effects: none.
  *
  * Example:
- *     $codec = new PayloadCodec(new PhpSerializer([Product::class]), new ZlibCompressor(threshold: 1024));
+ * ```php
+ * $codec = new \KaririCode\Cache\Core\Serialization\PayloadCodec();
+ * assert($codec->decode($codec->encode(["id" => 42])) === ["id" => 42]);
+ * ```
  *
  * References: ADR-005; ADR-009; SPEC-001 §7.
  *

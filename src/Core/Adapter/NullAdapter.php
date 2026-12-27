@@ -21,7 +21,12 @@ use KaririCode\Cache\ValueObject\AdapterStats;
  * Side effects: none.
  *
  * Example:
- *     $cache = new Cache(new NullAdapter()); // caching disabled
+ * ```php
+ * $adapter = new \KaririCode\Cache\Core\Adapter\NullAdapter();
+ * $result = $adapter->write("k", 42);
+ * assert($result);
+ * assert($adapter->read("k") === null);
+ * ```
  *
  * References: SPEC-001 §7.
  *

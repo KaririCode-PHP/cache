@@ -25,7 +25,10 @@ use KaririCode\Contract\Exception\Configuration;
  * Side effects: none.
  *
  * Example:
- *     new LruPolicy(capacity: -1) throws InvalidOptionException::belowMinimum('capacity', 0);
+ * ```php
+ * $error = \KaririCode\Cache\Exception\InvalidOptionException::belowMinimum("capacity", 0);
+ * assert($error->getCode() === 8640);
+ * ```
  *
  * References: ADR-013, ADR-016, ADR-017; SPEC-001 §11; Specification 4.8.1
  * §8.4.

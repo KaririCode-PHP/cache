@@ -21,7 +21,13 @@ namespace KaririCode\Cache\Contract;
  * Side effects: whatever the listener emits (metrics, logs, traces).
  *
  * Example:
- *     $cache = new Cache($adapter, eventListener: new MetricsListener());
+ * ```php
+ * $listener = new \KaririCode\Cache\Event\NullEventListener();
+ * $cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter(), eventListener: $listener);
+ * assert($listener instanceof \KaririCode\Cache\Contract\CacheEventListener);
+ * $result = $cache->set("k", 42);
+ * assert($result);
+ * ```
  *
  * References: ADR-007.
  *

@@ -20,7 +20,12 @@ use KaririCode\Cache\ValueObject\EvictionResult;
  * Side effects: none.
  *
  * Example:
- *     $cache = new Cache($redisAdapter, new NullEvictionPolicy()); // Redis maxmemory bounds the data
+ * ```php
+ * $policy = new \KaririCode\Cache\Core\Eviction\NullEvictionPolicy();
+ * $policy->recordInsertion("a");
+ * $result = $policy->evict();
+ * assert(!$result->success);
+ * ```
  *
  * References: ADR-010.
  *

@@ -19,7 +19,10 @@ namespace KaririCode\Cache\ValueObject;
  * Side effects: none.
  *
  * Example:
- *     foreach ($runner->warmAll() as $result) { $log->info($result->name, ['ms' => $result->elapsedMs]); }
+ * ```php
+ * $result = new \KaririCode\Cache\ValueObject\WarmupResult("catalog", 3.0, false);
+ * assert(!$result->skipped && $result->error === null);
+ * ```
  *
  * References: SPEC-001 §8.
  *

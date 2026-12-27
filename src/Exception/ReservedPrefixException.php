@@ -23,7 +23,10 @@ use KaririCode\Contract\Exception\Configuration;
  * Side effects: none.
  *
  * Example:
- *     $tagged->get('__tag__users') throws ReservedPrefixException::startsWith('__tag__');
+ * ```php
+ * $error = \KaririCode\Cache\Exception\ReservedPrefixException::startsWith("__tag__");
+ * assert($error->getCode() === 8632);
+ * ```
  *
  * References: ADR-013, ADR-017; PSR-6 and PSR-16 (key rules); Specification
  * 4.8.1 §8.4, E-047.

@@ -24,7 +24,11 @@ use KaririCode\Contract\Exception\Runtime;
  * Side effects: none.
  *
  * Example:
- *     throw CacheItemPoolException::fromCacheFailure($backendException);
+ * ```php
+ * // illustrative — install optional psr/cache in the application (composer require psr/cache).
+ * $error = \KaririCode\Cache\Integration\Exception\CacheItemPoolException::fromCacheFailure(\KaririCode\Cache\Exception\ReadFailedException::fromBackend());
+ * assert($error->getCode() === 8653 && $error->getPrevious() !== null);
+ * ```
  *
  * References: ADR-011; SPEC-001 §2.3, §11.
  *

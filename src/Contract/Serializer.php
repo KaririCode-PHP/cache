@@ -19,7 +19,11 @@ namespace KaririCode\Cache\Contract;
  * Side effects: none.
  *
  * Example:
- *     $value = $serializer->unserialize($serializer->serialize($value));
+ * ```php
+ * $serializer = new \KaririCode\Cache\Core\Serialization\PhpSerializer();
+ * assert($serializer instanceof \KaririCode\Cache\Contract\Serializer);
+ * assert($serializer->unserialize($serializer->serialize([42])) === [42]);
+ * ```
  *
  * References: ADR-009; SPEC-001 §2.2.
  *

@@ -25,7 +25,10 @@ use KaririCode\Contract\Exception\Configuration;
  * Side effects: none.
  *
  * Example:
- *     $cache->get('') throws EmptyKeyException::rejected();
+ * ```php
+ * $error = \KaririCode\Cache\Exception\EmptyKeyException::rejected();
+ * assert($error->getCode() === 8630);
+ * ```
  *
  * References: ADR-013, ADR-017; PSR-6 and PSR-16 (key rules); Specification
  * 4.8.1 §8.4, E-047.

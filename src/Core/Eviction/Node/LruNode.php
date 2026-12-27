@@ -16,7 +16,11 @@ namespace KaririCode\Cache\Core\Eviction\Node;
  * Side effects: none.
  *
  * Example:
- *     // created by LruPolicy::recordInsertion(); not used directly
+ * ```php
+ * $node = new \KaririCode\Cache\Core\Eviction\Node\LruNode("k");
+ * assert($node->key === "k");
+ * assert($node->next === null);
+ * ```
  *
  * References: SPEC-001 §10.
  *

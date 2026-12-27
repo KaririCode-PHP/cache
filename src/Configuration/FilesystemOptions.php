@@ -23,7 +23,10 @@ use KaririCode\Cache\Exception\InvalidOptionException;
  * Side effects: none.
  *
  * Example:
- *     $options = new FilesystemOptions(shardingLevels: 3, gcDivisor: 10_000);
+ * ```php
+ * $options = new \KaririCode\Cache\Configuration\FilesystemOptions(shardingLevels: 3, gcDivisor: 10_000);
+ * assert($options->shardingLevels === 3);
+ * ```
  *
  * References: ADR-010; SPEC-001 §7.
  *

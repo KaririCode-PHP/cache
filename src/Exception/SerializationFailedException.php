@@ -27,7 +27,10 @@ use KaririCode\Contract\Exception\Runtime;
  * Side effects: none.
  *
  * Example:
- *     throw SerializationFailedException::notSerializable($exception);
+ * ```php
+ * $error = \KaririCode\Cache\Exception\SerializationFailedException::notSerializable();
+ * assert($error->getCode() === 8604);
+ * ```
  *
  * References: ADR-013, ADR-016, ADR-017; SPEC-001 §11; Specification 4.8.1
  * §8.4.

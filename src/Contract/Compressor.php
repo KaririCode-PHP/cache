@@ -19,7 +19,11 @@ namespace KaririCode\Cache\Contract;
  * Side effects: none.
  *
  * Example:
- *     $bytes = $compressor->decompress($compressor->compress($bytes));
+ * ```php
+ * $compressor = new \KaririCode\Cache\Core\Compression\NullCompressor();
+ * assert($compressor instanceof \KaririCode\Cache\Contract\Compressor);
+ * assert($compressor->decompress($compressor->compress("text")) === "text");
+ * ```
  *
  * References: ADR-005.
  *
