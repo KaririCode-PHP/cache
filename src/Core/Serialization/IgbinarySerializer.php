@@ -19,9 +19,11 @@ use KaririCode\Cache\Exception\SerializationFailedException;
  * Spec V4: stateless service; fails fast when ext-igbinary is missing.
  *
  * Preconditions: ext-igbinary; only backends the application alone writes to.
- * Thread-safety: stateless; safe to share.
+ * Thread-safety: no mutable serializer state; avoid interleaving calls
+ * whose application-owned serialization hooks suspend execution.
  *
- * Side effects: none.
+ * Side effects: igbinary may invoke application object serialization
+ * hooks; unserialize() installs an error handler for its own duration.
  *
  * Example:
  * ```php

@@ -13,10 +13,13 @@ namespace KaririCode\Cache\Contract;
  * ARFA 1.3 P4 (Protocol Agnosticism): format chosen by configuration.
  * Spec V4: contract; serialization lives in infrastructure, never on domain objects (Serialization Policy).
  *
- * Preconditions: unserialize() receives output of serialize() of the same implementation.
- * Thread-safety: implementations are stateless.
+ * Preconditions: unserialize() receives output of serialize() of the
+ * same implementation from a trusted application-controlled backend.
+ * Thread-safety: implementations are stateless; object hooks must not
+ * interleave execution where a serializer uses the process error handler.
  *
- * Side effects: none.
+ * Side effects: implementation-dependent; object serialization hooks
+ * and temporary error handlers may run.
  *
  * Example:
  * ```php

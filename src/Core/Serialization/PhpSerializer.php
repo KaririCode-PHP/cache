@@ -28,9 +28,11 @@ use KaririCode\Cache\ValueObject\TaggedEntry;
  * Spec V4: stateless service (final readonly class).
  *
  * Preconditions: payloads come from backends the application alone writes to.
- * Thread-safety: stateless; safe to share.
+ * Thread-safety: no mutable serializer state; avoid interleaving calls
+ * whose application-owned serialization hooks suspend execution.
  *
- * Side effects: unserialize() installs an error handler for its own duration.
+ * Side effects: PHP may invoke application object serialization hooks;
+ * unserialize() installs an error handler for its own duration.
  *
  * Example:
  * ```php
@@ -43,7 +45,7 @@ use KaririCode\Cache\ValueObject\TaggedEntry;
  * assert($objects->unserialize($objects->serialize($value)) == $value);
  * ```
  *
- * References: ADR-009; SPEC-001 §2.2.
+ * References: ADR-009; ADR-019; SPEC-001 §2.2.
  *
  * @see https://www.php.net/manual/en/function.unserialize.php
  *

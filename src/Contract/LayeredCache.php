@@ -17,11 +17,20 @@ namespace KaririCode\Cache\Contract;
  * Side effects: reads every layer until a hit; writes every layer.
  *
  * Example:
- *     $layered->addLayer(new ApcuAdapter('l1:'), 60)->addLayer($redisAdapter, 3600);
+ * ```php
+ * $layered = new \KaririCode\Cache\Core\Layered\LayeredCache();
+ * assert($layered instanceof \KaririCode\Cache\Contract\LayeredCache);
+ * $layered->addLayer(new \KaririCode\Cache\Core\Adapter\ArrayAdapter(), 60);
+ * $layered->addLayer(new \KaririCode\Cache\Core\Adapter\ArrayAdapter(), 3600);
+ * $layered->set("k", 42);
+ * assert($layered->layerCount() === 2 && $layered->get("k") === 42);
+ * ```
  *
  * References: SPEC-001 §8.
  *
  * @see https://en.wikipedia.org/wiki/Cache_hierarchy
+ *
+ * @api
  */
 interface LayeredCache extends Cache
 {

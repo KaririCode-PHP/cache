@@ -22,10 +22,11 @@ use KaririCode\Cache\Exception\SerializationFailedException;
  * Spec V4: stateless service (final readonly class).
  *
  * Preconditions: decode() receives a payload produced by encode() with the
- * same serializer and compressor.
- * Thread-safety: stateless; safe to share.
+ * same serializer and compressor, from a trusted application-controlled backend.
+ * Thread-safety: as safe to share as the injected serializer and compressor.
  *
- * Side effects: none.
+ * Side effects: those of the injected serializer and compressor, including
+ * serialization hooks for application objects.
  *
  * Example:
  * ```php

@@ -7,8 +7,8 @@ namespace KaririCode\Cache\Exception;
 use KaririCode\Contract\Exception\Runtime;
 
 /**
- * The backend could not be reached: connection refused, authentication or
- * database selection rejected at connect time.
+ * The backend connection failed or database selection was refused; a
+ * rejected credential is reported separately by CredentialsRejectedException.
  *
  * ARFA 1.3 P5 (Continuous Observability): code 8610.
  * Spec V4: exception, family Runtime (§8.4); semantic factory.

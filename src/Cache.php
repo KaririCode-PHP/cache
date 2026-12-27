@@ -51,6 +51,8 @@ use Psr\Clock\ClockInterface;
  * References: ADR-001; ADR-002; ADR-009; ADR-010; SPEC-001 §6.
  *
  * @see https://www.vldb.org/pvldb/vol8/p886-vattani.pdf
+ *
+ * @api
  */
 final readonly class Cache implements CacheContract
 {

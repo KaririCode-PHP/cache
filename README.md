@@ -10,6 +10,8 @@
 
 Multi-tier cache with SIEVE eviction, early recomputation, stale-while-revalidate, tags and PSR-6 and PSR-16 bridges.
 
+**Version scope:** this development branch prepares 7.0.0; 6.1.2 remains the published release until admission and signed publication. The candidate is not an admission verdict.
+
 ## Contents
 
 - [Overview](#overview)
@@ -89,13 +91,28 @@ interface packages; Composer installs them from Packagist.
 
 ## Usage
 
+After installing the package, save the following as `example.php` in the Composer project root and run
+`php example.php`. It requires no Redis server or optional extension.
+
 ```php
-$cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+<?php
+
+declare(strict_types=1);
+
+use KaririCode\Cache\Cache;
+use KaririCode\Cache\Core\Adapter\ArrayAdapter;
+
+require 'vendor/autoload.php';
+
+$cache = new Cache(new ArrayAdapter());
 $cache->set("user:42", ["name" => "Walmir"], ttl: 300);
 $user = $cache->get("user:42");
 $report = $cache->remember("report:daily", fn (): array => ["total" => 42], ttl: 600);
 assert($user === ["name" => "Walmir"] && $report === ["total" => 42]);
+echo json_encode($report, JSON_THROW_ON_ERROR), PHP_EOL;
 ```
+
+Expected output: `{"total":42}`.
 
 The first example uses the in-memory adapter with no infrastructure. For cross-process
 sharing, choose Redis with an explicitly configured private connection.
@@ -305,20 +322,24 @@ kariricode/console is installed ([ADR-018](docs/adr/ADR-018-cache-clear-and-reci
 ## Container integration
 
 ```php
-// illustrative — your application supplies BindableContainer and installs psr/simple-cache.
+// illustrative — install kariricode/dependency-injection ^5.0 and psr/simple-cache ^3.0.
 use KaririCode\Cache\Cache;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Registry\CacheRegistry;
 use KaririCode\Cache\Provider\CacheServiceProvider;
+use KaririCode\DependencyInjection\Core\Container;
 use Psr\SimpleCache\CacheInterface;
 
 $provider = new CacheServiceProvider(static fn (): CacheRegistry => (new CacheRegistry())
     ->register('default', new Cache(new ArrayAdapter())));
 
+$container = new Container();
 $provider->register($container);   // any kariricode/contract BindableContainer
 $provider->boot();
 
 $cache = $container->get(CacheInterface::class);   // SimpleCache over the default store
+$cache->set("k", 42);
+assert($cache->get("k") === 42);
 ```
 
 `register()` binds the registry and default native cache as singletons,
@@ -482,7 +503,18 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 67 public types tagged `@api` are covered: within 6.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). Message texts, performance and cache or serialized formats are not part of the promise.
+The 7.0.0 candidate documents 70 existing public types as `@api`, including the primary facade and both specialized cache contracts. Once 7.0.0 is admitted and published, releases within 7.x must preserve their public names, signatures, properties, constants and enum cases (KaririCode Specification §32.3). Message texts, performance and cache or serialized formats are not part of that promise. The breaking native serializer change is described in [ADR-019](docs/adr/ADR-019-strict-native-class-allowlist.md) and [the migration note](#native-serialization-class-policy). The internal key validator is not a public compatibility commitment.
+
+### Native serialization class policy
+
+The default native serializer admits only the cache envelopes. Scalar and
+array values continue to round-trip unchanged. Applications that cache
+objects must supply their class list with `new PhpSerializer(allowedClasses:
+[Product::class])`. The former unrestricted `true` option is removed in
+the next major version. Existing persisted objects outside the list do not
+instantiate their original classes. Review and invalidate affected cache
+entries during migration. Backends must be writable only by the application;
+no PHP deserialization option makes untrusted serialized input safe.
 
 ## Development
 
@@ -536,7 +568,8 @@ APCu, are in its quality record,
 ## Documentation
 
 - [SPEC-001: KaririCode Cache](docs/spec/SPEC-001-cache-component.md)
-- [Architecture decision records](docs/adr) (16)
+- [Architecture decision records](docs/adr) (19)
+- [QD-V4103-COMPLIANCE: 7.0.0 candidate](docs/quality/QD-V4103-COMPLIANCE.md)
 - [QD-V480-COMPLIANCE: kariricode/cache](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/cache](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433 Compliance Report — KaririCode Cache 4.1.0](docs/quality/QD-V433-COMPLIANCE.md)
@@ -557,20 +590,8 @@ Questions and bug reports go to
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). 4.1.0 contains breaking changes and an
-upgrade table.
+See [CHANGELOG.md](CHANGELOG.md) for the unreleased 7.0.0 candidate and previous release history.
 
 ## License
 
 [MIT](https://github.com/KaririCode-PHP/devkit/blob/main/LICENSE) © Walmir Silva / KaririCode Framework
-
-### Native serialization class policy
-
-The default native serializer admits only the cache envelopes. Scalar and
-array values continue to round-trip unchanged. Applications that cache
-objects must supply their class list with `new PhpSerializer(allowedClasses:
-[Product::class])`. The former unrestricted `true` option is removed in
-the next major version. Existing persisted objects outside the list do not
-instantiate their original classes. Review and invalidate affected cache
-entries during migration. Backends must be writable only by the application;
-no PHP deserialization option makes untrusted serialized input safe.

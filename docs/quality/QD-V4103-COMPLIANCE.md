@@ -5,11 +5,11 @@
 `e4fa64126ddbb27e7df2e8acda8885f8542b7c2a` (tree
 `fac28410f21f27bb5c8acf1e70395cffcb5dd680`) before this quality record was
 written. [CI run 52120118156](https://github.com/KaririCode-PHP/cache/actions/runs/52120118156)
-passed its complete PHP 8.4/Redis 7.4 job. The prior local native coverage
-run measured `1dc76d2a2aa626546af25a8945ab47381e77b34a`, whose successor
-changes documentation examples only. A repeat of coverage on the
-documented successor remains separate evidence. This record does not
-claim its own commit hash.
+passed its complete PHP 8.4/Redis 7.4 job. The local native coverage was repeated on e4fa641 and passed. Its
+documentary successor `6c0829090318310cb8d97c9a5f5700a9b4febbe1` passed
+[CI run 52122624383](https://github.com/KaririCode-PHP/cache/actions/runs/52122624383)
+and formal performance; src/tests and the coverage tooling remain
+identical to the measured revision. This record does not claim its own commit hash.
 
 **Standards:** engineering target Specification 4.10.3
 (`f59288c5ddefe818ded1db41fed4fe1a9058468b`), ARFA 1.3 level 1 and ASVS 5.0 level 1
@@ -31,13 +31,13 @@ independently checked the target 4.10.3 manifest and complexity rules.
 | Algorithmic cost | `kcode perf:audit` | zero findings outside baseline | local exit 0; CI pass | PASS |
 | Instruction counts | `kcode --no-docker perf:cachegrind` | PHP 8.4.28; 1% tolerance | get OPcache 2,900,779; get JIT 1,312,121; set OPcache 16,989,899 (all exact committed references); set JIT 14,142,587 vs 14,142,572 (+0.00010%); GC [0,0] on all lanes | PASS |
 | All suites | `kcode test` | strict failure flags; no failures | CI 427 unit, 54 conformance, 67 integration tests; Redis 7.4, APCu and filesystem; 111 security tests also passed | PASS |
-| Coverage | `kcode test --coverage --coverage-xml build/coverage/branch --path-coverage --coverage-text` | §19.5 line and branch floors | previous exact native revision 1dc76d2 with Xdebug 3.4.5/PHP 8.4.29: 1,227/1,289 lines (95.19%), 1,216/1,318 branches (92.26%), 548 tests/30,186 assertions; repeat on e4fa641 tracked separately | PENDING exact documented revision repeat |
+| Coverage | `kcode test --coverage --coverage-xml build/coverage/branch --path-coverage --coverage-text` | §19.5 line and branch floors | e4fa641 native Xdebug 3.4.5/PHP 8.4.29: 1,227/1,289 lines (95.19%), 1,216/1,318 branches (92.26%), 548 tests/30,186 assertions, Core 839/882 lines (95.12%) and 861/932 branches (92.38%) | PASS |
 | Mutation | `kcode run infection` | MSI and covered MSI ≥80% | CI 1,539 generated, 1,368 direct kills, 169 escaped, 2 timeouts; MSI/covered MSI 89.02%, mutation coverage 100% | PASS numerical threshold; residual dispositions open |
 | Conformance | `kcode test --testsuite=Conformance` | all rules pass | 54 tests passed in CI and local review | PASS |
 | Type coverage | `kcode run psalm` | errorLevel 1; no errors | CI quality pass | PASS |
 | Security | `kcode security:scan`, `kcode secret:scan` | complete owner policy and all mandatory providers | hosted G6 receipts for earlier candidate only; exact final source/policy review required | BLOCKED |
 | Specification | `kcode spec:check` | zero failed checks | DevKit 1.14.1 reports 4.10.3, pass with historical declaration warning | PASS checks, not target admission |
-| Documentation | `kcode docs:verify`, `docs:lint`, `docs:references`, `docs:examples:run` | intact documents and zero failed examples | 69 standalone examples passed; 13 optional examples exercised with actual Redis, APCu, igbinary and pinned PSR packages plus the BindableContainer integration fixture; no failed examples | PASS automated and supplemental |
+| Documentation | `kcode docs:verify`, `docs:lint`, `docs:references`, `docs:examples:run` | intact documents and zero failed examples | 69 standalone examples passed; 13 optional examples exercised with actual Redis, APCu, igbinary and pinned PSR packages plus the BindableContainer integration fixture; the independent documentation review also verifies the provider examples using released Dependency Injection 5.3.2; no failed examples | PASS automated and supplemental |
 
 The instruction lanes ran with Debian Security PHP 8.4.28-1~deb13u1
 (signed archive metadata and package hashes verified), OPcache/JIT
@@ -53,7 +53,7 @@ or threshold was removed.
 
 ## Production-readiness gates (§29.3)
 
-- G1: incomplete until final coverage, G6 and the final documentary revision's ordinary checks finish.
+- G1: incomplete until G6 and the final documentary revision's ordinary checks finish.
 - G2: runnable example repair verified, but reviewer content criteria C1–C5 remain open and unscored.
 - G3: restrictive native allowed-class contract and documentation changes reviewed in scope; independent no-P0 whole-candidate review remains open and unscored.
 - G4: PASS, ARFA and ASVS levels declared.
