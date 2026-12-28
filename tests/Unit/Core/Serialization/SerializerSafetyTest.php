@@ -142,6 +142,40 @@ final class SerializerSafetyTest extends TestCase
     }
 
     #[Test]
+    public function aDeprecationWhileAListedObjectIsRestoredIsNotAFailure(): void
+    {
+        $restored = (new PhpSerializer([WakeupRecorder::class]))->unserialize(self::objectWithADynamicProperty());
+
+        self::assertInstanceOf(WakeupRecorder::class, $restored);
+        self::assertSame(['extra' => 5], get_object_vars($restored));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function aWarningAfterADeprecationStillRefusesThePayload(): void
+    {
+        $this->expectException(CacheException::class);
+        $this->expectExceptionCode(SerializationFailedException::CODE);
+
+        (new PhpSerializer([WakeupRecorder::class]))->unserialize(self::objectWithADynamicProperty() . 'garbage');
+    }
+
+    #[Test]
+    public function igbinaryRestoresAnObjectThatRaisesADeprecation(): void
+    {
+        if (!extension_loaded('igbinary')) {
+            self::markTestSkipped('ext-igbinary not loaded');
+        }
+
+        $object = (new PhpSerializer([WakeupRecorder::class]))->unserialize(self::objectWithADynamicProperty());
+        $serializer = new IgbinarySerializer();
+        $restored = $serializer->unserialize($serializer->serialize($object));
+
+        self::assertInstanceOf(WakeupRecorder::class, $restored);
+        self::assertSame(['extra' => 5], get_object_vars($restored));
+    }
+
+    #[Test]
     public function theAllowlistIgnoresTheCaseOfAClassName(): void
     {
         /** @var list<class-string> $lowercase */
@@ -212,5 +246,13 @@ final class SerializerSafetyTest extends TestCase
 
         $this->expectException(CacheException::class);
         $serializer->unserialize('garbage');
+    }
+
+    /**
+     * PHP reports a dynamic property as deprecated and restores the object.
+     */
+    private static function objectWithADynamicProperty(): string
+    {
+        return sprintf('O:%d:"%s":1:{s:5:"extra";i:5;}', strlen(WakeupRecorder::class), WakeupRecorder::class);
     }
 }

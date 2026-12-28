@@ -20,6 +20,7 @@ use KaririCode\Cache\ValueObject\TaggedEntry;
  * back into the original class. A listed class that no longer exists is
  * refused too. Refused and malformed payloads raise
  * SerializationFailedException::notUnserializable(), without a PHP warning.
+ * A deprecation that a listed class raises is not a failure.
  *
  * Security: the PHP manual warns against unserializing untrusted input
  * even with allowed_classes. Point the cache only at backends that the
@@ -103,7 +104,9 @@ final readonly class PhpSerializer implements Serializer
     {
         $warning = null;
         set_error_handler(static function (int $severity, string $message) use (&$warning): bool {
-            $warning = $message;
+            if (0 === ($severity & (E_DEPRECATED | E_USER_DEPRECATED))) {
+                $warning = $message;
+            }
 
             return true;
         });
@@ -199,8 +202,9 @@ final readonly class PhpSerializer implements Serializer
     }
 
     /**
-     * Class names compare as unserialize() compares them, without case. Only
-     * a listed class reaches the autoloader.
+     * Class names compare as unserialize() compares them, without case. Of the
+     * object names, only a listed class reaches the autoloader; the name of an
+     * enum always does.
      */
     private function isReadable(string $class): bool
     {

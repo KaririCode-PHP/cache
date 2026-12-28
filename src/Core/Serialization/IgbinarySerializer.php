@@ -13,7 +13,9 @@ use KaririCode\Cache\Exception\SerializationFailedException;
  *
  * Payloads are usually smaller than native serialize() output. igbinary
  * has no class allowlist, so use it only with backends that the
- * application alone can write to.
+ * application alone can write to. A payload that PHP cannot restore raises
+ * SerializationFailedException; a deprecation that a class raises is not a
+ * failure.
  *
  * ARFA 1.3 P4 (Protocol Agnosticism): interchangeable Serializer.
  * Spec V4: stateless service; fails fast when ext-igbinary is missing.
@@ -64,7 +66,9 @@ final readonly class IgbinarySerializer implements Serializer
     {
         $warning = null;
         set_error_handler(static function (int $severity, string $message) use (&$warning): bool {
-            $warning = $message;
+            if (0 === ($severity & (E_DEPRECATED | E_USER_DEPRECATED))) {
+                $warning = $message;
+            }
 
             return true;
         });

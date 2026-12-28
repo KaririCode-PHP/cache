@@ -36,6 +36,9 @@ All notable changes to this package are documented here. The format follows
   Before, `write()`, `flush()` and `stats()` could throw
   `UnexpectedValueException`.
 - A write survives a `flush()` of another process that removes its directory.
+- `PhpSerializer` and `IgbinarySerializer` restore an object whose class raises a
+  deprecation, for example for a dynamic property. Before, the entry was deleted
+  and read as a miss.
 - A stored entry that lacks one of the package's own properties is a miss and is
   deleted. Before, `get()` and `remember()` threw an `Error` on every call.
 - `IgbinarySerializer` reports an object that cannot be restored as
