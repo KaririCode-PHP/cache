@@ -23,8 +23,8 @@ the decoded value was rejected: it costs more than decoding a large array, and
 it does not see the objects inside `SplObjectStorage`.
 
 This is a breaking configuration and default-behavior change. An application
-must enumerate the classes it needs and invalidate old cached objects that
-cannot be read under the intended list. No native serialization option
+must enumerate the classes it needs. An old entry with an object outside the
+list is a miss and is deleted on its first read. No native serialization option
 makes arbitrary external serialized input safe: the trusted writer
 precondition remains. The optional igbinary serializer has no class
 allowlist; a separate reviewed authenticated-payload design is necessary

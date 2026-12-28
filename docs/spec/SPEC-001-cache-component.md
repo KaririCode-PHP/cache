@@ -83,9 +83,9 @@ Through `CacheItemPool` and `SimpleCache` (ADR-011). Verified by
 | §29.1 gate commands | `phpstan`, `psalm`, `complexity`, `test`, `test-integration`, `test-conformance`, `infection`, `security`, `sbom`, `check` in `composer.json`; CI runs `check`, `test-integration`, `infection`, `sbom` |
 | §30 named arguments | method, static and constructor calls with three or more arguments use names — 0 positional calls, checked by `CodeBudgetConformanceTest` |
 | §31 coupling | runtime `require`: `php`, `kariricode/contract`, `psr/clock` — checked by `ArfaConformanceTest` |
-| §32 supply chain | actions pinned by commit SHA, service image by digest, `persist-credentials: false`; CycloneDX 1.5 SBOM; `composer.lock` not committed while the contract comes from a path repository; signed releases at release time |
+| §32 supply chain | actions pinned by commit SHA, service image by digest, `persist-credentials: false`; CycloneDX 1.5 SBOM; `composer.lock` committed; signed releases at release time |
 | E-040 value objects | derived values are query methods (`CacheEntry::isExpiredAt()`, `AdapterStats::hitRatio()`); hooks only on non-readonly classes (`NullEvictionPolicy::$capacity`) |
-| E-047 messages | exception messages never echo keys, rejected values or store names — `ExceptionTest::testMessagesNeverEchoARejectedValue` (group `security`) |
+| E-047 messages | exception messages never echo keys, rejected values or store names — `ExceptionTest::messagesNeverEchoARejectedValue` (group `security`) |
 
 ### 2.5 Formatting
 
@@ -356,3 +356,8 @@ Measured on 2026-10-02 with PHP 8.4.26, Redis 7.0.15 and APCu, 1 vCPU.
 | [012](../adr/ADR-012-versioned-tag-invalidation.md) | Tag Invalidation with Random Versions |
 | [013](../adr/ADR-013-contract-2.11-alignment.md) | Alignment with kariricode/contract 2.11 |
 | [014](../adr/ADR-014-injectable-time-and-randomness.md) | Injectable Time and Randomness |
+| [015](../adr/ADR-015-toolchain-through-kcode.md) | Quality Toolchain through KaririCode Devkit, with the Root Configs |
+| [016](../adr/ADR-016-specification-4-8-1.md) | Specification 4.8.1 — Failures, Names and the Request Path |
+| [017](../adr/ADR-017-one-class-per-failure-and-names-of-the-domain.md) | One Class per Failure, Names of the Domain, and What 5.1.0 Deprecated Goes |
+| [018](../adr/ADR-018-cache-clear-and-recipe.md) | cache:clear for kariricode/console and a recipe for kcli add |
+| [019](../adr/ADR-019-strict-native-class-allowlist.md) | Require a Restrictive Native Serialization Class Allowlist |

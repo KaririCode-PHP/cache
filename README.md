@@ -312,6 +312,11 @@ assert($otherTenant->get("settings") === null);
 `clear()` on a scope clears the whole underlying cache. To drop one tenant,
 give it its own adapter prefix.
 
+A scope and a key are joined with `:`, and both may contain it, so the key
+`eu:plan` in scope `acme` is the key `plan` in scope `acme:eu`. To keep tenants
+apart, give their scopes one fixed form, such as `tenant:<id>` with an id that
+has no `:`, and do not accept keys from users in a cache without a tenant scope.
+
 ## Eviction policies
 
 ```php
@@ -682,9 +687,9 @@ Specification 4.8.1 §13.4; [ADR-016](docs/adr/ADR-016-specification-4-8-1.md)).
 
 `security` runs `composer validate --strict`, `composer audit` of the
 runtime and of the toolchain, the secret
-scan (with its self-test) and the `security` test group (fail-closed
-behaviour: payload allowlist, undecodable entries, key rules, messages that
-never echo input). Integration tests use Redis at
+scan (with its self-test) and two test groups: `security` (payload allowlist,
+undecodable entries, key rules, messages that never echo input) and
+`fail-closed` (faults and hostile input that must end in a refusal). Integration tests use Redis at
 `KARIRICODE_CACHE_REDIS_HOST`/`_PORT` (default `127.0.0.1:6379`, database 15)
 and are skipped when it is not reachable.
 
