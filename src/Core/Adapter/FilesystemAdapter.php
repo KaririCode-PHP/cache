@@ -25,7 +25,8 @@ use Psr\Clock\ClockInterface;
  * exists() and gc() read the two header lines only; they never unserialize.
  * flush(), gc() and stats() enter only shard directories and touch only
  * files named by this adapter, never other content of the directory: a store
- * in a subdirectory keeps its entries. A directory that cannot be opened, or
+ * in a subdirectory keeps its entries, unless that directory has a name of
+ * two hexadecimal digits. A directory that cannot be opened, or
  * that another process removes meanwhile, is skipped; flush() returns false
  * when it leaves a file or a closed shard directory behind. Modes, sharding
  * and GC come from FilesystemOptions. Files written by 4.0.x have no header
