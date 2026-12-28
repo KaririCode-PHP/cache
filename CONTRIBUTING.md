@@ -24,7 +24,7 @@ needs `apc.enable_cli=1` in `php.ini` for the CLI.
 
 ## Quality Gates
 
-Every pull request must pass the gate of Specification V4.3.3 §29.1:
+Every pull request must pass the gate of Specification V4.11.0 §29.1:
 
 ```bash
 composer check             # cs-check, phpstan, psalm, complexity, test, test-conformance, security
@@ -88,7 +88,7 @@ Rule 7 is enforced by `kcode complexity` and PHPStan, rule 10 by
 
 ### Documentation
 
-- Each source type's docblock follows Specification V4.3.3 §17: C1 the
+- Each source type's docblock follows Specification V4.11.0 §17: C1 the
   role, then `ARFA 1.3` and `Spec V4` lines; C2 `Preconditions:` and
   `Thread-safety:`; C3 `Side effects:`; C4 `Example:` with indented code; C5
   `References:` (ADRs, SPEC sections) and an `@see` URL. No `@package`,

@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
+[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
 
 Multi-tier cache with SIEVE eviction, early recomputation, stale-while-revalidate, tags and PSR-6 and PSR-16 bridges.
 
@@ -565,7 +565,7 @@ it (ADR-017).
 
 Every exception implements the marker interface `CacheException` (catch it
 for any cache failure) and the `kariricode/contract` family that says who can
-fix it, which the edges map to responses (KaririCode Specification 4.8.1
+fix it, which the edges map to responses (KaririCode Specification 4.11.0
 §8.4). The application's code chooses its keys and names its stores, so an
 invalid key and an unknown store are `Configuration` faults, and so is a
 backend that rejects the configured credentials. Messages never echo keys, rejected values or store
@@ -581,13 +581,13 @@ packages and are retired. The 8400–8499 block used by 4.1.0 drafts moved to
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md).
+This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 
 The records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.8.1 |
+| KaririCode Specification | 4.11.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 | Error codes | 8600–8699 |
@@ -685,7 +685,7 @@ An application reads and writes its caches while it serves requests, so
 it counts the instructions of the lanes in [tools/quality](tools/quality), with
 OPcache and with the JIT, and fails when one grows more than 1% over the
 baseline committed in `tools/quality/devkit-instructions.json` (KaririCode
-Specification 4.8.1 §13.4; [ADR-016](docs/adr/ADR-016-specification-4-8-1.md)).
+Specification 4.11.0 §13.4; [ADR-016](docs/adr/ADR-016-specification-4-8-1.md)).
 
 `security` runs `composer validate --strict`, `composer audit` of the
 runtime and of the toolchain, the secret
@@ -701,6 +701,7 @@ The values each gate measured are in the [quality records](docs/quality).
 
 - [SPEC-001: KaririCode Cache](docs/spec/SPEC-001-cache-component.md)
 - [Architecture decision records](docs/adr) (19)
+- [QD-V4110-COMPLIANCE: kariricode/cache 7.0.0](docs/quality/QD-V4110-COMPLIANCE.md)
 - [QD-V4103-COMPLIANCE: kariricode/cache](docs/quality/QD-V4103-COMPLIANCE.md)
 - [QD-V480-COMPLIANCE: kariricode/cache](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/cache](docs/quality/QD-V460-COMPLIANCE.md)

@@ -144,7 +144,7 @@ properties above:
 - a cache file has its configured mode before the value is written to it;
 - exception messages never echo a key, a rejected value or a store name.
 
-## Supply Chain (Specification 4.10.3 §32)
+## Supply Chain (Specification 4.11.0 §32)
 
 | Control | State |
 |---|---|

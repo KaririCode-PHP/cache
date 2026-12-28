@@ -6,6 +6,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [7.0.0] — 2026-12-28
+
 ### Security
 
 - **Breaking:** `new PhpSerializer()` restores objects of the classes you list
@@ -58,6 +60,9 @@ All notable changes to this package are documented here. The format follows
 - Only 7.x receives security fixes (`SECURITY.md`).
 - The tests that prove a refusal form the group `fail-closed`
   (`kcode test --group=fail-closed`).
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
 
 ### Documentation
 
