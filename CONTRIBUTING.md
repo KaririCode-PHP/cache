@@ -158,11 +158,11 @@ This package owns 8600–8699:
 | 8630–8639 | keys: `EmptyKeyException`, `ReservedCharacterException`, `ReservedPrefixException` (8630–8632) | Configuration |
 | 8640–8649 | `InvalidOptionException`, `ExtensionMissingException`, `CredentialsRejectedException` (8640–8642) | Configuration |
 | 8650–8659 | PSR bridge exceptions (8650–8653) | Configuration, Runtime |
+| 8660–8699 | reserved | — |
 
 A new failure is a new final class with the next free code of its range, a
 private constructor that fixes it in `CODE`, and one named constructor per
 rule (ADR-017).
-| 8660–8699 | reserved | — |
 
 Retired: the 4.0 codes 1001–1005, 2001 and 3001–3002, and the 8400–8499
 block of the 4.1.0 drafts (ADR-013). `tests/Unit/Exception/ExceptionTest.php`
