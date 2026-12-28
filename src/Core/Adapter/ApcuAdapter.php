@@ -10,7 +10,7 @@ use KaririCode\Cache\ValueObject\AdapterStats;
 
 /**
  * APCu shared-memory adapter: one cache per server, shared by the PHP-FPM
- * workers of one pool.
+ * workers of every pool of one master process.
  *
  * APCu stores PHP values natively (no Serializer). APCu treats TTL 0 as
  * "never expire", so a TTL <= 0 is translated into a delete before it
@@ -22,7 +22,7 @@ use KaririCode\Cache\ValueObject\AdapterStats;
  * Spec V4: Entity (hit/miss counters); fails fast when APCu is unusable.
  *
  * Preconditions: ext-apcu loaded and enabled (apc.enable_cli=1 on the CLI); keys already validated by the calling cache.
- * Thread-safety: one instance per worker; the APCu segment is shared by the processes of one pool.
+ * Thread-safety: one instance per worker; the APCu segment is shared by every pool of one PHP-FPM master.
  *
  * Side effects: reads and writes the APCu segment; flush() without a prefix clears the whole segment.
  *

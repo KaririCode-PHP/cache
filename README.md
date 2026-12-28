@@ -14,9 +14,9 @@ An application that recomputes the same query, API response or page fragment on
 every request wastes time, and a careless cache adds problems of its own: many
 workers rebuilding one expired key, or a stale entry nobody can find to delete.
 This library stores the values and handles those cases. Use it to cache
-database and API results, serve a dashboard from a slightly old value while it
-is refreshed, drop everything about one customer with a single tag, or put
-process memory in front of Redis.
+database and API results, refresh a busy report shortly before it expires, drop
+everything about one customer with a single tag, or put process memory in front
+of Redis.
 
 It works in any PHP 8.4 project, without a framework. Memory and files need no
 service; APCu and Redis are optional.
@@ -60,14 +60,15 @@ service; APCu and Redis are optional.
 You choose where the values live (an adapter) and how they are used (a cache
 over it). The same calls, `get()`, `set()`, `delete()` and `remember()`, work
 on every adapter, so tests run in memory and production runs on Redis without a
-change in the calling code. The data that early recomputation needs travels
+change in the calling code. To keep objects in Redis or files, first list their
+classes ([Serialization](#serialization-and-compression)). The data that early recomputation needs travels
 with each entry, so the behaviour is the same in PHP-FPM, on the command line
 and in long-running workers.
 
 | You want to | Use | See |
 |---|---|---|
 | compute a report or query once and reuse it | `remember()` | [Fetch-or-compute](#fetch-or-compute-with-xfetch) |
-| keep a dashboard answering from the stored value past its freshness time | `rememberStale()` | [Stale-while-revalidate](#stale-while-revalidate) |
+| refresh a dashboard once while other calls in the same long-running worker get the stored value | `rememberStale()` with `LockingPrevention` | [Stale-while-revalidate](#stale-while-revalidate) |
 | drop every entry about a user, product or order when it changes | `TagAwareCache` | [Tags](#tags) |
 | save network round trips on hot keys | `LayeredCache`: memory or APCu before Redis | [Multi-tier layering](#multi-tier-layering) |
 | keep the keys of several tenants apart | `withScope()` | [Scoping](#scoping) |
@@ -89,7 +90,7 @@ to run a repeated HTTP request once use
 | Adapter | Shared by | Needs |
 |---|---|---|
 | Memory | one PHP process | nothing |
-| APCu | the PHP-FPM workers of one pool on one server | ext-apcu |
+| APCu | the PHP-FPM workers of one server, in every pool of the same master process | ext-apcu |
 | Redis | every worker and server | ext-redis and a Redis server |
 | Filesystem | the processes of one host; survives restarts | a writable directory |
 | Null | nobody: turns caching off by configuration | nothing |
@@ -106,8 +107,10 @@ Another backend is one class that implements `CacheAdapter`. Details:
   moments before they expire, without locks; a lock per key lets one caller
   refresh inside one process; or none. Another strategy implements
   `StampedePrevention`. [Fetch-or-compute](#fetch-or-compute-with-xfetch)
-- **Stale values.** Separate fresh and stale times for one entry; the refresh is
-  synchronous. [Stale-while-revalidate](#stale-while-revalidate)
+- **Stale values.** Separate fresh and stale times for one entry. Past the fresh
+  time, the lock lets one caller refresh while the others in that process get the
+  stored value; with XFetch every caller refreshes. The refresh is synchronous.
+  [Stale-while-revalidate](#stale-while-revalidate)
 
 **Organizing entries**
 
@@ -123,8 +126,8 @@ Another backend is one class that implements `CacheAdapter`. Details:
 
 **Stored format**
 
-- **Serializers.** Native PHP, with a list of the classes it may restore, or
-  igbinary (ext-igbinary), for Redis and files.
+- **Serializers.** Native PHP, which restores only the classes you list, or
+  igbinary (ext-igbinary), which has no such list, for Redis and files.
   [Serialization and compression](#serialization-and-compression)
 - **Compression.** Optional, with zlib (ext-zlib), above a size you choose.
 
@@ -256,7 +259,8 @@ assert($stats === ["count" => 42]);
 ```
 
 Fresh for 60 s, kept for 600 s. The stampede strategy decides who
-recomputes: XFetch (default) spreads early recomputations; with
+recomputes: XFetch (default) spreads early recomputations, and past the fresh
+time every caller recomputes until one stores the new value; with
 `LockingPrevention` one caller per key recomputes after the fresh horizon
 while the others get the stored value, inside one process (long-running
 workers). Recomputation is synchronous; there is no refresh after the
@@ -338,8 +342,9 @@ assert($codec->decode($bytes)->id === 42);
 ```
 
 `PayloadCodec` serializes, then compresses; decoding runs the reverse. The
-same codec serves `RedisAdapter` and `FilesystemAdapter`. With an
-allowlist, objects of other classes come back as `__PHP_Incomplete_Class`;
+same codec serves `RedisAdapter` and `FilesystemAdapter`. Objects of a class
+that is not in `allowedClasses`, empty by default, come back as
+`__PHP_Incomplete_Class`; igbinary has no such list;
 the package's own envelopes are always allowed. Do not point the cache at a
 backend that untrusted parties can write to.
 
@@ -481,7 +486,8 @@ which change when work happens, never a result.
 
 - XFetch spreads recomputation before expiry; it is not single-flight after it, so several workers may recompute an expired key at once. The locking strategy lets one caller per key recompute with `rememberStale()`, inside one process; no strategy locks across processes ([ADR-002](docs/adr/ADR-002-xfetch-stampede-prevention.md), [ADR-008](docs/adr/ADR-008-locking-stampede-prevention.md)).
 - `clear()` is not scoped to a namespace: to drop one tenant, give it its own adapter ([ADR-006](docs/adr/ADR-006-namespace-scoping.md)).
-- The refresh of a stale value is synchronous: the caller chosen to recompute waits for it ([ADR-004](docs/adr/ADR-004-stale-while-revalidate.md)).
+- With XFetch, the default, `rememberStale()` never returns a value past its fresh time; only `LockingPrevention` does, inside one process. The refresh is synchronous: the caller chosen to recompute waits for it ([ADR-004](docs/adr/ADR-004-stale-while-revalidate.md)).
+- `LayeredCache` does not tell other processes about a change: after a `set()` or `delete()`, the memory layer of another worker, or the APCu layer of another server, returns its old copy until that copy expires ([SPEC-001](docs/spec/SPEC-001-cache-component.md)).
 - Observation hooks are fired by `Cache` only, not by `TagAwareCache` or `LayeredCache` ([ADR-007](docs/adr/ADR-007-observability-events.md)).
 - `ArrayAdapter` and `ApcuAdapter` store PHP values natively, so compression does not apply to them ([ADR-005](docs/adr/ADR-005-composable-compression.md)).
 
