@@ -71,6 +71,8 @@ final readonly class IgbinarySerializer implements Serializer
 
         try {
             $value = igbinary_unserialize($data);
+        } catch (\Throwable $e) {
+            throw $e instanceof SerializationFailedException ? $e : SerializationFailedException::notUnserializable(previous: $e);
         } finally {
             restore_error_handler();
         }

@@ -36,6 +36,10 @@ All notable changes to this package are documented here. The format follows
   Before, `write()`, `flush()` and `stats()` could throw
   `UnexpectedValueException`.
 - A write survives a `flush()` of another process that removes its directory.
+- A stored entry that lacks one of the package's own properties is a miss and is
+  deleted. Before, `get()` and `remember()` threw an `Error` on every call.
+- `IgbinarySerializer` reports an object that cannot be restored as
+  `SerializationFailedException`, so the entry is a miss.
 - `RedisAdapter::writeMultiple()` leaves the connection usable when a value
   cannot be serialized. Before, every later read of that adapter was a miss and
   every write failed.

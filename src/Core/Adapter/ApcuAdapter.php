@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Cache\Core\Adapter;
 
 use KaririCode\Cache\Contract\CacheAdapter;
+use KaririCode\Cache\Exception\CacheException;
 use KaririCode\Cache\Exception\ExtensionMissingException;
 use KaririCode\Cache\ValueObject\AdapterStats;
 
@@ -12,7 +13,8 @@ use KaririCode\Cache\ValueObject\AdapterStats;
  * APCu shared-memory adapter: one cache per server, shared by the PHP-FPM
  * workers of every pool of one master process.
  *
- * APCu stores PHP values natively (no Serializer). APCu treats TTL 0 as
+ * APCu stores PHP values natively (no Serializer, so no class list); an
+ * envelope that cannot be restored is deleted and read as a miss. APCu treats TTL 0 as
  * "never expire", so a TTL <= 0 is translated into a delete before it
  * reaches apcu_store(). flush() with a prefix deletes only that prefix;
  * without a prefix it calls apcu_clear_cache(), which empties the whole
@@ -63,7 +65,15 @@ final class ApcuAdapter implements CacheAdapter
     public function read(string $key): mixed
     {
         $success = false;
-        $value = apcu_fetch($this->prefix . $key, $success);
+
+        try {
+            $value = apcu_fetch($this->prefix . $key, $success);
+        } catch (CacheException) {
+            $this->remove($key);
+            ++$this->misses;
+
+            return null;
+        }
 
         if (true !== $success) {
             ++$this->misses;
@@ -120,9 +130,20 @@ final class ApcuAdapter implements CacheAdapter
     public function readMultiple(array $keys): array
     {
         $prefixed = array_map(fn(string $key): string => $this->prefix . $key, $keys);
-        $fetched = apcu_fetch($prefixed);
-        $fetched = is_array($fetched) ? $fetched : [];
         $results = [];
+
+        try {
+            $fetched = apcu_fetch($prefixed);
+        } catch (CacheException) {
+            // One damaged envelope fails the whole batch: read() deletes it.
+            foreach ($keys as $key) {
+                $results[$key] = $this->read($key);
+            }
+
+            return $results;
+        }
+
+        $fetched = is_array($fetched) ? $fetched : [];
 
         foreach ($keys as $key) {
             if (array_key_exists($this->prefix . $key, $fetched)) {

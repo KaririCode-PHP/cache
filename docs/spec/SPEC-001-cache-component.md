@@ -170,7 +170,7 @@ the PSR-6 methods mandated by an external contract (`CacheItem`).
 | Delete | idempotent: `true` unless the backend refused |
 | Envelope | `Cache`/`LayeredCache` store `CacheEntry`, `TagAwareCache` stores `TaggedEntry` (ADR-009) |
 | Cached `null` | a hit for all three implementations |
-| Unreadable entry (corrupt, or with an object of a class that is not listed) | deleted and reported as a miss |
+| Unreadable entry (corrupt, an envelope without one of its properties, or with an object of a class that is not listed) | deleted and reported as a miss |
 | Capacity | the eviction policy's `capacity` (default 10 000, `0` = unbounded), tracked in process memory (ADR-010) |
 
 ---

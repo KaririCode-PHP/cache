@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Tests\Integration\Core\Adapter;
 
+use KaririCode\Cache\Cache;
 use KaririCode\Cache\Configuration\FilesystemOptions;
 use KaririCode\Cache\Core\Adapter\FilesystemAdapter;
 use KaririCode\Cache\Exception\WriteFailedException;
 use KaririCode\Cache\Tests\Fixture\FaultyDisk;
 use KaririCode\Cache\Tests\Fixture\FrozenClock;
+use KaririCode\Cache\ValueObject\CacheEntry;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -41,6 +43,21 @@ final class FilesystemFaultsTest extends TestCase
         if (is_dir($this->directory)) {
             $this->delete($this->directory);
         }
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function anEnvelopeWithoutItsPropertiesIsAMissAndIsDeleted(): void
+    {
+        $adapter = $this->adapter();
+        $adapter->write('k', 'v');
+        $file = "{$this->shardOf('k')}/{$this->filesIn($this->shardOf('k'))[0]}";
+        file_put_contents($file, sprintf("0\nk\nO:%d:\"%s\":0:{}", strlen(CacheEntry::class), CacheEntry::class));
+        $cache = new Cache($adapter);
+
+        self::assertSame('default', $cache->get('k', 'default'));
+        self::assertFileDoesNotExist($file);
+        self::assertSame(5, $cache->remember('k', static fn(): int => 5));
     }
 
     /**

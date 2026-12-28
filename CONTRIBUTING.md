@@ -73,7 +73,9 @@ The package follows ARFA 1.3 and the KaririCode Specification V4:
    no `Interface` suffix; a class that only wraps `new` is replaced by a
    constructor or a named constructor.
 9. Magic methods (§29.2): only `__construct`, plus `CacheItemPool::__destruct`
-   (PSR-6 requires deferred items to be persisted); no static properties.
+   (PSR-6 requires deferred items to be persisted), `RedisConnection::__debugInfo`
+   (dumps mask the password) and `__unserialize` of the two stored envelopes (an
+   envelope without one of its properties is refused); no static properties.
 10. Named arguments (§30): method, static and constructor calls with three or
     more arguments name them.
 11. Time and randomness (§19.2) are injected: a PSR-20 clock and a
