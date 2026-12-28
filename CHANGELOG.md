@@ -6,31 +6,36 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
-### Breaking security change
+### Security
 
-- Native PHP deserialization defaults to a restrictive list containing
-  only the package envelopes. The unrestricted boolean value is removed;
-  application classes must be explicitly listed (ADR-019).
-
-### Security assurance
-
-- Expose the existing rejection and fault-injection controls through the
-  required `fail-closed` PHPUnit group (Specification §24.2). No test
-  assertion or runtime behavior is changed.
+- **Breaking:** `new PhpSerializer()` restores objects of the classes you list
+  and of no other. The list is empty by default, also in `PayloadCodec`,
+  `RedisAdapter`, `FilesystemAdapter` and the store that `kcli add cache`
+  writes. To cache objects, list every class, nested and built-in ones too
+  (`stdClass`, `DateTimeImmutable`), and pass the codec to the adapter:
+  `codec: new PayloadCodec(new PhpSerializer(allowedClasses: [Product::class]))`.
+  Scalars, arrays, enums and the package's own envelopes need no entry
+  (ADR-019).
+- **Breaking:** `PhpSerializer(allowedClasses: true)` raises a `TypeError`; the
+  parameter is `array`, no longer `array|true`.
+- An entry with an object of a class that is not listed, at any depth, or of a
+  class that no longer exists, is a miss and is deleted. It no longer comes back
+  as `__PHP_Incomplete_Class`, which `LayeredCache` could copy to APCu, where the
+  original class was restored. Existing entries whose classes are listed stay
+  readable; clearing the stores is optional.
 
 ### Changed
 
-- Adopt the signed and admitted DevKit 1.14.0 with the first-party E-099
-  cognitive complexity checks, preserving the function ceiling of 15 and
-  the existing class and dependency-tree settings.
-- Verify the admitted DevKit artifact, tag and attestation in CI.
-  Remove the abandoned cognitive complexity engineering dependency.
+- `ArrayAdapter`, `ApcuAdapter` and `IgbinarySerializer` have no class list and
+  work as before.
+- Only 7.x receives security fixes (`SECURITY.md`).
+- The tests that prove a refusal form the group `fail-closed`
+  (`kcode test --group=fail-closed`).
 
 ### Documentation
 
-- `SECURITY.md` supports 7.x only and states that release tags are signed.
 - The README opens with what the library is for, its use cases and its feature
-  families (Specification 4.11.0 §17.2, E-101).
+  families, and says how to upgrade to the class list.
 
 ## [6.1.2] — 2026-12-22
 

@@ -83,7 +83,7 @@ and what stays with the application. Requirement texts:
 | Requirement | Level | What the package does | Left to the application | Evidence |
 |---|---|---|---|---|
 | V1.2.4 parameterized NoSQL access | 1 | Redis keys and values are sent as command arguments, never interpolated into a command; `flush()` escapes glob characters in the prefix | — | `testGlobCharactersInThePrefixAreEscaped`, `testFlushWithPrefixRemovesOnlyThatPrefixEvenAmongManyKeys` |
-| V1.5.2 safe deserialization | 2 | `PhpSerializer(allowedClasses: [...])` restricts what `unserialize()` builds, admitting the package's envelopes; an entry that cannot be decoded is deleted and read as a miss | the default admits package envelopes only; configure an explicit list of application classes. Avoid igbinary, which has no allowlist, on shared backends | `testClassesOutsideTheAllowlistStayIncomplete`, `testAllowlistAlwaysAdmitsThePackageEnvelopes`, `testUndecodablePayloadIsAMissAndIsDeleted`, `testCorruptOrForeignEntriesAreMisses` |
+| V1.5.2 safe deserialization | 2 | `PhpSerializer(allowedClasses: [...])` restores only the listed classes, enums and the package's envelopes; a payload with any other object, at any depth, is refused before PHP builds anything from it; an entry that cannot be decoded is deleted and read as a miss | list the application's classes, nested ones too; the list is empty by default. Avoid igbinary, which has no class list, on shared backends | `anObjectOutsideTheAllowlistMakesTheValueUnreadable`, `UnlistedObjectTest`, `allowlistAlwaysAdmitsThePackageEnvelopes`, `testUndecodablePayloadIsAMissAndIsDeleted`, `testCorruptOrForeignEntriesAreMisses` |
 | V2.2.1 input validation | 1 | every keyed operation validates the key (8630–8632), tags follow the same rules, the PSR bridges apply the full PSR reserved set, and options fail fast (8640) | — | `testEveryKeyedOperationValidatesTheKey`, `testTagsFollowTheKeyRules`, `testIllegalKeysRaiseThePsrInvalidArgumentException` |
 | V5.3.2 file paths | 1 | `FilesystemAdapter` names files after a hash of the key, never the key itself; `flush()` deletes only files it named | keep the cache directory private to the application | `testFlushRemovesOnlyItsOwnFiles` |
 | V8.4.1 cross-tenant controls | 2 | `withScope()` and adapter prefixes keep each tenant's keys apart on one backend; scope names are validated | give each tenant its own scope; do not share an unauthenticated backend | `ScopedCacheTest::testScopesIsolateKeysOverOneBackend`, `testInvalidScopesAreRejected` |
@@ -106,7 +106,7 @@ and what stays with the application. Requirement texts:
 
 | Threat | Mitigation | Residual risk |
 |---|---|---|
-| Object injection through `unserialize()` of a tampered backend entry (A08) | `PhpSerializer(allowedClasses: [...])` allowlist; package envelopes always admitted; corrupt payloads raise 8604 and become misses | native PHP never admits all classes; even an allowlist does not make hostile serialized bytes trustworthy. igbinary has no class allowlist and remains limited to a private, trusted backend |
+| Object injection through `unserialize()` of a tampered backend entry (A08) | `PhpSerializer(allowedClasses: [...])` allowlist, which no setting turns off; a payload with an object of another class, or a corrupt one, raises 8604 and becomes a miss, so no other layer or bridge receives it | a class list does not make hostile bytes trustworthy: a listed class still runs its own `__wakeup()` or `__unserialize()`. `IgbinarySerializer`, the serializer APCu uses (`apc.serializer`) and a serializer set on `RedisAdapter::connection()` have no class list: whoever can write there chooses the class that PHP builds, so no other program may write to that store |
 | Cache poisoning by another tenant or application sharing the backend | per-tenant prefixes (`withScope()`, adapter prefixes); `flush()` limited to the adapter's own prefix or files | a shared backend without authentication cannot be defended by the library |
 | Key injection into backend commands or paths | keys validated (8630–8632); filesystem paths use a hash of the key; Redis keys are sent as arguments, never interpolated | — |
 | Destructive clear of foreign data | `FilesystemAdapter::flush()` deletes only files it named; Redis `flush()` scans its prefix | Redis `flush()` without a prefix is `FLUSHDB` (documented) |
@@ -126,8 +126,8 @@ nothing about its control.
 The `security` test group (`composer security` runs it) pins the
 properties above:
 
-- payloads outside the allowlist come back as `__PHP_Incomplete_Class`; the
-  package's own envelopes are always admitted;
+- a payload with an object outside the class list of `PhpSerializer` is refused
+  as a whole; the package's own envelopes are always admitted;
 - an entry that cannot be decoded is deleted and read as a miss — never a
   partial value;
 - keys break no backend command or path; the PSR bridges apply the full PSR

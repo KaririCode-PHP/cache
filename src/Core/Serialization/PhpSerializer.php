@@ -13,15 +13,19 @@ use KaririCode\Cache\ValueObject\TaggedEntry;
  * Native serialize()/unserialize() with an explicit restrictive class allowlist.
  *
  * The envelopes this package persists (CacheEntry, TaggedEntry) are always
- * added to a restrictive allowlist; without that, a hardened allowlist
- * turned every cached entry into __PHP_Incomplete_Class (fixed in 4.1.0).
- * Malformed payloads raise SerializationFailedException::notUnserializable() instead
- * of emitting a PHP warning and returning false.
+ * added to the list, and enums need no entry. A payload that holds an object
+ * of any other class, at any depth, is refused as a whole and before PHP
+ * builds anything from it: a __PHP_Incomplete_Class in its place would pass
+ * for a value, and a store without a class list, such as APCu, would turn it
+ * back into the original class. A listed class that no longer exists is
+ * refused too. Refused and malformed payloads raise
+ * SerializationFailedException::notUnserializable(), without a PHP warning.
  *
  * Security: the PHP manual warns against unserializing untrusted input
  * even with allowed_classes. Point the cache only at backends that the
  * application alone can write to. The default admits only package envelopes;
- * application classes are admitted explicitly.
+ * application classes are admitted explicitly, those nested in other objects
+ * included.
  *
  * ARFA 1.3 P4 (Protocol Agnosticism): adapters depend on the Serializer
  * contract, not on a format.
@@ -43,6 +47,13 @@ use KaririCode\Cache\ValueObject\TaggedEntry;
  * $objects = new PhpSerializer(allowedClasses: [\stdClass::class]);
  * $value = (object) ['id' => 42];
  * assert($objects->unserialize($objects->serialize($value)) == $value);
+ * try {
+ *     $safe->unserialize($objects->serialize($value));
+ *     $refused = false;
+ * } catch (\KaririCode\Cache\Exception\SerializationFailedException) {
+ *     $refused = true;
+ * }
+ * assert($refused);
  * ```
  *
  * References: ADR-009; ADR-019; SPEC-001 §2.2.
@@ -54,6 +65,16 @@ use KaririCode\Cache\ValueObject\TaggedEntry;
 final readonly class PhpSerializer implements Serializer
 {
     private const array ENVELOPE_CLASSES = [CacheEntry::class, TaggedEntry::class];
+
+    /**
+     * Whatever reads like an object other than a package envelope, with its
+     * class name: every such object of a payload, and any text that looks
+     * like one.
+     */
+    private const string OBJECT = '/[OC]:\d+:"(?!KaririCode\\\\Cache\\\\ValueObject\\\\(?:CacheEntry|TaggedEntry)")([^"]*+)"/';
+
+    /** The head of a string, an enum case or an object: type and length. */
+    private const string HEAD = '/([sSECO]):(\d+):"/';
 
     /** @var list<class-string> */
     private array $allowedClasses;
@@ -88,7 +109,13 @@ final readonly class PhpSerializer implements Serializer
         });
 
         try {
+            if (!$this->admits($data)) {
+                throw SerializationFailedException::notUnserializable();
+            }
+
             $value = \unserialize($data, ['allowed_classes' => $this->allowedClasses]);
+        } catch (SerializationFailedException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             throw SerializationFailedException::notUnserializable(previous: $e);
         } finally {
@@ -106,5 +133,67 @@ final readonly class PhpSerializer implements Serializer
     public function name(): string
     {
         return 'php';
+    }
+
+    // ── Internal ─────────────────────────────────────────────────────────
+
+    /**
+     * Whether PHP can restore every object of the payload. Reading the text
+     * finds the objects that a walk over the decoded value cannot reach
+     * (inside SplObjectStorage, for example), and costs one pattern match
+     * when there is no object but the envelope.
+     */
+    private function admits(string $data): bool
+    {
+        $found = preg_match_all(self::OBJECT, $data, $matches);
+
+        if (0 === $found || false === $found) {
+            return 0 === $found;
+        }
+
+        return array_all(array_unique($matches[1]), $this->isReadable(...)) || $this->hasOnlyReadableObjects($data);
+    }
+
+    /**
+     * The exact answer, for a payload in which something reads like an
+     * object that is not readable: skips the strings, so a cached text that
+     * holds serialized data does not count. Custom formats ("C") and escaped
+     * strings ("S"), which PHP no longer writes for its own types, are refused.
+     */
+    private function hasOnlyReadableObjects(string $data): bool
+    {
+        $offset = 0;
+
+        do {
+            $found = preg_match(self::HEAD, $data, $head, PREG_OFFSET_CAPTURE, $offset);
+
+            if (1 !== $found) {
+                return 0 === $found;
+            }
+
+            $start = $head[0][1] + strlen($head[0][0]);
+            $length = (int) $head[2][0];
+            $offset = $start + $length;
+        } while ($length <= strlen($data) - $start && $this->isSkippable($head[1][0], substr($data, $start, $length)));
+
+        return false;
+    }
+
+    private function isSkippable(string $type, string $content): bool
+    {
+        return match ($type) {
+            's', 'E' => true,
+            'O' => $this->isReadable($content),
+            default => false,
+        };
+    }
+
+    /**
+     * Class names compare as unserialize() compares them, without case. Only
+     * a listed class reaches the autoloader.
+     */
+    private function isReadable(string $class): bool
+    {
+        return in_array(strtolower($class), array_map(strtolower(...), $this->allowedClasses), true) && class_exists($class);
     }
 }

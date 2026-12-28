@@ -126,8 +126,8 @@ Another backend is one class that implements `CacheAdapter`. Details:
 
 **Stored format**
 
-- **Serializers.** Native PHP, which restores only the classes you list, or
-  igbinary (ext-igbinary), which has no such list, for Redis and files.
+- **Serializers.** Native PHP, which restores only objects of the classes you
+  list, or igbinary (ext-igbinary), which has no such list, for Redis and files.
   [Serialization and compression](#serialization-and-compression)
 - **Compression.** Optional, with zlib (ext-zlib), above a size you choose.
 
@@ -342,11 +342,25 @@ assert($codec->decode($bytes)->id === 42);
 ```
 
 `PayloadCodec` serializes, then compresses; decoding runs the reverse. The
-same codec serves `RedisAdapter` and `FilesystemAdapter`. Objects of a class
-that is not in `allowedClasses`, empty by default, come back as
-`__PHP_Incomplete_Class`; igbinary has no such list;
-the package's own envelopes are always allowed. Do not point the cache at a
-backend that untrusted parties can write to.
+same codec serves `RedisAdapter` and `FilesystemAdapter`.
+
+`PhpSerializer` restores objects of the classes in `allowedClasses` only; the
+list is empty by default.
+
+- List every class that a cached value contains: those nested in other objects,
+  subclasses and built-in classes such as `stdClass` and `DateTimeImmutable`
+  too. Write the names without a leading backslash.
+- Scalars, arrays, enums and the package's own envelopes need no entry.
+- A value that holds an object of another class, at any depth, can be written
+  but not read: the read is a miss, the entry is deleted, and `remember()`
+  computes the value on every call.
+
+`IgbinarySerializer` and APCu, which stores values with the serializer of
+`apc.serializer`, have no class list: whatever object is stored is built, and
+its `__wakeup()` or `__unserialize()` runs. Use igbinary only in a Redis
+database or a directory that no other program can write to, and APCu only when
+you trust all the code of the PHP-FPM master that shares it. Even with a class
+list, do not point the cache at a backend that untrusted parties can write to.
 
 ## Observation hooks
 
@@ -592,6 +606,7 @@ assert($pool->getItem("k")->get() === 42);
 | Other failures | PSR `CacheException` (original kept as previous) |
 | TTL ≤ 0 (int or `DateInterval`) | deletes |
 | Cached `null` | a hit |
+| Object of a class that the store may not restore | a miss ([class list](#serialization-and-compression)) |
 | PSR-6 deferred items | visible before `commit()`, committed on destruction |
 
 The native API also accepts `:` in keys (used by scoping). Covered by
@@ -610,15 +625,21 @@ formats are not part of that promise.
 
 ### Native serialization class policy
 
-The default native serializer admits only the cache envelopes. Scalar and
-array values continue to round-trip unchanged. Applications that cache
-objects must supply their class list with `new PhpSerializer(allowedClasses:
-[Product::class])`. The unrestricted `true` that 6.1.2 and
-earlier accepted, and used by default, is removed
-([ADR-019](docs/adr/ADR-019-strict-native-class-allowlist.md)). Existing persisted objects outside the list do not
-instantiate their original classes. Review and invalidate affected cache
-entries during migration. Backends must be writable only by the application;
-no PHP deserialization option makes untrusted serialized input safe.
+Up to 6.1.2, `new PhpSerializer()` restored objects of every class. Since 7.0.0
+it restores only the classes you list
+([ADR-019](docs/adr/ADR-019-strict-native-class-allowlist.md)). To upgrade:
+
+1. See whether you are affected. The new default applies to `PayloadCodec`,
+   `RedisAdapter`, `FilesystemAdapter` and the store that `kcli add cache`
+   writes. Stores that hold only scalars, arrays and enums need no change, and
+   neither do `ArrayAdapter`, `ApcuAdapter` and `IgbinarySerializer`.
+2. List the classes of the objects you cache, nested and built-in ones too, and
+   pass the codec to the adapter:
+   `codec: new PayloadCodec(new PhpSerializer(allowedClasses: [Product::class, \DateTimeImmutable::class]))`.
+3. Replace `allowedClasses: true`, which raises a `TypeError`, with that list.
+4. Existing entries stay readable when their classes are listed. An entry with
+   an object of another class is a miss and is deleted on its first read, so
+   clearing the store is optional.
 
 ## Development
 

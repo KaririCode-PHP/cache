@@ -50,7 +50,7 @@ loop in a persistent runtime; this package offers neither, so 4.0's
 
 | Concern | Control |
 |---|---|
-| Deserialization of stored data | `PhpSerializer(allowedClasses: [...])` explicit restrictive allowlist (package envelopes always admitted and the only classes admitted by default); corrupt payloads raise 8604 and become misses. The PHP manual warns that no option makes `unserialize()` safe for untrusted input: only point the cache at backends the application alone can write to. |
+| Deserialization of stored data | `PhpSerializer(allowedClasses: [...])` explicit restrictive allowlist (package envelopes always admitted and the only classes admitted by default); corrupt payloads, and payloads that hold an object of another class at any depth, raise 8604 and become misses. `IgbinarySerializer` and APCu have no class list. The PHP manual warns that no option makes `unserialize()` safe for untrusted input: only point the cache at backends the application alone can write to. |
 | File permissions | `FilesystemAdapter` modes validated (0–07777), atomic writes (temporary file + rename), `flush()`/`gc()` touch only files named by the adapter |
 | Secrets | Redis password marked `#[\SensitiveParameter]` |
 
@@ -170,7 +170,7 @@ the PSR-6 methods mandated by an external contract (`CacheItem`).
 | Delete | idempotent: `true` unless the backend refused |
 | Envelope | `Cache`/`LayeredCache` store `CacheEntry`, `TagAwareCache` stores `TaggedEntry` (ADR-009) |
 | Cached `null` | a hit for all three implementations |
-| Unreadable entry | deleted and reported as a miss |
+| Unreadable entry (corrupt, or with an object of a class that is not listed) | deleted and reported as a miss |
 | Capacity | the eviction policy's `capacity` (default 10 000, `0` = unbounded), tracked in process memory (ADR-010) |
 
 ---

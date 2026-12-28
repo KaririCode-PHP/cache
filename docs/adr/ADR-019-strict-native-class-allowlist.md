@@ -1,6 +1,6 @@
 # ADR-019: Require a Restrictive Native Serialization Class Allowlist
 
-**Status:** Accepted by the maintainer on 2026-12-27 for the 7.0.0 candidate; release admission remains pending.
+**Status:** Accepted on 2026-12-27; in force since 7.0.0.
 
 Specification 4.10.3 §23.4 prohibits the default which admits every class
 when native deserialization is unavoidable. ADR-009 already guarantees
@@ -11,9 +11,16 @@ The smallest correction is to remove the boolean input entirely. The
 constructor now accepts a list of application classes, empty by default;
 only the two cache envelopes are implicitly included. Scalar and array
 payloads remain compatible. Application object payloads require explicit
-configuration. An unlisted class is not instantiated, including when
-nested inside a package envelope. Existing incomplete-class behavior is
-preserved, rather than changing another public contract in the same patch.
+configuration.
+
+A payload that holds an object of an unlisted class, at any depth, is refused
+as a whole, and so is one whose listed class no longer exists. PHP alone would
+put a `__PHP_Incomplete_Class` in its place, which passes for a cached value:
+`remember()` never computes it again, and `LayeredCache` copies it to a faster
+layer without a class list, where APCu restores the original class. The check
+reads the class names in the payload before `unserialize()` runs. A walk over
+the decoded value was rejected: it costs more than decoding a large array, and
+it does not see the objects inside `SplObjectStorage`.
 
 This is a breaking configuration and default-behavior change. An application
 must enumerate the classes it needs and invalidate old cached objects that
