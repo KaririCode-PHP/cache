@@ -28,9 +28,8 @@ credentials and exploited vulnerabilities handled first.
 | Medium | Remediate within 90 calendar days |
 | Low | Remediate within 180 calendar days |
 
-These are risk-based engineering targets, not a service-level guarantee;
-an earlier
-deadline imposed by the incident, a stricter policy, or law takes priority.
+These targets are not a service-level guarantee; an earlier deadline imposed
+by the incident, a stricter policy, or law takes priority.
 The owner may explicitly approve a time-limited exception with documented
 scope, rationale, compensating mitigation and expiry. Review the exception
 before expiry; it never converts failed or incomplete mandatory release
@@ -41,8 +40,8 @@ quality and security gates and coordinate disclosure under §24.6.
 
 | Version | Supported |
 |---|---|
-| 6.x | yes |
-| < 6.0 | no |
+| 7.x | yes |
+| < 7.0 | no |
 
 ## Reporting a Vulnerability
 
@@ -118,12 +117,13 @@ and what stays with the application. Requirement texts:
 
 ## Fail-Closed Behaviour
 
-Run `kcode test --group=fail-closed` to execute the existing invalid-key,
+Run `kcode test --group=fail-closed` to execute the invalid-key,
 invalid-scope, restricted deserialization, malformed payload, corrupt entry
 and refused Redis connection tests. Integration cases require Redis and the
-matching PHP extensions; skipped controls are not admission evidence.
+matching PHP extensions, and are skipped without them: a skipped test proves
+nothing about its control.
 
-The `security` test group (`composer security` runs it; 109 tests) pins the
+The `security` test group (`composer security` runs it) pins the
 properties above:
 
 - payloads outside the allowlist come back as `__PHP_Incomplete_Class`; the
@@ -150,7 +150,7 @@ properties above:
 | Secret scanning | `kcode secret:scan`, with its self-test |
 | SBOM | `composer sbom` → CycloneDX 1.5 `sbom.cdx.json` (CI artifact) |
 | Lock file | committed with the runtime only (kariricode/contract 2.12.0, psr/clock 1.0.0); the toolchain is pinned in `devkit.php` and audited from `.kcode/composer.lock` (ADR-015) |
-| Signed releases and tags | pending — release time |
+| Signed releases and tags | every release tag is signed (`git tag -v`) |
 
 ## References
 

@@ -6,7 +6,7 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
-### Breaking security change prepared for the 7.0.0
+### Breaking security change
 
 - Native PHP deserialization defaults to a restrictive list containing
   only the package envelopes. The unrestricted boolean value is removed;
@@ -28,6 +28,7 @@ All notable changes to this package are documented here. The format follows
 
 ### Documentation
 
+- `SECURITY.md` supports 7.x only and states that release tags are signed.
 - The README opens with what the library is for, its use cases and its feature
   families (Specification 4.11.0 §17.2, E-101).
 
