@@ -29,13 +29,15 @@ All notable changes to this package are documented here. The format follows
 ### Fixed
 
 - `FilesystemAdapter::flush()` and `gc()` no longer delete the entries of a
-  store in a subdirectory, and `stats()` no longer counts them.
+  store in a subdirectory, and `stats()` no longer counts them. A subdirectory
+  with a name of two hexadecimal digits is the exception (README).
 - `FilesystemAdapter::flush()` returns `false` when it could not delete a file,
   so `cache:clear` reports the failure instead of success.
 - `FilesystemAdapter` skips a directory that it cannot open or that disappears.
   Before, `write()`, `flush()` and `stats()` could throw
   `UnexpectedValueException`.
-- A write survives a `flush()` of another process that removes its directory.
+- A write whose directory is removed by a `flush()` of another process is tried
+  once more. Before, it failed at once with `WriteFailedException`.
 - `PhpSerializer` and `IgbinarySerializer` restore an object whose class raises a
   deprecation, for example for a dynamic property. Before, the entry was deleted
   and read as a miss.

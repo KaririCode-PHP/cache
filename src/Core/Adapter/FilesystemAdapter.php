@@ -422,7 +422,8 @@ final class FilesystemAdapter implements CacheAdapter
      * The files that this adapter names, each followed by its shard directory
      * once the directory was read. A file is named after a hash that starts
      * with the names of its shard directories, so a store in a directory that
-     * only reads like a shard is not taken for this one.
+     * only reads like a shard keeps its entries, except those of a store
+     * without shards whose hash happens to start with that name.
      *
      * @return \Generator<string, bool> path => whether it is a shard directory
      */

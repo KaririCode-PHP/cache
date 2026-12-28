@@ -226,7 +226,9 @@ built. An entry that cannot be decoded is deleted and treated as a miss.
 
 `FilesystemAdapter::flush()` returns `false`, and `cache:clear` fails, when a
 file could not be deleted, for example because it belongs to another user.
-Several stores may use nested directories: clearing one keeps the others.
+Several stores may use nested directories: clearing one keeps the others. Do not
+give a nested directory a name of two hexadecimal digits, such as `ab`: it reads
+like a directory of the outer store.
 
 ## TTL and delete semantics
 
