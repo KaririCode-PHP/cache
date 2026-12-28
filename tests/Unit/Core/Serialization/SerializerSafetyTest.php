@@ -113,6 +113,34 @@ final class SerializerSafetyTest extends TestCase
         self::assertEquals($value, $serializer->unserialize($serializer->serialize($value)));
     }
 
+    /**
+     * @return iterable<string, array{list<class-string>, string}>
+     */
+    public static function textsFullOfObjectNames(): iterable
+    {
+        yield 'an unlisted class' => [[], 'O:1:""'];
+        yield 'a listed class' => [[\ArrayObject::class], 'O:11:"ArrayObject"'];
+    }
+
+    /**
+     * @param list<class-string> $allowedClasses
+     */
+    #[DataProvider('textsFullOfObjectNames')]
+    #[Test]
+    public function aTextFullOfObjectNamesNeedsLittleMoreMemoryThanItsSize(array $allowedClasses, string $name): void
+    {
+        $serializer = new PhpSerializer($allowedClasses);
+        $text = str_repeat($name, intdiv(2 * 1024 ** 2, strlen($name)));
+        $payload = $serializer->serialize($text);
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+
+        $restored = $serializer->unserialize($payload);
+
+        self::assertLessThan(3 * strlen($payload), memory_get_peak_usage() - $before);
+        self::assertSame($text, $restored);
+    }
+
     #[Test]
     public function theAllowlistIgnoresTheCaseOfAClassName(): void
     {

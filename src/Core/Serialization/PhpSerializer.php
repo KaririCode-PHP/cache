@@ -141,17 +141,27 @@ final readonly class PhpSerializer implements Serializer
      * Whether PHP can restore every object of the payload. Reading the text
      * finds the objects that a walk over the decoded value cannot reach
      * (inside SplObjectStorage, for example), and costs one pattern match
-     * when there is no object but the envelope.
+     * when there is no object but the envelope. One match is held at a time:
+     * a cached text may read like millions of objects.
      */
     private function admits(string $data): bool
     {
-        $found = preg_match_all(self::OBJECT, $data, $matches);
+        $offset = 0;
+        $readable = [];
 
-        if (0 === $found || false === $found) {
-            return 0 === $found;
-        }
+        do {
+            $found = preg_match(self::OBJECT, $data, $object, PREG_OFFSET_CAPTURE, $offset);
 
-        return array_all(array_unique($matches[1]), $this->isReadable(...)) || $this->hasOnlyReadableObjects($data);
+            if (1 !== $found) {
+                return 0 === $found;
+            }
+
+            $class = strtolower($object[1][0]);
+            $readable[$class] ??= $this->isReadable($object[1][0]);
+            $offset = $object[0][1] + strlen($object[0][0]);
+        } while ($readable[$class]);
+
+        return $this->hasOnlyReadableObjects($data);
     }
 
     /**
