@@ -10,11 +10,21 @@
 
 Multi-tier cache with SIEVE eviction, early recomputation, stale-while-revalidate, tags and PSR-6 and PSR-16 bridges.
 
-**Version scope:** this development branch prepares 7.0.0; 6.1.2 remains the published release until admission and signed publication. The candidate is not an admission verdict.
+An application that recomputes the same query, API response or page fragment on
+every request wastes time, and a careless cache adds problems of its own: many
+workers rebuilding one expired key, or a stale entry nobody can find to delete.
+This library stores the values and handles those cases. Use it to cache
+database and API results, serve a dashboard from a slightly old value while it
+is refreshed, drop everything about one customer with a single tag, or put
+process memory in front of Redis.
+
+It works in any PHP 8.4 project, without a framework. Memory and files need no
+service; APCu and Redis are optional.
 
 ## Contents
 
 - [Overview](#overview)
+- [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage](#usage)
@@ -30,6 +40,7 @@ Multi-tier cache with SIEVE eviction, early recomputation, stale-while-revalidat
 - [Observation hooks](#observation-hooks)
 - [Cache warming](#cache-warming)
 - [Several stores](#several-stores)
+- [From the console](#from-the-console)
 - [Container integration](#container-integration)
 - [Time and randomness](#time-and-randomness)
 - [Limits](#limits)
@@ -46,25 +57,99 @@ Multi-tier cache with SIEVE eviction, early recomputation, stale-while-revalidat
 
 ## Overview
 
-Cache library for PHP 8.4+. One `CacheAdapter` port with five adapters
-(memory, APCu, Redis, filesystem, null) and, on top of it:
+You choose where the values live (an adapter) and how they are used (a cache
+over it). The same calls, `get()`, `set()`, `delete()` and `remember()`, work
+on every adapter, so tests run in memory and production runs on Redis without a
+change in the calling code. The data that early recomputation needs travels
+with each entry, so the behaviour is the same in PHP-FPM, on the command line
+and in long-running workers.
 
-- `Cache` — capacity policy (SIEVE by default), XFetch probabilistic early
-  recomputation, stale-while-revalidate and observation hooks;
-- `TagAwareCache` — invalidation by tags with random versions;
-- `LayeredCache` — multi-tier read-through / write-through;
-- `ScopedCache` — per-tenant key namespaces;
-- `CacheItemPool` / `SimpleCache` — PSR-6 and PSR-16 interoperability.
+| You want to | Use | See |
+|---|---|---|
+| compute a report or query once and reuse it | `remember()` | [Fetch-or-compute](#fetch-or-compute-with-xfetch) |
+| keep a dashboard answering from the stored value past its freshness time | `rememberStale()` | [Stale-while-revalidate](#stale-while-revalidate) |
+| drop every entry about a user, product or order when it changes | `TagAwareCache` | [Tags](#tags) |
+| save network round trips on hot keys | `LayeredCache`: memory or APCu before Redis | [Multi-tier layering](#multi-tier-layering) |
+| keep the keys of several tenants apart | `withScope()` | [Scoping](#scoping) |
+| bound the memory of a long-running worker | an eviction policy with a capacity | [Eviction policies](#eviction-policies) |
+| give a library the PSR-6 or PSR-16 cache it asks for | `CacheItemPool`, `SimpleCache` | [PSR-6 / PSR-16](#psr-6--psr-16-conformance) |
+| fill the cache during a deploy | `CacheWarmerRunner` | [Cache warming](#cache-warming) |
 
-At runtime it depends only on interface packages — `kariricode/contract`
-(exception families, DI provider) and `psr/clock` — as Spec V4 §31 requires
-of KaririCode components. Metadata that XFetch needs travels with
-each entry in the backend, so the behaviour is the same in PHP-FPM, CLI and
-long-running workers.
+**Boundaries.** The application chooses the keys, the TTLs and the tags, runs
+the Redis server and sizes the shared backends. The library does not cache HTTP
+responses by itself and does not count requests: for quotas use
+[`kariricode/rate-limiter`](https://github.com/KaririCode-PHP/rate-limiter), and
+to run a repeated HTTP request once use
+[`kariricode/idempotency`](https://github.com/KaririCode-PHP/idempotency).
 
-**ARFA 1.3:** Level 1 (structural) — P1 immutable envelopes and value
-objects, P4 adapters behind one port, P5 observation hooks. P2 and P3 are
-not claimed.
+## Features
+
+**Storage**
+
+| Adapter | Shared by | Needs |
+|---|---|---|
+| Memory | one PHP process | nothing |
+| APCu | the PHP-FPM workers of one pool on one server | ext-apcu |
+| Redis | every worker and server | ext-redis and a Redis server |
+| Filesystem | the processes of one host; survives restarts | a writable directory |
+| Null | nobody: turns caching off by configuration | nothing |
+
+Another backend is one class that implements `CacheAdapter`. Details:
+[Adapters](#adapters).
+
+**Reading and refreshing**
+
+- **Expiry and batches.** A TTL in seconds or none, a cached `null` that is not
+  a miss, and get, set and delete of several keys in one call.
+  [TTL and delete semantics](#ttl-and-delete-semantics)
+- **Stampede prevention.** XFetch (the default) refreshes hot keys at random
+  moments before they expire, without locks; a lock per key lets one caller
+  refresh inside one process; or none. Another strategy implements
+  `StampedePrevention`. [Fetch-or-compute](#fetch-or-compute-with-xfetch)
+- **Stale values.** Separate fresh and stale times for one entry; the refresh is
+  synchronous. [Stale-while-revalidate](#stale-while-revalidate)
+
+**Organizing entries**
+
+- **Tags.** Invalidate a group of entries without listing their keys.
+  [Tags](#tags)
+- **Layers.** Reads go from the fastest layer to the slowest and copy hits back;
+  writes go to every layer. [Multi-tier layering](#multi-tier-layering)
+- **Scopes.** Nested key prefixes over one backend. [Scoping](#scoping)
+- **Named stores.** One registry for the default cache, the sessions and the
+  rest. [Several stores](#several-stores)
+- **Capacity.** SIEVE (the default), LRU, LFU, FIFO or no eviction, for caches
+  held in process memory. [Eviction policies](#eviction-policies)
+
+**Stored format**
+
+- **Serializers.** Native PHP, with a list of the classes it may restore, or
+  igbinary (ext-igbinary), for Redis and files.
+  [Serialization and compression](#serialization-and-compression)
+- **Compression.** Optional, with zlib (ext-zlib), above a size you choose.
+
+**Operating it**
+
+- **Observation.** Hooks on hit, miss, write, delete, eviction and early
+  recompute, and hit, miss and size counters from each adapter's `stats()`.
+  [Observation hooks](#observation-hooks)
+- **Warming.** Run warmers in order and get the duration and the error of each.
+  [Cache warming](#cache-warming)
+- **Console.** `cache:clear`, for all stores or one, with `kariricode/console`.
+  [From the console](#from-the-console)
+- **Repeatable tests.** Inject the clock (PSR-20) and the random source.
+  [Time and randomness](#time-and-randomness)
+
+**Integrations**
+
+- **PSR-6 and PSR-16** bridges over any cache of the package, with
+  `psr/cache` or `psr/simple-cache`.
+  [PSR-6 / PSR-16](#psr-6--psr-16-conformance)
+- **Containers** that implement `BindableContainer` of `kariricode/contract`,
+  such as `kariricode/dependency-injection`, through one service provider.
+  [Container integration](#container-integration)
+- **KaririCode applications**: `kcli add cache` writes the configuration.
+  [From the console](#from-the-console)
 
 ## Requirements
 
@@ -87,7 +172,8 @@ composer require kariricode/cache
 ```
 
 The runtime needs `kariricode/contract` ^2.11 and `psr/clock` ^1.0, both
-interface packages; Composer installs them from Packagist.
+interface packages; Composer installs them from Packagist. An adapter,
+serializer or bridge that needs more says so in [Requirements](#requirements).
 
 ## Usage
 
@@ -275,8 +361,8 @@ $cache->get("k");
 assert($listener->hits === 1);
 ```
 
-Hooks run synchronously and are fired by `Cache` (not yet by
-`TagAwareCache` or `LayeredCache`).
+Hooks run synchronously and are fired by `Cache`, not by `TagAwareCache` or
+`LayeredCache`.
 
 ## Cache warming
 
@@ -393,13 +479,15 @@ which change when work happens, never a result.
 
 ## Limits
 
-- XFetch spreads recomputation before expiry; it is not single-flight after it, so several workers may recompute an expired key at once unless you add the locking strategy ([ADR-002](docs/adr/ADR-002-xfetch-stampede-prevention.md), [ADR-008](docs/adr/ADR-008-locking-stampede-prevention.md)).
+- XFetch spreads recomputation before expiry; it is not single-flight after it, so several workers may recompute an expired key at once. The locking strategy lets one caller per key recompute with `rememberStale()`, inside one process; no strategy locks across processes ([ADR-002](docs/adr/ADR-002-xfetch-stampede-prevention.md), [ADR-008](docs/adr/ADR-008-locking-stampede-prevention.md)).
 - `clear()` is not scoped to a namespace: to drop one tenant, give it its own adapter ([ADR-006](docs/adr/ADR-006-namespace-scoping.md)).
+- The refresh of a stale value is synchronous: the caller chosen to recompute waits for it ([ADR-004](docs/adr/ADR-004-stale-while-revalidate.md)).
+- Observation hooks are fired by `Cache` only, not by `TagAwareCache` or `LayeredCache` ([ADR-007](docs/adr/ADR-007-observability-events.md)).
 - `ArrayAdapter` and `ApcuAdapter` store PHP values natively, so compression does not apply to them ([ADR-005](docs/adr/ADR-005-composable-compression.md)).
 
 ## Architecture
 
-```
+```text
 Cache ──────────── CacheAdapter ── ArrayAdapter | ApcuAdapter | RedisAdapter | FilesystemAdapter | NullAdapter
  │  EvictionPolicy     │ (Redis, Filesystem) PayloadCodec: Serializer → Compressor
  │  StampedePrevention (XFetch draws from Random\Randomizer)
@@ -412,7 +500,7 @@ SimpleCache / CacheItemPool ── any Cache
 CacheServiceProvider ── CacheRegistry → default store as Cache, PSR-16, PSR-6
 ```
 
-```
+```text
 remember($key, $factory, $ttl)
   └─ read envelope (value, logical expiry, recompute cost δ)
        ├─ present and the strategy says "keep" → return value (hit)
@@ -462,7 +550,9 @@ packages and are retired. The 8400–8499 block used by 4.1.0 drafts moved to
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). The previous released revision's quality record is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality). The 7.0.0 candidate evidence and remaining gates are recorded in [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4103-COMPLIANCE](docs/quality/QD-V4103-COMPLIANCE.md).
+
+The records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -470,6 +560,9 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 | Error codes | 8600–8699 |
+
+ARFA level 1 (structural) covers P1, immutable envelopes and value objects; P4,
+adapters behind one port; and P5, observation hooks. P2 and P3 are not claimed.
 
 ### PSR-6 / PSR-16 conformance
 
@@ -503,37 +596,40 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 7.0.0 candidate documents 70 existing public types as `@api`, including the primary facade and both specialized cache contracts. Once 7.0.0 is admitted and published, releases within 7.x must preserve their public names, signatures, properties, constants and enum cases (KaririCode Specification §32.3). Message texts, performance and cache or serialized formats are not part of that promise. The breaking native serializer change is described in [ADR-019](docs/adr/ADR-019-strict-native-class-allowlist.md) and [the migration note](#native-serialization-class-policy). The internal key validator is not a public compatibility commitment.
+The package follows [Semantic Versioning](https://semver.org/). The public types
+marked `@api` keep their names, signatures, properties, constants and enum
+cases within a major version (KaririCode Specification §32.3); `@internal` types
+may change at any time. Message texts, performance and the cache and serialized
+formats are not part of that promise.
 
 ### Native serialization class policy
 
 The default native serializer admits only the cache envelopes. Scalar and
 array values continue to round-trip unchanged. Applications that cache
 objects must supply their class list with `new PhpSerializer(allowedClasses:
-[Product::class])`. The former unrestricted `true` option is removed in
-the next major version. Existing persisted objects outside the list do not
+[Product::class])`. The unrestricted `true` that 6.1.2 and
+earlier accepted, and used by default, is removed
+([ADR-019](docs/adr/ADR-019-strict-native-class-allowlist.md)). Existing persisted objects outside the list do not
 instantiate their original classes. Review and invalidate affected cache
 entries during migration. Backends must be writable only by the application;
 no PHP deserialization option makes untrusted serialized input safe.
 
 ## Development
 
-The toolchain is installed by [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
-(`kcode`) at the versions `devkit.php` pins, and runs with the configs at the
-root of this repository (ADR-015):
+The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
+(`kcode`), which installs the versions that `devkit.php` pins and runs them with
+the configs at the root of this repository
+([ADR-015](docs/adr/ADR-015-toolchain-through-kcode.md)). Install once the
+`kcode` release that [ci.yml](.github/workflows/ci.yml) pins by version and
+SHA-256, then:
 
 ```bash
-# Use the admitted DevKit 1.14.0; verify the signed tag, digest and provenance
-# as documented in its release, before installing the PHAR.
-# https://github.com/KaririCode-PHP/devkit/releases/tag/v1.14.0
-
 composer install   # runtime from composer.lock: kariricode/contract, psr/clock
 kcode init         # toolchain into .kcode/
 ```
 
 APCu runs in the CLI only with `apc.enable_cli=1` in `php.ini` (CI sets it
-through setup-php). The manifest remains declared against Specification 4.8.1; the current
-engineering target is Specification 4.10.3 (§29.1), not a new admission verdict:
+through setup-php).
 
 ```bash
 composer check             # cs-check, phpstan, psalm, complexity, test, test-conformance, security
@@ -561,15 +657,13 @@ never echo input). Integration tests use Redis at
 `KARIRICODE_CACHE_REDIS_HOST`/`_PORT` (default `127.0.0.1:6379`, database 15)
 and are skipped when it is not reachable.
 
-The values each gate measured for this release, on its CI run with Redis and
-APCu, are in its quality record,
-[QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
+The values each gate measured are in the [quality records](docs/quality).
 
 ## Documentation
 
 - [SPEC-001: KaririCode Cache](docs/spec/SPEC-001-cache-component.md)
 - [Architecture decision records](docs/adr) (19)
-- [QD-V4103-COMPLIANCE: 7.0.0 candidate](docs/quality/QD-V4103-COMPLIANCE.md)
+- [QD-V4103-COMPLIANCE: kariricode/cache](docs/quality/QD-V4103-COMPLIANCE.md)
 - [QD-V480-COMPLIANCE: kariricode/cache](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/cache](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433 Compliance Report — KaririCode Cache 4.1.0](docs/quality/QD-V433-COMPLIANCE.md)
@@ -590,7 +684,7 @@ Questions and bug reports go to
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for the unreleased 7.0.0 candidate and previous release history.
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

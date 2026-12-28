@@ -26,6 +26,11 @@ All notable changes to this package are documented here. The format follows
 - Verify the admitted DevKit artifact, tag and attestation in CI.
   Remove the abandoned cognitive complexity engineering dependency.
 
+### Documentation
+
+- The README opens with what the library is for, its use cases and its feature
+  families (Specification 4.11.0 §17.2, E-101).
+
 ## [6.1.2] — 2026-12-22
 
 ### Security

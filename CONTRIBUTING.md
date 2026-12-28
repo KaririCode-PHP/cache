@@ -18,8 +18,8 @@ kcode init         # the toolchain devkit.php pins, into .kcode/
 ```
 
 [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`)
-installs the tools and runs this repository's configs (ADR-015). Install
-1.3.1 and check it against its published SHA-256, as the README shows. APCu
+installs the tools and runs this repository's configs (ADR-015). Install once
+the release that `.github/workflows/ci.yml` pins by version and SHA-256. APCu
 needs `apc.enable_cli=1` in `php.ini` for the CLI.
 
 ## Quality Gates
