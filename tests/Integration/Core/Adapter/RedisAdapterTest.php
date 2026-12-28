@@ -15,6 +15,7 @@ use KaririCode\Cache\Exception\ConnectionException;
 use KaririCode\Cache\Exception\DeleteFailedException;
 use KaririCode\Cache\Exception\FlushFailedException;
 use KaririCode\Cache\Exception\ReadFailedException;
+use KaririCode\Cache\Exception\SerializationFailedException;
 use KaririCode\Cache\Exception\WriteFailedException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -114,6 +115,35 @@ final class RedisAdapterTest extends TestCase
         self::assertSame(['a' => 1, 'b' => 2, 'c' => null], $adapter->readMultiple(['a', 'b', 'c']));
         self::assertTrue($adapter->removeMultiple(['a', 'b']));
         self::assertSame(['a' => null], $adapter->readMultiple(['a']));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function aValueThatCannotBeSerializedWritesNothingAndKeepsTheConnectionUsable(): void
+    {
+        $adapter = $this->adapter('t7:');
+        $adapter->write('before', 'live');
+
+        try {
+            $adapter->writeMultiple(['ok' => 1, 'bad' => static fn(): int => 1]);
+            self::fail('a closure cannot be serialized');
+        } catch (SerializationFailedException) {
+            self::assertSame('live', $adapter->read('before'));
+            self::assertFalse($adapter->exists('ok'));
+            self::assertTrue($adapter->write('after', 1));
+            self::assertSame(1, $adapter->read('after'));
+        }
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function anObjectOutsideTheClassListIsAMissAndIsDeleted(): void
+    {
+        $adapter = $this->adapter('t8:');
+        $adapter->writeMultiple(['a' => [new \ArrayObject()], 'b' => 2]);
+
+        self::assertSame(['a' => null, 'b' => 2], $adapter->readMultiple(['a', 'b']));
+        self::assertFalse($adapter->exists('a'));
     }
 
     #[Group('security')]

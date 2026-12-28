@@ -36,6 +36,9 @@ All notable changes to this package are documented here. The format follows
   Before, `write()`, `flush()` and `stats()` could throw
   `UnexpectedValueException`.
 - A write survives a `flush()` of another process that removes its directory.
+- `RedisAdapter::writeMultiple()` leaves the connection usable when a value
+  cannot be serialized. Before, every later read of that adapter was a miss and
+  every write failed.
 - `FilesystemAdapter::gc()` deletes temporary files older than an hour, which a
   stopped process left behind.
 

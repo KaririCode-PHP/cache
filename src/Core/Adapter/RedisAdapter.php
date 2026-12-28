@@ -206,11 +206,14 @@ final class RedisAdapter implements CacheAdapter
             return $this->removeMultiple(array_map(strval(...), array_keys($values)));
         }
 
+        // Before the pipeline opens: a value that cannot be serialized must
+        // not leave the connection in pipeline mode.
+        $payloads = array_map($this->encode(...), $values);
+
         try {
             $pipeline = $this->redis->pipeline();
 
-            foreach ($values as $key => $value) {
-                $payload = $this->encode($value);
+            foreach ($payloads as $key => $payload) {
                 null === $ttl
                     ? $pipeline->set($this->prefix . $key, $payload)
                     : $pipeline->setex(key: $this->prefix . $key, expire: $ttl, value: $payload);
