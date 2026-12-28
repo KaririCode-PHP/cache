@@ -1,5 +1,9 @@
 # QD-V4103-COMPLIANCE: kariricode/cache
 
+> This record was written while version 7.0.0 was prepared, on the revisions it names.
+> It is history: [QD-V4110-COMPLIANCE](QD-V4110-COMPLIANCE.md) holds the gates and the
+> decisions of the release.
+
 **Status: FAIL (admission incomplete; not a release).** Candidate 7.0.0,
 2026-12-27. Ordinary measurements were taken on
 `e4fa64126ddbb27e7df2e8acda8885f8542b7c2a` (tree

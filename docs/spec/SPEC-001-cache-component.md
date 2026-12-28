@@ -2,8 +2,8 @@
 
 ## Version
 
-4.1.0 — 2026-10-02 (supersedes the 4.0.0 text of 2026-03-01); conforms to
-KaririCode Specification V4.3.3 and kariricode/contract 2.11
+7.0.0 — 2026-12-28 (4.1.0: 2026-10-02; 4.0.0: 2026-03-01); conforms to
+KaririCode Specification 4.11.0 and kariricode/contract ^2.11
 
 ## Abstract
 
@@ -96,7 +96,7 @@ Plus `declare(strict_types=1)`, alphabetical imports and no unused imports.
 
 ---
 
-## 3. Package Inventory (60 source files)
+## 3. Package Inventory (71 source files)
 
 | Directory | Files |
 |---|---|
@@ -108,6 +108,7 @@ Plus `declare(strict_types=1)`, alphabetical imports and no unused imports.
 | `Core/Compression/` | NullCompressor, ZlibCompressor |
 | `Core/Eviction/` | FifoPolicy, LfuPolicy, LruPolicy, NullEvictionPolicy, SievePolicy |
 | `Core/Eviction/Node/` | LruNode, SieveNode |
+| `Core/Key/` | KeyValidator (`@internal`) |
 | `Core/Layered/` | LayeredCache |
 | `Core/Registry/` | CacheRegistry |
 | `Core/Scope/` | ScopedCache |
@@ -119,6 +120,7 @@ Plus `declare(strict_types=1)`, alphabetical imports and no unused imports.
 | `Event/` | NullEventListener |
 | `Exception/` | CacheException (marker interface) and one final class per code: ReadFailedException, WriteFailedException, DeleteFailedException, FlushFailedException, SerializationFailedException, DecompressionFailedException, ConnectionException, StoreNotFoundException, EmptyKeyException, ReservedCharacterException, ReservedPrefixException, InvalidOptionException, ExtensionMissingException, CredentialsRejectedException |
 | `Integration/` | SimpleCache, CacheItemPool, CacheItem |
+| `Integration/Console/` | CacheClearCommand |
 | `Integration/Exception/` | SimpleCacheException, SimpleCacheInvalidArgumentException, CacheItemPoolException, CacheItemPoolInvalidArgumentException |
 | `Provider/` | CacheServiceProvider |
 | `ValueObject/` | AdapterStats, CacheEntry, EvictionResult, TaggedEntry, WarmupResult |
@@ -134,7 +136,7 @@ Plus `declare(strict_types=1)`, alphabetical imports and no unused imports.
 | Stateless service — `final class` | NullAdapter, NullEvictionPolicy (property hook for `capacity`, allowed on non-readonly classes) |
 | Contract | the ten interfaces in `Contract/` |
 | Pure enum (E-003) | EvictionStrategy |
-| Exception | marker interface `CacheException` (extends the contract's `ExceptionInterface`) and nine final classes, each extending an SPL exception and implementing exactly one contract family |
+| Exception | marker interface `CacheException` (extends the contract's `ExceptionInterface`) and eighteen final classes, each extending an SPL exception and implementing exactly one contract family |
 
 `Cache` and `TagAwareCache` hold collaborators only; the mutable state lives
 in the policy, the adapter and the listener they receive.
