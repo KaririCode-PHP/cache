@@ -224,6 +224,10 @@ is unreachable or refuses the database index raises `ConnectionException`
 extension raises `ExtensionMissingException` (8641) when the adapter is
 built. An entry that cannot be decoded is deleted and treated as a miss.
 
+`FilesystemAdapter::flush()` returns `false`, and `cache:clear` fails, when a
+file could not be deleted, for example because it belongs to another user.
+Several stores may use nested directories: clearing one keeps the others.
+
 ## TTL and delete semantics
 
 | TTL | Effect |

@@ -23,6 +23,21 @@ All notable changes to this package are documented here. The format follows
   as `__PHP_Incomplete_Class`, which `LayeredCache` could copy to APCu, where the
   original class was restored. Existing entries whose classes are listed stay
   readable; clearing the stores is optional.
+- `FilesystemAdapter` sets the mode of a file before it writes the value. With
+  `filePermissions: 0o600`, other users could open the file for a moment.
+
+### Fixed
+
+- `FilesystemAdapter::flush()` and `gc()` no longer delete the entries of a
+  store in a subdirectory, and `stats()` no longer counts them.
+- `FilesystemAdapter::flush()` returns `false` when it could not delete a file,
+  so `cache:clear` reports the failure instead of success.
+- `FilesystemAdapter` skips a directory that it cannot open or that disappears.
+  Before, `write()`, `flush()` and `stats()` could throw
+  `UnexpectedValueException`.
+- A write survives a `flush()` of another process that removes its directory.
+- `FilesystemAdapter::gc()` deletes temporary files older than an hour, which a
+  stopped process left behind.
 
 ### Changed
 

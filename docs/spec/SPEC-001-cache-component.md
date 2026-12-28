@@ -51,7 +51,7 @@ loop in a persistent runtime; this package offers neither, so 4.0's
 | Concern | Control |
 |---|---|
 | Deserialization of stored data | `PhpSerializer(allowedClasses: [...])` explicit restrictive allowlist (package envelopes always admitted and the only classes admitted by default); corrupt payloads, and payloads that hold an object of another class at any depth, raise 8604 and become misses. `IgbinarySerializer` and APCu have no class list. The PHP manual warns that no option makes `unserialize()` safe for untrusted input: only point the cache at backends the application alone can write to. |
-| File permissions | `FilesystemAdapter` modes validated (0–07777), atomic writes (temporary file + rename), `flush()`/`gc()` touch only files named by the adapter |
+| File permissions | `FilesystemAdapter` modes validated (0–07777), atomic writes (temporary file + rename), the temporary file gets its mode before the content; `flush()`/`gc()` enter only shard directories and touch only files named by the adapter |
 | Secrets | Redis password marked `#[\SensitiveParameter]` |
 
 ### 2.3 PSR-6 / PSR-16
@@ -187,7 +187,12 @@ the PSR-6 methods mandated by an external contract (`CacheItem`).
 
 `FilesystemAdapter` reads only the two header lines in `exists()` and
 `gc()`; a key-line mismatch (hash collision) is a miss. GC runs on writes
-with probability `gcProbability/gcDivisor` (default 1/1000).
+with probability `gcProbability/gcDivisor` (default 1/1000) and also deletes
+temporary files older than an hour. `flush()`, `gc()` and `stats()` skip a
+directory that cannot be opened or that disappears; `flush()` returns `false`
+when a file of the adapter, or a shard directory it may not open, is left. A
+write whose shard directory a concurrent `flush()` removes is tried once more
+before it raises 8601.
 
 ---
 

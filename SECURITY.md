@@ -85,7 +85,7 @@ and what stays with the application. Requirement texts:
 | V1.2.4 parameterized NoSQL access | 1 | Redis keys and values are sent as command arguments, never interpolated into a command; `flush()` escapes glob characters in the prefix | — | `testGlobCharactersInThePrefixAreEscaped`, `testFlushWithPrefixRemovesOnlyThatPrefixEvenAmongManyKeys` |
 | V1.5.2 safe deserialization | 2 | `PhpSerializer(allowedClasses: [...])` restores only the listed classes, enums and the package's envelopes; a payload with any other object, at any depth, is refused before PHP builds anything from it; an entry that cannot be decoded is deleted and read as a miss | list the application's classes, nested ones too; the list is empty by default. Avoid igbinary, which has no class list, on shared backends | `anObjectOutsideTheAllowlistMakesTheValueUnreadable`, `UnlistedObjectTest`, `allowlistAlwaysAdmitsThePackageEnvelopes`, `testUndecodablePayloadIsAMissAndIsDeleted`, `testCorruptOrForeignEntriesAreMisses` |
 | V2.2.1 input validation | 1 | every keyed operation validates the key (8630–8632), tags follow the same rules, the PSR bridges apply the full PSR reserved set, and options fail fast (8640) | — | `testEveryKeyedOperationValidatesTheKey`, `testTagsFollowTheKeyRules`, `testIllegalKeysRaiseThePsrInvalidArgumentException` |
-| V5.3.2 file paths | 1 | `FilesystemAdapter` names files after a hash of the key, never the key itself; `flush()` deletes only files it named | keep the cache directory private to the application | `testFlushRemovesOnlyItsOwnFiles` |
+| V5.3.2 file paths | 1 | `FilesystemAdapter` names files after a hash of the key, never the key itself; `flush()` deletes only files it named, in its own shard directories | keep the cache directory private to the application | `flushRemovesOnlyItsOwnFiles`, `aStoreInASubdirectoryKeepsItsEntries` |
 | V8.4.1 cross-tenant controls | 2 | `withScope()` and adapter prefixes keep each tenant's keys apart on one backend; scope names are validated | give each tenant its own scope; do not share an unauthenticated backend | `ScopedCacheTest::testScopesIsolateKeysOverOneBackend`, `testInvalidScopesAreRejected` |
 | V13.3.1 secrets management | 2 | the Redis password is private to `RedisConnection` and `#[\SensitiveParameter]` | read it from a secret store | `RedisConnection` |
 | V15.1.2 SBOM | 2 | `composer.lock` committed; `composer sbom` writes CycloneDX 1.5; both locks audited | keep the application's own inventory | `composer security`, `composer sbom` |
@@ -109,7 +109,7 @@ and what stays with the application. Requirement texts:
 | Object injection through `unserialize()` of a tampered backend entry (A08) | `PhpSerializer(allowedClasses: [...])` allowlist, which no setting turns off; a payload with an object of another class, or a corrupt one, raises 8604 and becomes a miss, so no other layer or bridge receives it | a class list does not make hostile bytes trustworthy: a listed class still runs its own `__wakeup()` or `__unserialize()`. `IgbinarySerializer`, the serializer APCu uses (`apc.serializer`) and a serializer set on `RedisAdapter::connection()` have no class list: whoever can write there chooses the class that PHP builds, so no other program may write to that store |
 | Cache poisoning by another tenant or application sharing the backend | per-tenant prefixes (`withScope()`, adapter prefixes); `flush()` limited to the adapter's own prefix or files | a shared backend without authentication cannot be defended by the library |
 | Key injection into backend commands or paths | keys validated (8630–8632); filesystem paths use a hash of the key; Redis keys are sent as arguments, never interpolated | — |
-| Destructive clear of foreign data | `FilesystemAdapter::flush()` deletes only files it named; Redis `flush()` scans its prefix | Redis `flush()` without a prefix is `FLUSHDB` (documented) |
+| Destructive clear of foreign data | `FilesystemAdapter::flush()` deletes only files it named, and a store in a subdirectory keeps its entries; Redis `flush()` scans its prefix | Redis `flush()` without a prefix is `FLUSHDB` (documented) |
 | Credential exposure | password private in `RedisConnection`, `#[\SensitiveParameter]`, masked in `var_dump()` and `print_r()` | `var_export()` and `serialize()` still show it |
 | Denial of service by unbounded growth | policy capacity, `ArrayAdapter(maxItems)`, backend limits (ADR-010) | under PHP-FPM with a shared backend only backend limits apply |
 | Personal data in logs through exception messages | messages never echo keys, rejected values or store names (E-047); `ExceptionTest::messagesNeverEchoARejectedValue` | values a listener logs are the listener's responsibility |
@@ -137,7 +137,9 @@ properties above:
   the cause kept as the previous exception; `\RedisException` never leaks;
 - a Redis database index or password the server refuses fails the
   connection; it never falls back to database 0;
-- `FilesystemAdapter::flush()` deletes only files it named;
+- `FilesystemAdapter::flush()` deletes only files it named, and returns `false`
+  when one of them is still there;
+- a cache file has its configured mode before the value is written to it;
 - exception messages never echo a key, a rejected value or a store name.
 
 ## Supply Chain (Specification 4.10.3 §32)
