@@ -62,6 +62,7 @@ final class SerializerSafetyTest extends TestCase
         yield 'after a text that hides the next object' => [serialize(['O:1:"', $unlisted, 's:99:"']), []];
         yield 'after an enum' => [serialize([EvictionStrategy::Lru, $unlisted]), []];
         yield 'after an escaped string' => ['a:2:{i:0;S:3:"\\4f:a";i:1;O:8:"stdClass":0:{}}', []];
+        yield 'behind an escaped string that shifts the reading' => ['a:2:{i:0;S:26:"\\41\\41\\41\\41\\41\\41\\41\\41\\41\\41\\41\\41\\41\\41\\41\\41\\41\\41\\41\\41s:26:"";i:1;O:8:"stdClass":0:{}}', []];
         yield 'in another case' => ['O:9:"eXcEpTiOn":0:{}', []];
         yield 'a listed class that does not exist' => ['O:12:"Shop\\Product":0:{}', ['Shop\\Product']];
     }
