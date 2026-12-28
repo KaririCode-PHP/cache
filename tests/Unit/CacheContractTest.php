@@ -166,6 +166,7 @@ final class CacheContractTest extends TestCase
 
     #[Group('security')]
     #[Test]
+    #[Group('fail-closed')]
     public function tagsFollowTheKeyRules(): void
     {
         $cache = new TagAwareCache(new ArrayAdapter());

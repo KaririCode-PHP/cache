@@ -183,6 +183,7 @@ final class RedisAdapterTest extends TestCase
 
     #[Group('security')]
     #[Test]
+    #[Group('fail-closed')]
     public function backendFailureDuringAnOperationIsWrapped(): void
     {
         $adapter = new RedisAdapter(new RedisConnection($this->host, $this->port, 15, readTimeout: 0.1), 'pause:');
@@ -224,6 +225,7 @@ final class RedisAdapterTest extends TestCase
     #[Group('security')]
     #[DataProvider('operationsUnderAnUnresponsiveServer')]
     #[Test]
+    #[Group('fail-closed')]
     public function everyOperationWrapsBackendFailures(\Closure $operation, int $expectedCode): void
     {
         $adapter = new RedisAdapter(new RedisConnection($this->host, $this->port, 15, readTimeout: 0.1), 'pause:');

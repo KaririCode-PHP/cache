@@ -44,6 +44,7 @@ final class BridgeContractTest extends TestCase
     #[DataProvider('psr16Operations')]
     #[Group('security')]
     #[Test]
+    #[Group('fail-closed')]
     public function psr16AppliesThePsrKeyRulesOnEveryOperation(\Closure $operation): void
     {
         $this->expectException(\Psr\SimpleCache\InvalidArgumentException::class);
@@ -81,6 +82,7 @@ final class BridgeContractTest extends TestCase
     #[DataProvider('psr6Operations')]
     #[Group('security')]
     #[Test]
+    #[Group('fail-closed')]
     public function psr6AppliesThePsrKeyRulesOnEveryOperation(\Closure $operation): void
     {
         $this->expectException(\Psr\Cache\InvalidArgumentException::class);

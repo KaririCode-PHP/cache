@@ -39,7 +39,7 @@ composer infection         # MSI and covered MSI >= 80 %
 | Static analysis | `composer psalm` | `psalm.xml` — error level 1; every exemption is justified in the file |
 | Budgets | `composer complexity` | `kcode complexity` — §13 budgets; §30 named arguments in `CodeBudgetConformanceTest` |
 | Tests | `composer test`, `test-integration`, `test-conformance` | `phpunit.xml.dist`; APCu needs `apc.enable_cli=1` in `php.ini` |
-| Security | `composer security` | `validate --strict`, `audit` of the runtime and the toolchain, secret scan with self-test, `security` test group |
+| Security | `composer security` | `validate --strict`, `audit` of the runtime and the toolchain, secret scan with self-test, `security` test group and `fail-closed` test group (`kcode test --group=fail-closed`) |
 | Mutation | `composer infection` | `infection.json5` — `src/`, Unit and Integration suites |
 | SBOM | `composer sbom` | CycloneDX 1.5 |
 
@@ -108,7 +108,9 @@ Rule 7 is enforced by `kcode complexity` and PHPStan, rule 10 by
   ARFA structure and the complexity budgets.
 - Inject `tests/Fixture/FrozenClock` and a seeded `Randomizer`
   (`new Randomizer(new Mt19937(42))`) instead of sleeping or retrying.
-- Tests that pin a safety property carry `#[Group('security')]`.
+- Tests that pin a safety property carry `#[Group('security')]`; those that
+  inject a fault or hostile input and expect a refusal carry
+  `#[Group('fail-closed')]`.
 - Mutation testing (§19.4): MSI and covered MSI ≥ 80 % (`composer infection`).
 - Coverage floors (§19.5): ≥ 90% on the cache core, ≥ 80% overall
   (`composer test-coverage`, with pcov or Xdebug).

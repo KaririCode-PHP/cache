@@ -133,6 +133,7 @@ final class Psr16ConformanceTest extends TestCase
 
     #[DataProvider('reservedKeys')]
     #[Test]
+    #[Group('fail-closed')]
     public function illegalKeysRaiseThePsrInvalidArgumentException(string $key): void
     {
         $cache = new SimpleCache(new Cache(new ArrayAdapter()));
