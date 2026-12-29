@@ -647,6 +647,9 @@ it restores only the classes you list
 2. List the classes of the objects you cache, nested and built-in ones too, and
    pass the codec to the adapter:
    `codec: new PayloadCodec(new PhpSerializer(allowedClasses: [Product::class, \DateTimeImmutable::class]))`.
+   The cache raises no error for a class that is missing: its entries are never
+   found. Check the list in a test: `$codec->decode($codec->encode($value))`
+   throws `SerializationFailedException` while a class is missing.
 3. Replace `allowedClasses: true`, which raises a `TypeError`, with that list.
 4. Existing entries stay readable when their classes are listed. An entry with
    an object of another class is a miss and is deleted on its first read, so

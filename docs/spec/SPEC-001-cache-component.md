@@ -325,7 +325,9 @@ belongs in kariricode/contract or in the Specification.
 
 ## 13. Quality Gates
 
-Measured on 2026-10-02 with PHP 8.4.26, Redis 7.0.15 and APCu, 1 vCPU.
+Results of version 4.1.0, measured on 2026-10-02 with PHP 8.4.26, Redis 7.0.15
+and APCu, 1 vCPU. Those of 7.0.0 are in
+[QD-V4110-COMPLIANCE](../quality/QD-V4110-COMPLIANCE.md).
 
 | Gate | Command | Result |
 |---|---|---|
