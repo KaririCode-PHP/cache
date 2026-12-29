@@ -10,6 +10,7 @@ use KaririCode\Cache\Core\Adapter\ApcuAdapter;
 use KaririCode\Cache\Core\Adapter\ArrayAdapter;
 use KaririCode\Cache\Core\Adapter\FilesystemAdapter;
 use KaririCode\Cache\Core\Adapter\RedisAdapter;
+use KaririCode\Cache\Exception\ConnectionException;
 use KaririCode\Cache\Exception\ExtensionMissingException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -57,8 +58,8 @@ final class AdapterAccountingTest extends TestCase
                 'redis' => new RedisAdapter(new RedisConnection(host: (string) (getenv('KARIRICODE_CACHE_REDIS_HOST') ?: '127.0.0.1'), port: (int) (getenv('KARIRICODE_CACHE_REDIS_PORT') ?: 6379), database: 15), 'acct:'),
                 default => throw new \LogicException($name),
             };
-        } catch (ExtensionMissingException) {
-            self::markTestSkipped("{$name} extension not loaded");
+        } catch (ExtensionMissingException|ConnectionException) {
+            self::markTestSkipped("{$name} extension not loaded, or its server not reachable");
         }
 
         if (!$adapter->isAvailable()) {

@@ -18,7 +18,11 @@ use KaririCode\Cache\Contract\CacheEventListener;
  * Side effects: none.
  *
  * Example:
- *     $cache = new Cache($adapter, eventListener: new NullEventListener());
+ * ```php
+ * $listener = new \KaririCode\Cache\Event\NullEventListener();
+ * $listener->onHit("k");
+ * assert($listener instanceof \KaririCode\Cache\Contract\CacheEventListener);
+ * ```
  *
  * References: ADR-007.
  *

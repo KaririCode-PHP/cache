@@ -26,7 +26,10 @@ use KaririCode\Contract\Exception\Configuration;
  * Side effects: none.
  *
  * Example:
- *     new RedisConnection(password: 'wrong')->open() throws CredentialsRejectedException::byBackend('redis');
+ * ```php
+ * $error = \KaririCode\Cache\Exception\CredentialsRejectedException::byBackend("redis");
+ * assert($error->getCode() === 8642);
+ * ```
  *
  * References: ADR-016, ADR-017; Specification 4.8.1 §8.4, E-047, E-075.
  *

@@ -25,7 +25,10 @@ use KaririCode\Contract\Exception\Runtime;
  * Side effects: none.
  *
  * Example:
- *     throw DecompressionFailedException::notDecompressible($warning);
+ * ```php
+ * $error = \KaririCode\Cache\Exception\DecompressionFailedException::notDecompressible();
+ * assert($error->getCode() === 8605);
+ * ```
  *
  * References: ADR-013, ADR-016, ADR-017; SPEC-001 §11; Specification 4.8.1
  * §8.4.

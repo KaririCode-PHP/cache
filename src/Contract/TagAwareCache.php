@@ -20,11 +20,20 @@ use KaririCode\Cache\Exception\WriteFailedException;
  * Side effects: writes tag version keys besides the entry.
  *
  * Example:
- *     $cache->setTagged('user:42:profile', $profile, ['user:42'], 3600);
+ * ```php
+ * $cache = new \KaririCode\Cache\Core\Tag\TagAwareCache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+ * assert($cache instanceof \KaririCode\Cache\Contract\TagAwareCache);
+ * $cache->setTagged("user:42:profile", ["id" => 42], ["user:42"], 3600);
+ * assert($cache->get("user:42:profile") === ["id" => 42]);
+ * $cache->invalidateTags(["user:42"]);
+ * assert($cache->get("user:42:profile") === null);
+ * ```
  *
  * References: ADR-012.
  *
  * @see https://symfony.com/doc/current/components/cache/cache_invalidation.html
+ *
+ * @api
  */
 interface TagAwareCache extends Cache
 {

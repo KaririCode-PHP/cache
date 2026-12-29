@@ -25,7 +25,10 @@ use KaririCode\Contract\Exception\Configuration;
  * Side effects: none.
  *
  * Example:
- *     $cache->get('user{42}') throws ReservedCharacterException::ofNativeSet();
+ * ```php
+ * $error = \KaririCode\Cache\Exception\ReservedCharacterException::ofNativeSet();
+ * assert($error->getCode() === 8631);
+ * ```
  *
  * References: ADR-013, ADR-017; PSR-6 and PSR-16 (key rules); Specification
  * 4.8.1 §8.4, E-047.

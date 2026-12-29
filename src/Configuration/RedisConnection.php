@@ -27,7 +27,10 @@ use KaririCode\Cache\Exception\InvalidOptionException;
  * Side effects: open() connects, authenticates and selects the database.
  *
  * Example:
- *     $connection = new RedisConnection(host: 'redis', password: getenv('REDIS_PASSWORD') ?: null);
+ * ```php
+ * $connection = new \KaririCode\Cache\Configuration\RedisConnection(host: "127.0.0.1", port: 6380);
+ * assert($connection->port === 6380); // no network operation
+ * ```
  *
  * References: ADR-013; SPEC-001 §7.
  *

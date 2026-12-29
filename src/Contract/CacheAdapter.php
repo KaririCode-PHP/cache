@@ -27,7 +27,13 @@ use KaririCode\Cache\ValueObject\AdapterStats;
  * Side effects: backend I/O.
  *
  * Example:
- *     $adapter->write('k', CacheEntry::withTtl($value, 60, microtime(true)), 60);
+ * ```php
+ * $adapter = new \KaririCode\Cache\Core\Adapter\ArrayAdapter();
+ * $write = static fn (\KaririCode\Cache\Contract\CacheAdapter $a): bool => $a->write("k", 42);
+ * $result = $write($adapter);
+ * assert($result);
+ * assert($adapter->read("k") === 42);
+ * ```
  *
  * References: ADR-010; SPEC-001 §5, §7.
  *

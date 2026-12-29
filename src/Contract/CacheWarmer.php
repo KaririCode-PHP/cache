@@ -19,7 +19,16 @@ namespace KaririCode\Cache\Contract;
  * Side effects: writes to the cache it receives.
  *
  * Example:
- *     (new CacheWarmerRunner($cache, [new CatalogWarmer()]))->warmAll();
+ * ```php
+ * $cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+ * $warmer = new class implements \KaririCode\Cache\Contract\CacheWarmer {
+ *     public function warm(\KaririCode\Cache\Contract\Cache $cache): void { $cache->set("catalog", [42]); }
+ *     public function isOptional(): bool { return false; }
+ *     public function name(): string { return "catalog"; }
+ * };
+ * $warmer->warm($cache);
+ * assert($cache->get("catalog") === [42]);
+ * ```
  *
  * References: SPEC-001 §8.
  *

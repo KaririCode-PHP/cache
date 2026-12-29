@@ -26,11 +26,19 @@ use KaririCode\Contract\DI\ServiceProvider;
  * Preconditions: the factory returns the registry with a default store.
  * Thread-safety: stateless; bindings are singletons owned by the container.
  *
- * Side effects: register() binds four ids; nothing is built until the
- * container resolves one of them. boot() does nothing.
+ * Side effects: register() binds the native registry and cache, plus
+ * available PSR bridges and the optional console command. The container
+ * builds the registry on first resolution. boot() does nothing.
  *
  * Example:
- *     $container->register(new CacheServiceProvider(static fn (): CacheRegistry => (new CacheRegistry())->register('default', $cache)));
+ * ```php
+ * // illustrative — install kariricode/dependency-injection ^5.0 in the application.
+ * $cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+ * $provider = new \KaririCode\Cache\Provider\CacheServiceProvider(static fn (): \KaririCode\Cache\Core\Registry\CacheRegistry => (new \KaririCode\Cache\Core\Registry\CacheRegistry())->register("default", $cache));
+ * $container = new \KaririCode\DependencyInjection\Core\Container();
+ * $provider->register($container);
+ * assert($container->get(\KaririCode\Cache\Contract\Cache::class) === $cache);
+ * ```
  *
  * References: ADR-013; SPEC-001 §8.
  *

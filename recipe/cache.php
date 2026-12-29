@@ -11,7 +11,8 @@ use KaririCode\Contract\Environment\EnvironmentResolver;
 
 // kariricode/cache, written by kcli add cache and removed by kcli remove cache.
 // One store, "default", in files under var/cache/; register more stores, or
-// another adapter (Redis, APCu), in the closure.
+// another adapter (Redis, APCu), in the closure. Files and Redis restore no
+// object until you list its class: see allowedClasses of PhpSerializer.
 return static fn (EnvironmentResolver $environment): array => [
     'providers' => [
         new CacheServiceProvider(static fn (): CacheRegistry => new CacheRegistry()

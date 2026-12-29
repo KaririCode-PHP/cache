@@ -8,6 +8,7 @@ use KaririCode\Cache\Core\Compression\ZlibCompressor;
 use KaririCode\Cache\Exception\CacheException;
 use KaririCode\Cache\Exception\DecompressionFailedException;
 use KaririCode\Cache\Exception\InvalidOptionException;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -51,6 +52,7 @@ final class ZlibCompressorTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function corruptCompressedPayloadRaisesSemanticError(): void
     {
         $this->expectException(CacheException::class);

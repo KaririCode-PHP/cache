@@ -56,8 +56,9 @@ final class PhpSerializerTest extends TestCase
         $object = new \stdClass();
         $object->name = 'test';
 
-        $serialized = $this->serializer->serialize($object);
-        $result = $this->serializer->unserialize($serialized);
+        $serializer = new PhpSerializer(allowedClasses: [\stdClass::class]);
+        $serialized = $serializer->serialize($object);
+        $result = $serializer->unserialize($serialized);
 
         self::assertInstanceOf(\stdClass::class, $result);
         self::assertSame('test', $result->name);

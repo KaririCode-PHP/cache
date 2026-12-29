@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\ValueObject;
 
+use KaririCode\Cache\Exception\SerializationFailedException;
+
 /**
  * Envelope persisted in the backend by TagAwareCache.
  *
@@ -18,10 +20,14 @@ namespace KaririCode\Cache\ValueObject;
  * Preconditions: tagVersions were read before the value was computed.
  * Thread-safety: immutable; safe to share.
  *
- * Side effects: none.
+ * Side effects: none. Restoring a stored entry that lacks a property fails.
  *
  * Example:
- *     $entry = new TaggedEntry($value, ['user:42' => $version], expiresAt: $now + 600);
+ * ```php
+ * $entry = new \KaririCode\Cache\ValueObject\TaggedEntry([42], ["user:42" => "v1"]);
+ * assert($entry->value === [42]);
+ * assert($entry->tagVersions["user:42"] === "v1");
+ * ```
  *
  * References: ADR-012.
  *
@@ -40,4 +46,26 @@ final readonly class TaggedEntry
         public ?float $expiresAt = null,
         public float $delta = 0.0,
     ) {}
+
+    /**
+     * Restores a stored entry; a property it lacks would only fail when a
+     * cache reads it.
+     *
+     * @internal called by the serializers
+     *
+     * @param array{value?: mixed, tagVersions?: array<string, int>, expiresAt?: float|null, delta?: float} $data
+     *
+     * @throws SerializationFailedException when a property is missing
+     */
+    public function __unserialize(array $data): void
+    {
+        if (!array_key_exists('value', $data) || !array_key_exists('expiresAt', $data) || !isset($data['tagVersions'], $data['delta'])) {
+            throw SerializationFailedException::notUnserializable();
+        }
+
+        $this->value = $data['value'];
+        $this->tagVersions = $data['tagVersions'];
+        $this->expiresAt = $data['expiresAt'];
+        $this->delta = $data['delta'];
+    }
 }

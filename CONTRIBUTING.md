@@ -18,13 +18,13 @@ kcode init         # the toolchain devkit.php pins, into .kcode/
 ```
 
 [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`)
-installs the tools and runs this repository's configs (ADR-015). Install
-1.3.1 and check it against its published SHA-256, as the README shows. APCu
+installs the tools and runs this repository's configs (ADR-015). Install once
+the release that `.github/workflows/ci.yml` pins by version and SHA-256. APCu
 needs `apc.enable_cli=1` in `php.ini` for the CLI.
 
 ## Quality Gates
 
-Every pull request must pass the gate of Specification V4.3.3 §29.1:
+Every pull request must pass the gate of Specification V4.11.0 §29.1:
 
 ```bash
 composer check             # cs-check, phpstan, psalm, complexity, test, test-conformance, security
@@ -39,7 +39,7 @@ composer infection         # MSI and covered MSI >= 80 %
 | Static analysis | `composer psalm` | `psalm.xml` — error level 1; every exemption is justified in the file |
 | Budgets | `composer complexity` | `kcode complexity` — §13 budgets; §30 named arguments in `CodeBudgetConformanceTest` |
 | Tests | `composer test`, `test-integration`, `test-conformance` | `phpunit.xml.dist`; APCu needs `apc.enable_cli=1` in `php.ini` |
-| Security | `composer security` | `validate --strict`, `audit` of the runtime and the toolchain, secret scan with self-test, `security` test group |
+| Security | `composer security` | `validate --strict`, `audit` of the runtime and the toolchain, secret scan with self-test, `security` test group and `fail-closed` test group (`kcode test --group=fail-closed`) |
 | Mutation | `composer infection` | `infection.json5` — `src/`, Unit and Integration suites |
 | SBOM | `composer sbom` | CycloneDX 1.5 |
 
@@ -73,7 +73,9 @@ The package follows ARFA 1.3 and the KaririCode Specification V4:
    no `Interface` suffix; a class that only wraps `new` is replaced by a
    constructor or a named constructor.
 9. Magic methods (§29.2): only `__construct`, plus `CacheItemPool::__destruct`
-   (PSR-6 requires deferred items to be persisted); no static properties.
+   (PSR-6 requires deferred items to be persisted), `RedisConnection::__debugInfo`
+   (dumps mask the password) and `__unserialize` of the two stored envelopes (an
+   envelope without one of its properties is refused); no static properties.
 10. Named arguments (§30): method, static and constructor calls with three or
     more arguments name them.
 11. Time and randomness (§19.2) are injected: a PSR-20 clock and a
@@ -86,7 +88,7 @@ Rule 7 is enforced by `kcode complexity` and PHPStan, rule 10 by
 
 ### Documentation
 
-- Each source type's docblock follows Specification V4.3.3 §17: C1 the
+- Each source type's docblock follows Specification V4.11.0 §17: C1 the
   role, then `ARFA 1.3` and `Spec V4` lines; C2 `Preconditions:` and
   `Thread-safety:`; C3 `Side effects:`; C4 `Example:` with indented code; C5
   `References:` (ADRs, SPEC sections) and an `@see` URL. No `@package`,
@@ -106,7 +108,9 @@ Rule 7 is enforced by `kcode complexity` and PHPStan, rule 10 by
   ARFA structure and the complexity budgets.
 - Inject `tests/Fixture/FrozenClock` and a seeded `Randomizer`
   (`new Randomizer(new Mt19937(42))`) instead of sleeping or retrying.
-- Tests that pin a safety property carry `#[Group('security')]`.
+- Tests that pin a safety property carry `#[Group('security')]`; those that
+  inject a fault or hostile input and expect a refusal carry
+  `#[Group('fail-closed')]`.
 - Mutation testing (§19.4): MSI and covered MSI ≥ 80 % (`composer infection`).
 - Coverage floors (§19.5): ≥ 90% on the cache core, ≥ 80% overall
   (`composer test-coverage`, with pcov or Xdebug).
@@ -158,11 +162,11 @@ This package owns 8600–8699:
 | 8630–8639 | keys: `EmptyKeyException`, `ReservedCharacterException`, `ReservedPrefixException` (8630–8632) | Configuration |
 | 8640–8649 | `InvalidOptionException`, `ExtensionMissingException`, `CredentialsRejectedException` (8640–8642) | Configuration |
 | 8650–8659 | PSR bridge exceptions (8650–8653) | Configuration, Runtime |
+| 8660–8699 | reserved | — |
 
 A new failure is a new final class with the next free code of its range, a
 private constructor that fixes it in `CODE`, and one named constructor per
 rule (ADR-017).
-| 8660–8699 | reserved | — |
 
 Retired: the 4.0 codes 1001–1005, 2001 and 3001–3002, and the 8400–8499
 block of the 4.1.0 drafts (ADR-013). `tests/Unit/Exception/ExceptionTest.php`

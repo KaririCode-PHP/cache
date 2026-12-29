@@ -35,7 +35,13 @@ use Random\Randomizer;
  * Side effects: reads layers until a hit, writes through all layers, promotes hits.
  *
  * Example:
- *     $cache = (new LayeredCache())->addLayer(new ApcuAdapter('l1:'), 60)->addLayer(new RedisAdapter(prefix: 'l2:'), 3600);
+ * ```php
+ * $cache = (new \KaririCode\Cache\Core\Layered\LayeredCache())->addLayer(new \KaririCode\Cache\Core\Adapter\ArrayAdapter(), 60)->addLayer(new \KaririCode\Cache\Core\Adapter\ArrayAdapter(), 300);
+ * assert($cache->layerCount() === 2);
+ * $result = $cache->set("k", 42);
+ * assert($result);
+ * assert($cache->get("k") === 42);
+ * ```
  *
  * References: ADR-009; SPEC-001 §8.
  *

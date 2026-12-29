@@ -34,7 +34,14 @@ use Psr\SimpleCache\CacheInterface;
  * Side effects: delegates to the wrapped cache and translates its exceptions.
  *
  * Example:
- *     $simple = new SimpleCache($cache); $simple->set('user.42', $user, new \DateInterval('PT5M'));
+ * ```php
+ * // illustrative — install optional psr/simple-cache in the application (composer require psr/simple-cache).
+ * $cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+ * $simple = new \KaririCode\Cache\Integration\SimpleCache($cache);
+ * $result = $simple->set("user.42", [42], new \DateInterval("PT5M"));
+ * assert($result);
+ * assert($simple->get("user.42") === [42]);
+ * ```
  *
  * References: ADR-011; SPEC-001 §2.3.
  *

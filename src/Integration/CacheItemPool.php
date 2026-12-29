@@ -34,7 +34,14 @@ use Psr\Clock\ClockInterface;
  * Side effects: writes through the wrapped cache; commits pending deferred items on destruction.
  *
  * Example:
- *     $pool = new CacheItemPool($cache); $pool->save($pool->getItem('report')->set($report)->expiresAfter(600));
+ * ```php
+ * // illustrative — install optional psr/cache in the application (composer require psr/cache).
+ * $cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+ * $pool = new \KaririCode\Cache\Integration\CacheItemPool($cache);
+ * $result = $pool->save($pool->getItem("report")->set([42]));
+ * assert($result);
+ * assert($pool->getItem("report")->isHit());
+ * ```
  *
  * References: ADR-011; SPEC-001 §2.3.
  *

@@ -52,7 +52,16 @@ use KaririCode\Contract\Exception\ExceptionInterface;
  * Side effects: none.
  *
  * Example:
- *     try { $cache->get($key); } catch (CacheException $e) { $logger->error($e->getMessage(), ['code' => $e->getCode()]); }
+ * ```php
+ * $cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+ * $refused = false;
+ * try {
+ *     $cache->get("");
+ * } catch (\KaririCode\Cache\Exception\CacheException $error) {
+ *     $refused = $error->getCode() === 8630;
+ * }
+ * assert($refused);
+ * ```
  *
  * References: ADR-013; SPEC-001 §11.
  *

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Tests\Integration\Core\Adapter;
 
+use KaririCode\Cache\Cache;
 use KaririCode\Cache\Core\Adapter\ApcuAdapter;
+use KaririCode\Cache\ValueObject\CacheEntry;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -56,6 +59,26 @@ final class ApcuAdapterTest extends TestCase
 
         self::assertNull($mine->read('a'));
         self::assertSame(2, $other->read('a'));
+    }
+
+    #[Test]
+    #[Group('security')]
+    #[Group('fail-closed')]
+    public function anEnvelopeWithoutItsPropertiesIsAMissAndIsDeleted(): void
+    {
+        $adapter = new ApcuAdapter('t4:');
+        $payload = sprintf('O:%d:"%s":0:{}', strlen(CacheEntry::class), CacheEntry::class);
+        $damaged = unserialize($payload, ['allowed_classes' => false]);
+        apcu_store('t4:one', $damaged);
+        apcu_store('t4:two', $damaged);
+        $adapter->write('whole', 1);
+
+        self::assertSame('default', (new Cache($adapter))->get('one', 'default'));
+        self::assertFalse($adapter->exists('one'));
+        self::assertSame(['two' => null, 'whole' => 1], $adapter->readMultiple(['two', 'whole']));
+        self::assertFalse($adapter->exists('two'));
+        self::assertSame(1, $adapter->stats()->hits);
+        self::assertSame(2, $adapter->stats()->misses);
     }
 
     #[Test]

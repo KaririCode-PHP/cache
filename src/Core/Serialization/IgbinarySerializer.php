@@ -13,18 +13,26 @@ use KaririCode\Cache\Exception\SerializationFailedException;
  *
  * Payloads are usually smaller than native serialize() output. igbinary
  * has no class allowlist, so use it only with backends that the
- * application alone can write to.
+ * application alone can write to. A payload that PHP cannot restore raises
+ * SerializationFailedException; a deprecation that a class raises is not a
+ * failure.
  *
  * ARFA 1.3 P4 (Protocol Agnosticism): interchangeable Serializer.
  * Spec V4: stateless service; fails fast when ext-igbinary is missing.
  *
  * Preconditions: ext-igbinary; only backends the application alone writes to.
- * Thread-safety: stateless; safe to share.
+ * Thread-safety: no mutable serializer state; avoid interleaving calls
+ * whose application-owned serialization hooks suspend execution.
  *
- * Side effects: none.
+ * Side effects: igbinary may invoke application object serialization
+ * hooks; unserialize() installs an error handler for its own duration.
  *
  * Example:
- *     $codec = new PayloadCodec(new IgbinarySerializer());
+ * ```php
+ * // illustrative — requires the optional igbinary PHP extension.
+ * $serializer = new \KaririCode\Cache\Core\Serialization\IgbinarySerializer();
+ * assert($serializer->unserialize($serializer->serialize([42])) === [42]);
+ * ```
  *
  * References: ADR-009; SPEC-001 §2.2.
  *
@@ -58,13 +66,17 @@ final readonly class IgbinarySerializer implements Serializer
     {
         $warning = null;
         set_error_handler(static function (int $severity, string $message) use (&$warning): bool {
-            $warning = $message;
+            if (0 === ($severity & (E_DEPRECATED | E_USER_DEPRECATED))) {
+                $warning = $message;
+            }
 
             return true;
         });
 
         try {
             $value = igbinary_unserialize($data);
+        } catch (\Throwable $e) {
+            throw $e instanceof SerializationFailedException ? $e : SerializationFailedException::notUnserializable(previous: $e);
         } finally {
             restore_error_handler();
         }

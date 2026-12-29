@@ -2,8 +2,8 @@
 
 ## Version
 
-4.1.0 — 2026-10-02 (supersedes the 4.0.0 text of 2026-03-01); conforms to
-KaririCode Specification V4.3.3 and kariricode/contract 2.11
+7.0.0 — 2026-12-28 (4.1.0: 2026-10-02; 4.0.0: 2026-03-01); conforms to
+KaririCode Specification 4.11.0 and kariricode/contract ^2.11
 
 ## Abstract
 
@@ -50,8 +50,8 @@ loop in a persistent runtime; this package offers neither, so 4.0's
 
 | Concern | Control |
 |---|---|
-| Deserialization of stored data | `PhpSerializer(allowedClasses: [...])` allowlist (package envelopes always admitted); corrupt payloads raise 8604 and become misses. The PHP manual warns that no option makes `unserialize()` safe for untrusted input: only point the cache at backends the application alone can write to. |
-| File permissions | `FilesystemAdapter` modes validated (0–07777), atomic writes (temporary file + rename), `flush()`/`gc()` touch only files named by the adapter |
+| Deserialization of stored data | `PhpSerializer(allowedClasses: [...])` explicit restrictive allowlist (package envelopes always admitted and the only classes admitted by default); corrupt payloads, and payloads that hold an object of another class at any depth, raise 8604 and become misses. `IgbinarySerializer` and APCu have no class list. The PHP manual warns that no option makes `unserialize()` safe for untrusted input: only point the cache at backends the application alone can write to. |
+| File permissions | `FilesystemAdapter` modes validated (0–07777), atomic writes (temporary file + rename), the temporary file gets its mode before the content; `flush()`/`gc()` enter only shard directories and touch only files named by the adapter |
 | Secrets | Redis password marked `#[\SensitiveParameter]` |
 
 ### 2.3 PSR-6 / PSR-16
@@ -83,9 +83,9 @@ Through `CacheItemPool` and `SimpleCache` (ADR-011). Verified by
 | §29.1 gate commands | `phpstan`, `psalm`, `complexity`, `test`, `test-integration`, `test-conformance`, `infection`, `security`, `sbom`, `check` in `composer.json`; CI runs `check`, `test-integration`, `infection`, `sbom` |
 | §30 named arguments | method, static and constructor calls with three or more arguments use names — 0 positional calls, checked by `CodeBudgetConformanceTest` |
 | §31 coupling | runtime `require`: `php`, `kariricode/contract`, `psr/clock` — checked by `ArfaConformanceTest` |
-| §32 supply chain | actions pinned by commit SHA, service image by digest, `persist-credentials: false`; CycloneDX 1.5 SBOM; `composer.lock` not committed while the contract comes from a path repository; signed releases at release time |
+| §32 supply chain | actions pinned by commit SHA, service image by digest, `persist-credentials: false`; CycloneDX 1.5 SBOM; `composer.lock` committed; signed releases at release time |
 | E-040 value objects | derived values are query methods (`CacheEntry::isExpiredAt()`, `AdapterStats::hitRatio()`); hooks only on non-readonly classes (`NullEvictionPolicy::$capacity`) |
-| E-047 messages | exception messages never echo keys, rejected values or store names — `ExceptionTest::testMessagesNeverEchoARejectedValue` (group `security`) |
+| E-047 messages | exception messages never echo keys, rejected values or store names — `ExceptionTest::messagesNeverEchoARejectedValue` (group `security`) |
 
 ### 2.5 Formatting
 
@@ -96,7 +96,7 @@ Plus `declare(strict_types=1)`, alphabetical imports and no unused imports.
 
 ---
 
-## 3. Package Inventory (60 source files)
+## 3. Package Inventory (71 source files)
 
 | Directory | Files |
 |---|---|
@@ -108,6 +108,7 @@ Plus `declare(strict_types=1)`, alphabetical imports and no unused imports.
 | `Core/Compression/` | NullCompressor, ZlibCompressor |
 | `Core/Eviction/` | FifoPolicy, LfuPolicy, LruPolicy, NullEvictionPolicy, SievePolicy |
 | `Core/Eviction/Node/` | LruNode, SieveNode |
+| `Core/Key/` | KeyValidator (`@internal`) |
 | `Core/Layered/` | LayeredCache |
 | `Core/Registry/` | CacheRegistry |
 | `Core/Scope/` | ScopedCache |
@@ -119,6 +120,7 @@ Plus `declare(strict_types=1)`, alphabetical imports and no unused imports.
 | `Event/` | NullEventListener |
 | `Exception/` | CacheException (marker interface) and one final class per code: ReadFailedException, WriteFailedException, DeleteFailedException, FlushFailedException, SerializationFailedException, DecompressionFailedException, ConnectionException, StoreNotFoundException, EmptyKeyException, ReservedCharacterException, ReservedPrefixException, InvalidOptionException, ExtensionMissingException, CredentialsRejectedException |
 | `Integration/` | SimpleCache, CacheItemPool, CacheItem |
+| `Integration/Console/` | CacheClearCommand |
 | `Integration/Exception/` | SimpleCacheException, SimpleCacheInvalidArgumentException, CacheItemPoolException, CacheItemPoolInvalidArgumentException |
 | `Provider/` | CacheServiceProvider |
 | `ValueObject/` | AdapterStats, CacheEntry, EvictionResult, TaggedEntry, WarmupResult |
@@ -134,7 +136,7 @@ Plus `declare(strict_types=1)`, alphabetical imports and no unused imports.
 | Stateless service — `final class` | NullAdapter, NullEvictionPolicy (property hook for `capacity`, allowed on non-readonly classes) |
 | Contract | the ten interfaces in `Contract/` |
 | Pure enum (E-003) | EvictionStrategy |
-| Exception | marker interface `CacheException` (extends the contract's `ExceptionInterface`) and nine final classes, each extending an SPL exception and implementing exactly one contract family |
+| Exception | marker interface `CacheException` (extends the contract's `ExceptionInterface`) and eighteen final classes, each extending an SPL exception and implementing exactly one contract family |
 
 `Cache` and `TagAwareCache` hold collaborators only; the mutable state lives
 in the policy, the adapter and the listener they receive.
@@ -170,7 +172,7 @@ the PSR-6 methods mandated by an external contract (`CacheItem`).
 | Delete | idempotent: `true` unless the backend refused |
 | Envelope | `Cache`/`LayeredCache` store `CacheEntry`, `TagAwareCache` stores `TaggedEntry` (ADR-009) |
 | Cached `null` | a hit for all three implementations |
-| Unreadable entry | deleted and reported as a miss |
+| Unreadable entry (corrupt, an envelope without one of its properties, or with an object of a class that is not listed) | deleted and reported as a miss |
 | Capacity | the eviction policy's `capacity` (default 10 000, `0` = unbounded), tracked in process memory (ADR-010) |
 
 ---
@@ -187,7 +189,12 @@ the PSR-6 methods mandated by an external contract (`CacheItem`).
 
 `FilesystemAdapter` reads only the two header lines in `exists()` and
 `gc()`; a key-line mismatch (hash collision) is a miss. GC runs on writes
-with probability `gcProbability/gcDivisor` (default 1/1000).
+with probability `gcProbability/gcDivisor` (default 1/1000) and also deletes
+temporary files older than an hour. `flush()`, `gc()` and `stats()` skip a
+directory that cannot be opened or that disappears; `flush()` returns `false`
+when a file of the adapter, or a shard directory it may not open, is left. A
+write whose shard directory a concurrent `flush()` removes is tried once more
+before it raises 8601.
 
 ---
 
@@ -318,7 +325,9 @@ belongs in kariricode/contract or in the Specification.
 
 ## 13. Quality Gates
 
-Measured on 2026-10-02 with PHP 8.4.26, Redis 7.0.15 and APCu, 1 vCPU.
+Results of version 4.1.0, measured on 2026-10-02 with PHP 8.4.26, Redis 7.0.15
+and APCu, 1 vCPU. Those of 7.0.0 are in
+[QD-V4110-COMPLIANCE](../quality/QD-V4110-COMPLIANCE.md).
 
 | Gate | Command | Result |
 |---|---|---|
@@ -351,3 +360,8 @@ Measured on 2026-10-02 with PHP 8.4.26, Redis 7.0.15 and APCu, 1 vCPU.
 | [012](../adr/ADR-012-versioned-tag-invalidation.md) | Tag Invalidation with Random Versions |
 | [013](../adr/ADR-013-contract-2.11-alignment.md) | Alignment with kariricode/contract 2.11 |
 | [014](../adr/ADR-014-injectable-time-and-randomness.md) | Injectable Time and Randomness |
+| [015](../adr/ADR-015-toolchain-through-kcode.md) | Quality Toolchain through KaririCode Devkit, with the Root Configs |
+| [016](../adr/ADR-016-specification-4-8-1.md) | Specification 4.8.1 — Failures, Names and the Request Path |
+| [017](../adr/ADR-017-one-class-per-failure-and-names-of-the-domain.md) | One Class per Failure, Names of the Domain, and What 5.1.0 Deprecated Goes |
+| [018](../adr/ADR-018-cache-clear-and-recipe.md) | cache:clear for kariricode/console and a recipe for kcli add |
+| [019](../adr/ADR-019-strict-native-class-allowlist.md) | Require a Restrictive Native Serialization Class Allowlist |

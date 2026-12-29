@@ -23,7 +23,10 @@ use KaririCode\Contract\Exception\Configuration;
  * Side effects: none.
  *
  * Example:
- *     $registry->has('sessions') ? $registry->store('sessions') : $registry->store();
+ * ```php
+ * $error = \KaririCode\Cache\Exception\StoreNotFoundException::notRegistered();
+ * assert($error->getCode() === 8620);
+ * ```
  *
  * References: ADR-013; SPEC-001 §8, §11.
  *

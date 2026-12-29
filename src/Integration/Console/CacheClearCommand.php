@@ -31,8 +31,10 @@ use KaririCode\Contract\Exception\ExceptionInterface;
  * when a store reports that it could not clear.
  *
  * Example:
- *     php bin/console cache:clear
- *     php bin/console cache:clear --store=sessions
+ * ```php
+ * $command = new \KaririCode\Cache\Integration\Console\CacheClearCommand(new \KaririCode\Cache\Core\Registry\CacheRegistry());
+ * assert($command->name === "cache:clear");
+ * ```
  *
  * References: ADR-018; PSR-16 CacheInterface::clear().
  *

@@ -22,13 +22,17 @@ use KaririCode\Cache\Exception\SerializationFailedException;
  * Spec V4: stateless service (final readonly class).
  *
  * Preconditions: decode() receives a payload produced by encode() with the
- * same serializer and compressor.
- * Thread-safety: stateless; safe to share.
+ * same serializer and compressor, from a trusted application-controlled backend.
+ * Thread-safety: as safe to share as the injected serializer and compressor.
  *
- * Side effects: none.
+ * Side effects: those of the injected serializer and compressor, including
+ * serialization hooks for application objects.
  *
  * Example:
- *     $codec = new PayloadCodec(new PhpSerializer([Product::class]), new ZlibCompressor(threshold: 1024));
+ * ```php
+ * $codec = new \KaririCode\Cache\Core\Serialization\PayloadCodec();
+ * assert($codec->decode($codec->encode(["id" => 42])) === ["id" => 42]);
+ * ```
  *
  * References: ADR-005; ADR-009; SPEC-001 §7.
  *

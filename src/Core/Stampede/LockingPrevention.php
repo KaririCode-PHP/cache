@@ -26,7 +26,13 @@ use KaririCode\Cache\Exception\InvalidOptionException;
  * Side effects: in-memory locks only.
  *
  * Example:
- *     $cache = new Cache($adapter, stampedePrevention: new LockingPrevention(lockDuration: 5.0));
+ * ```php
+ * $policy = new \KaririCode\Cache\Core\Stampede\LockingPrevention(lockDuration: 5.0);
+ * $result = $policy->tryLock("k", 1.0);
+ * assert($result);
+ * $result = $policy->tryLock("k", 2.0);
+ * assert(!$result);
+ * ```
  *
  * References: ADR-008.
  *

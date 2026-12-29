@@ -20,7 +20,10 @@ use Psr\Clock\ClockInterface;
  * Side effects: reads the system clock.
  *
  * Example:
- *     $cache = new Cache(new ArrayAdapter(), clock: new SystemClock());
+ * ```php
+ * $clock = new \KaririCode\Cache\Core\Clock\SystemClock();
+ * assert($clock->now() instanceof \DateTimeImmutable);
+ * ```
  *
  * References: ADR-014; SPEC-001 §9.
  *

@@ -24,7 +24,11 @@ use KaririCode\Contract\Exception\Runtime;
  * Side effects: none.
  *
  * Example:
- *     throw SimpleCacheException::fromCacheFailure($backendException);
+ * ```php
+ * // illustrative — install optional psr/simple-cache in the application (composer require psr/simple-cache).
+ * $error = \KaririCode\Cache\Integration\Exception\SimpleCacheException::fromCacheFailure(\KaririCode\Cache\Exception\ReadFailedException::fromBackend());
+ * assert($error->getCode() === 8651 && $error->getPrevious() !== null);
+ * ```
  *
  * References: ADR-011; SPEC-001 §2.3, §11.
  *

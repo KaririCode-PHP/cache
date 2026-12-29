@@ -26,7 +26,15 @@ use Psr\Clock\ClockInterface;
  * Side effects: none; the pool persists it.
  *
  * Example:
- *     $item = $pool->getItem('k')->set($value)->expiresAfter(60);
+ * ```php
+ * // illustrative — install optional psr/cache in the application (composer require psr/cache).
+ * $cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+ * $pool = new \KaririCode\Cache\Integration\CacheItemPool($cache);
+ * $item = $pool->getItem("k")->set(42)->expiresAfter(60);
+ * $result = $pool->save($item);
+ * assert($result);
+ * assert($pool->getItem("k")->get() === 42);
+ * ```
  *
  * References: ADR-011.
  *

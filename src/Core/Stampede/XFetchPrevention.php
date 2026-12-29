@@ -28,7 +28,10 @@ use Random\Randomizer;
  * Side effects: draws one random number per decision before the expiry.
  *
  * Example:
- *     $xfetch = new XFetchPrevention(beta: 1.0, randomizer: new Randomizer(new Mt19937(42)));
+ * ```php
+ * $policy = new \KaririCode\Cache\Core\Stampede\XFetchPrevention(beta: 1.0, randomizer: new \Random\Randomizer(new \Random\Engine\Mt19937(42)));
+ * assert(!$policy->shouldRecompute("k", 1.0, 1000.0, 0.0));
+ * ```
  *
  * References: ADR-002; SPEC-001 §9.
  *

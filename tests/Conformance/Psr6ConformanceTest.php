@@ -115,6 +115,7 @@ final class Psr6ConformanceTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function illegalKeysRaiseThePsrInvalidArgumentException(): void
     {
         foreach (['', 'a:b', 'a{b', 'a@b'] as $key) {

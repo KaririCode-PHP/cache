@@ -28,16 +28,16 @@
         "psr/clock": "^1.0"
     },
     "require-dev": {
-        "kariricode/console": "^6.1"
+        "kariricode/console": "^7.1"
     },
     "suggest": {
         "ext-apcu": "Required by ApcuAdapter (shared-memory cache)",
         "ext-igbinary": "Required by IgbinarySerializer (compact binary serialization)",
         "ext-redis": "Required by RedisAdapter (distributed, persistent cache)",
         "ext-zlib": "Required by ZlibCompressor",
-        "psr/cache": "Required by Psr6Bridge (PSR-6 interoperability)",
-        "psr/simple-cache": "Required by Psr16Bridge (PSR-16 interoperability)",
-        "kariricode/console": "cache:clear, through CacheServiceProvider (^6.1)"
+        "psr/cache": "Required by CacheItemPool (PSR-6 interoperability)",
+        "psr/simple-cache": "Required by SimpleCache (PSR-16 interoperability)",
+        "kariricode/console": "cache:clear, through CacheServiceProvider (^6.1 || ^7.0)"
     },
     "autoload": {
         "psr-4": {
@@ -71,7 +71,8 @@
             "@composer audit --locked --working-dir=.kcode",
             "kcode secret:scan",
             "kcode secret:scan --self-test",
-            "kcode test --group=security"
+            "kcode test --group=security",
+            "kcode test --group=fail-closed"
         ],
         "sbom": "kcode sbom sbom.cdx.json",
         "check": [
@@ -92,7 +93,7 @@
     "extra": {
         "kariricode": {
             "component": "cache",
-            "spec": "4.8.1",
+            "spec": "4.11.0",
             "arfa": {
                 "version": "1.3",
                 "level": 1
@@ -112,7 +113,7 @@
             }
         },
         "branch-alias": {
-            "dev-main": "6.x-dev"
+            "dev-main": "7.x-dev"
         }
     },
     "support": {

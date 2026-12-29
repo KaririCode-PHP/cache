@@ -25,7 +25,10 @@ use KaririCode\Contract\Exception\Runtime;
  * Side effects: none.
  *
  * Example:
- *     throw FlushFailedException::fromBackend($redisException);
+ * ```php
+ * $error = \KaririCode\Cache\Exception\FlushFailedException::fromBackend();
+ * assert($error->getCode() === 8603);
+ * ```
  *
  * References: ADR-013, ADR-016, ADR-017; SPEC-001 §11; Specification 4.8.1
  * §8.4.

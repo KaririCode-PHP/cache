@@ -42,7 +42,13 @@ use Random\Randomizer;
  * Side effects: reads 1 + n keys per tagged read; writes tag version keys.
  *
  * Example:
- *     $orders = $cache->remember('user:42:orders', fn () => $repository->ordersOf(42), 600, ['user:42']);
+ * ```php
+ * $cache = new \KaririCode\Cache\Core\Tag\TagAwareCache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+ * $cache->setTagged("orders", [42], ["user:42"]);
+ * assert($cache->get("orders") === [42]);
+ * $cache->invalidateTags(["user:42"]);
+ * assert($cache->get("orders") === null);
+ * ```
  *
  * References: ADR-012; SPEC-001 §8.
  *

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\ValueObject;
 
+use KaririCode\Cache\Exception\SerializationFailedException;
+
 /**
  * Envelope persisted in the backend by Cache and LayeredCache: the value
  * plus the metadata XFetch needs on every worker (logical expiry, recompute
@@ -21,10 +23,14 @@ namespace KaririCode\Cache\ValueObject;
  * the logical expiry (the fresh horizon for rememberStale()).
  * Thread-safety: immutable; safe to share.
  *
- * Side effects: none.
+ * Side effects: none. Restoring a stored entry that lacks a property fails.
  *
  * Example:
- *     $entry = CacheEntry::withTtl($report, ttl: 600, now: microtime(true));
+ * ```php
+ * $entry = \KaririCode\Cache\ValueObject\CacheEntry::withTtl([42], ttl: 60, now: 100.0);
+ * assert(!$entry->isExpiredAt(159.0));
+ * assert($entry->isExpiredAt(161.0));
+ * ```
  *
  * References: ADR-009; SPEC-001 §6.
  *
@@ -44,6 +50,29 @@ final readonly class CacheEntry
         public float $delta = 0.0,
         public array $tags = [],
     ) {}
+
+    /**
+     * Restores a stored entry; a property it lacks would only fail when a
+     * cache reads it.
+     *
+     * @internal called by the serializers
+     *
+     * @param array{value?: mixed, createdAt?: float, expiresAt?: float|null, delta?: float, tags?: list<string>} $data
+     *
+     * @throws SerializationFailedException when a property is missing
+     */
+    public function __unserialize(array $data): void
+    {
+        if (!array_key_exists('value', $data) || !array_key_exists('expiresAt', $data) || !isset($data['createdAt'], $data['delta'], $data['tags'])) {
+            throw SerializationFailedException::notUnserializable();
+        }
+
+        $this->value = $data['value'];
+        $this->createdAt = $data['createdAt'];
+        $this->expiresAt = $data['expiresAt'];
+        $this->delta = $data['delta'];
+        $this->tags = $data['tags'];
+    }
 
     /**
      * @param int|null $ttl Logical lifetime in seconds; null = no expiry.

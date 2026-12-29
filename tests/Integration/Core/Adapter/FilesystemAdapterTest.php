@@ -95,6 +95,7 @@ final class FilesystemAdapterTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function corruptOrForeignEntriesAreMisses(): void
     {
         $adapter = new FilesystemAdapter($this->directory, new FilesystemOptions(shardingLevels: 0));

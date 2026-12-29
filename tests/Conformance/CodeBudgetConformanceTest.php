@@ -23,6 +23,8 @@ final class CodeBudgetConformanceTest extends TestCase
 {
     /** Magic methods allowed besides __construct, with the reason. */
     private const array ALLOWED_MAGIC = [
+        'CacheEntry::__unserialize' => 'a stored envelope without one of its properties must be refused, by every serializer',
+        'TaggedEntry::__unserialize' => 'the same, for tagged entries',
         'CacheItemPool::__destruct' => 'PSR-6: deferred items must eventually be persisted',
         'RedisConnection::__debugInfo' => 'dumps mask the password, as the connection values of kariricode/database, orm and nosql do',
     ];

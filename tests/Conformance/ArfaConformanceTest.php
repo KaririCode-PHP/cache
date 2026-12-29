@@ -20,7 +20,7 @@ final class ArfaConformanceTest extends TestCase
         'Preconditions (C2)' => '/\* Preconditions: \S/',
         'Thread-safety (C2)' => '/\* Thread-safety: \S/',
         'Side effects (C3)' => '/\* Side effects: \S/',
-        'Example (C4)' => '/\* Example:\n \*     \S/',
+        'Example (C4)' => '/\* Example:\n \* (?:(?:    \S)|(?:```php\n \* \S))/',
         'References (C5)' => '/\* References: \S/',
         '@see URL' => '/@see\s+https?:\/\//',
     ];
@@ -155,7 +155,7 @@ final class ArfaConformanceTest extends TestCase
             self::assertMatchesRegularExpression('#^(php|kariricode/contract|psr/[a-z-]+)$#', $package);
         }
 
-        self::assertSame('4.8.1', $composer['extra']['kariricode']['spec']);
+        self::assertSame('4.11.0', $composer['extra']['kariricode']['spec']);
         self::assertSame(['version' => '1.3', 'level' => 1], $composer['extra']['kariricode']['arfa']);
         self::assertSame('5.0', $composer['extra']['kariricode']['asvs']['version']);
         self::assertSame('8600–8699', $composer['extra']['kariricode']['error-code-range']);

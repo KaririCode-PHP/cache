@@ -30,7 +30,11 @@ use KaririCode\Contract\Exception\Configuration;
  * Side effects: none.
  *
  * Example:
- *     throw SimpleCacheInvalidArgumentException::fromInvalidKey($invalidKey);
+ * ```php
+ * // illustrative — install optional psr/simple-cache in the application (composer require psr/simple-cache).
+ * $error = \KaririCode\Cache\Integration\Exception\SimpleCacheInvalidArgumentException::fromInvalidKey(\KaririCode\Cache\Exception\EmptyKeyException::rejected());
+ * assert($error->getCode() === 8650 && $error->getPrevious() !== null);
+ * ```
  *
  * References: ADR-011; SPEC-001 §2.3, §11.
  *

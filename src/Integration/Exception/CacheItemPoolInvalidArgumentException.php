@@ -30,7 +30,11 @@ use KaririCode\Contract\Exception\Configuration;
  * Side effects: none.
  *
  * Example:
- *     throw CacheItemPoolInvalidArgumentException::fromInvalidKey($invalidKey);
+ * ```php
+ * // illustrative — install optional psr/cache in the application (composer require psr/cache).
+ * $error = \KaririCode\Cache\Integration\Exception\CacheItemPoolInvalidArgumentException::fromInvalidKey(\KaririCode\Cache\Exception\EmptyKeyException::rejected());
+ * assert($error->getCode() === 8652 && $error->getPrevious() !== null);
+ * ```
  *
  * References: ADR-011; SPEC-001 §2.3, §11.
  *

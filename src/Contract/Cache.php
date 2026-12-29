@@ -28,7 +28,11 @@ use KaririCode\Cache\Exception\ReservedCharacterException;
  * Side effects: implementation-defined (backend I/O, factory calls).
  *
  * Example:
- *     function report(Cache $cache): array { return $cache->remember('report', fn () => build(), 600); }
+ * ```php
+ * $cache = new \KaririCode\Cache\Cache(new \KaririCode\Cache\Core\Adapter\ArrayAdapter());
+ * $read = static fn (\KaririCode\Cache\Contract\Cache $c): mixed => $c->remember("report", fn () => [42], 60);
+ * assert($read($cache) === [42]);
+ * ```
  *
  * References: SPEC-001 §5, §6.
  *

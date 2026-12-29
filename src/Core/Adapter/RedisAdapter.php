@@ -36,7 +36,15 @@ use KaririCode\Cache\ValueObject\AdapterStats;
  * Side effects: network I/O; flush() runs SCAN + DEL on the prefix, FLUSHDB without one.
  *
  * Example:
- *     $adapter = new RedisAdapter(new RedisConnection(host: 'redis'), prefix: 'app:');
+ * ```php
+ * // illustrative — needs an explicitly configured, private Redis server.
+ * $connection = new \KaririCode\Cache\Configuration\RedisConnection(host: "127.0.0.1", port: (int) (getenv("CACHE_REDIS_PORT") ?: 6379));
+ * $adapter = new \KaririCode\Cache\Core\Adapter\RedisAdapter($connection, prefix: "example:");
+ * $result = $adapter->write("k", 42);
+ * assert($result);
+ * assert($adapter->read("k") === 42);
+ * $adapter->remove("k");
+ * ```
  *
  * References: ADR-005; ADR-010; SPEC-001 §7.
  *
@@ -198,11 +206,14 @@ final class RedisAdapter implements CacheAdapter
             return $this->removeMultiple(array_map(strval(...), array_keys($values)));
         }
 
+        // Before the pipeline opens: a value that cannot be serialized must
+        // not leave the connection in pipeline mode.
+        $payloads = array_map($this->encode(...), $values);
+
         try {
             $pipeline = $this->redis->pipeline();
 
-            foreach ($values as $key => $value) {
-                $payload = $this->encode($value);
+            foreach ($payloads as $key => $payload) {
                 null === $ttl
                     ? $pipeline->set($this->prefix . $key, $payload)
                     : $pipeline->setex(key: $this->prefix . $key, expire: $ttl, value: $payload);

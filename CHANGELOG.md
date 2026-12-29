@@ -6,6 +6,69 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [7.0.0] — 2026-12-28
+
+### Security
+
+- **Breaking:** `new PhpSerializer()` restores objects of the classes you list
+  and of no other. The list is empty by default, also in `PayloadCodec`,
+  `RedisAdapter`, `FilesystemAdapter` and the store that `kcli add cache`
+  writes. To cache objects, list every class, nested and built-in ones too
+  (`stdClass`, `DateTimeImmutable`), and pass the codec to the adapter:
+  `codec: new PayloadCodec(new PhpSerializer(allowedClasses: [Product::class]))`.
+  Scalars, arrays, enums and the package's own envelopes need no entry
+  (ADR-019).
+- **Breaking:** `PhpSerializer(allowedClasses: true)` raises a `TypeError`; the
+  parameter is `array`, no longer `array|true`.
+- An entry with an object of a class that is not listed, at any depth, or of a
+  class that no longer exists, is a miss and is deleted. It no longer comes back
+  as `__PHP_Incomplete_Class`, which `LayeredCache` could copy to APCu, where the
+  original class was restored. Existing entries whose classes are listed stay
+  readable; clearing the stores is optional.
+- `FilesystemAdapter` sets the mode of a file before it writes the value. With
+  `filePermissions: 0o600`, other users could open the file for a moment.
+
+### Fixed
+
+- `FilesystemAdapter::flush()` and `gc()` no longer delete the entries of a
+  store in a subdirectory, and `stats()` no longer counts them. A subdirectory
+  with a name of two hexadecimal digits is the exception (README).
+- `FilesystemAdapter::flush()` returns `false` when it could not delete a file,
+  so `cache:clear` reports the failure instead of success.
+- `FilesystemAdapter` skips a directory that it cannot open or that disappears.
+  Before, `write()`, `flush()` and `stats()` could throw
+  `UnexpectedValueException`.
+- A write whose directory is removed by a `flush()` of another process is tried
+  once more. Before, it failed at once with `WriteFailedException`.
+- `PhpSerializer` and `IgbinarySerializer` restore an object whose class raises a
+  deprecation, for example for a dynamic property. Before, the entry was deleted
+  and read as a miss.
+- A stored entry that lacks one of the package's own properties is a miss and is
+  deleted. Before, `get()` and `remember()` threw an `Error` on every call.
+- `IgbinarySerializer` reports an object that cannot be restored as
+  `SerializationFailedException`, so the entry is a miss.
+- `RedisAdapter::writeMultiple()` leaves the connection usable when a value
+  cannot be serialized. Before, every later read of that adapter was a miss and
+  every write failed.
+- `FilesystemAdapter::gc()` deletes temporary files older than an hour, which a
+  stopped process left behind.
+
+### Changed
+
+- `ArrayAdapter`, `ApcuAdapter` and `IgbinarySerializer` have no class list and
+  work as before.
+- Only 7.x receives security fixes (`SECURITY.md`).
+- The tests that prove a refusal form the group `fail-closed`
+  (`kcode test --group=fail-closed`).
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
+
+### Documentation
+
+- The README opens with what the library is for, its use cases and its feature
+  families, and says how to upgrade to the class list.
+
 ## [6.1.2] — 2026-12-22
 
 ### Security

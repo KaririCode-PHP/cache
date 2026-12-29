@@ -29,6 +29,7 @@ final class PhpSerializerHardeningTest extends TestCase
 
     #[Group('security')]
     #[Test]
+    #[Group('fail-closed')]
     public function trailingBytesAreRejectedWithTheParserDiagnostic(): void
     {
         try {
@@ -48,6 +49,7 @@ final class PhpSerializerHardeningTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function theErrorHandlerIsRestoredAfterAFailure(): void
     {
         $marker = static fn(): bool => true;

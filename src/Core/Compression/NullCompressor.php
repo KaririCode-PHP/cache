@@ -18,7 +18,11 @@ use KaririCode\Cache\Contract\Compressor;
  * Side effects: none.
  *
  * Example:
- *     $codec = new PayloadCodec(compressor: new NullCompressor());
+ * ```php
+ * $compressor = new \KaririCode\Cache\Core\Compression\NullCompressor();
+ * $text = str_repeat("cache", 500);
+ * assert($compressor->decompress($compressor->compress($text)) === $text);
+ * ```
  *
  * References: ADR-005.
  *

@@ -3,19 +3,19 @@
     "php_version": "8.4.28",
     "lanes": {
         "cache-get/jit": {
-            "instructions": 1309352,
+            "instructions": 1312121,
             "ratio": null
         },
         "cache-get/opcache": {
-            "instructions": 2841008,
+            "instructions": 2900779,
             "ratio": null
         },
         "cache-set/jit": {
-            "instructions": 13674109,
+            "instructions": 14142572,
             "ratio": null
         },
         "cache-set/opcache": {
-            "instructions": 16433744,
+            "instructions": 16989899,
             "ratio": null
         }
     }
