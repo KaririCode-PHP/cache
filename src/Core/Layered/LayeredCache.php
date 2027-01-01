@@ -114,7 +114,7 @@ final class LayeredCache implements LayeredCacheContract
 
         $success = true;
 
-        foreach ($this->layers as $layer) {
+        foreach (array_reverse($this->layers) as $layer) {
             $success = $layer['adapter']->remove($key) && $success;
         }
 
@@ -140,7 +140,7 @@ final class LayeredCache implements LayeredCacheContract
     {
         $success = true;
 
-        foreach ($this->layers as $layer) {
+        foreach (array_reverse($this->layers) as $layer) {
             $success = $layer['adapter']->flush() && $success;
         }
 

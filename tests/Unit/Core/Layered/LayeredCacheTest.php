@@ -28,6 +28,24 @@ final class LayeredCacheTest extends TestCase
     }
 
     #[Test]
+    public function aReadDuringInvalidationCannotPromoteTheDeletedEntry(): void
+    {
+        $fast = new TtlRecordingAdapter();
+        $cache = (new LayeredCache())->addLayer($fast, 60)->addLayer($this->l2, 3600);
+        $fast->afterRemoval = static function () use ($cache): void {
+            $cache->get('key');
+        };
+
+        $cache->set('key', 42);
+        self::assertTrue($cache->delete('key'));
+        self::assertFalse($cache->has('key'));
+
+        $cache->set('key', 42);
+        self::assertTrue($cache->clear());
+        self::assertFalse($cache->has('key'));
+    }
+
+    #[Test]
     public function writeThroughStoresTheSameEnvelopeInEveryLayer(): void
     {
         $this->cache->set('key', 'value');

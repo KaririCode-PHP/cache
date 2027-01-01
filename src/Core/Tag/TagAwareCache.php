@@ -88,6 +88,30 @@ final readonly class TagAwareCache implements TagAwareCacheContract
         }
     }
 
+    /**
+     * Refresh a tagged value even on a hit. Snapshot the versions before reading
+     * the source so an invalidation during the read makes this entry stale.
+     *
+     * @param callable(): mixed $factory
+     * @param list<string> $tags
+     */
+    public function refreshTagged(string $key, callable $factory, array $tags, ?int $ttl = null): mixed
+    {
+        $this->validateKey($key);
+        if (null !== $ttl && $ttl <= 0) {
+            $this->setTagged(key: $key, value: null, tags: $tags, ttl: $ttl);
+
+            return $factory();
+        }
+
+        $entry = $this->compute(factory: $factory, versions: $this->currentVersions($tags), logicalTtl: $ttl);
+        if (!$this->adapter->write(key: $key, value: $entry, ttl: $ttl)) {
+            throw WriteFailedException::fromBackend();
+        }
+
+        return $entry->value;
+    }
+
     #[\Override]
     public function invalidateTags(array $tags): bool
     {

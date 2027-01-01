@@ -17,6 +17,9 @@ final class TtlRecordingAdapter implements CacheAdapter
     /** @var list<array{key: string, ttl: int|null}> */
     public array $writes = [];
 
+    /** @var (\Closure(): void)|null */
+    public ?\Closure $afterRemoval = null;
+
     private readonly ArrayAdapter $inner;
 
     public function __construct()
@@ -54,7 +57,12 @@ final class TtlRecordingAdapter implements CacheAdapter
 
     public function remove(string $key): bool
     {
-        return $this->inner->remove($key);
+        $result = $this->inner->remove($key);
+        if ($this->afterRemoval !== null) {
+            ($this->afterRemoval)();
+        }
+
+        return $result;
     }
 
     public function exists(string $key): bool
@@ -64,7 +72,12 @@ final class TtlRecordingAdapter implements CacheAdapter
 
     public function flush(): bool
     {
-        return $this->inner->flush();
+        $result = $this->inner->flush();
+        if ($this->afterRemoval !== null) {
+            ($this->afterRemoval)();
+        }
+
+        return $result;
     }
 
     public function readMultiple(array $keys): array
