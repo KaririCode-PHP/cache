@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Configuration;
 
+use KaririCode\Cache\Contract\RefusedEntryListener;
 use KaririCode\Cache\Exception\InvalidOptionException;
 
 /**
  * Validated options of FilesystemAdapter: file and directory modes,
- * sharding depth and garbage-collection probability.
+ * sharding depth, garbage-collection probability and the listener for
+ * refused entries.
  *
  * Replaces five scalar parameters of the adapter's constructor (Spec V4
  * §13). Garbage collection runs on a write with probability
@@ -37,7 +39,8 @@ use KaririCode\Cache\Exception\InvalidOptionException;
 final readonly class FilesystemOptions
 {
     /**
-     * @param int $shardingLevels Directory levels, 0..8 (two hex characters each).
+     * @param int                   $shardingLevels Directory levels, 0..8 (two hex characters each).
+     * @param ?RefusedEntryListener $refusals       Learns of an entry that could not be decoded.
      */
     public function __construct(
         public int $directoryPermissions = 0o755,
@@ -45,6 +48,7 @@ final readonly class FilesystemOptions
         public int $shardingLevels = 2,
         public int $gcProbability = 1,
         public int $gcDivisor = 1000,
+        public ?RefusedEntryListener $refusals = null,
     ) {
         foreach (['directoryPermissions' => $directoryPermissions, 'filePermissions' => $filePermissions] as $option => $mode) {
             if ($mode < 0 || $mode > 0o7777) {

@@ -17,6 +17,7 @@ return [
         'benchmarks' => [
             'cache-get' => ['script' => 'tools/quality/lane-get.php'],
             'cache-set' => ['script' => 'tools/quality/lane-set.php'],
+            'cache-decode' => ['script' => 'tools/quality/lane-decode.php'],
         ],
         'modes' => ['opcache', 'jit'],
         'tolerance' => 0.01,

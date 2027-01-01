@@ -6,6 +6,29 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `RefusedEntryListener`, an optional listener of `RedisAdapter` and of
+  `FilesystemAdapter` through its options (`refusals:`), learns of an entry that could not be decoded, and
+  `SerializationFailedException::$refusedClass` names the class that `PhpSerializer`
+  does not list. Before, a class missing from the list was only seen as a miss on
+  every call.
+- `StampedeLock`, the contract of a stampede strategy that holds a lock.
+- The instruction lane `cache-decode` counts the decoding of an entry with 2,000
+  objects. Its baseline is still to be taken on the reference build.
+
+### Changed
+
+- **Breaking:** a scoped key is stored as `{length}:{scope}::{key}`, so two scopes share
+  no key whatever their names are. Before, the key `eu:plan` in scope `acme` was the
+  key `plan` in scope `acme:eu`. Entries that 7.x stored under a scope are computed
+  once more.
+
+### Fixed
+
+- The lock of `LockingPrevention` is released once the new value is stored. Before, it
+  lasted `lockDuration`, so an entry fresh for 2 seconds was refreshed once in 10.
+
 ## [7.0.0] — 2026-12-28
 
 ### Security

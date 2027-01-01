@@ -102,7 +102,7 @@ Plus `declare(strict_types=1)`, alphabetical imports and no unused imports.
 |---|---|
 | (root) | Cache |
 | `Configuration/` | FilesystemOptions, RedisConnection |
-| `Contract/` | Cache, CacheAdapter, CacheEventListener, CacheWarmer, Compressor, EvictionPolicy, LayeredCache, Serializer, StampedePrevention, TagAwareCache |
+| `Contract/` | Cache, CacheAdapter, CacheEventListener, CacheWarmer, Compressor, EvictionPolicy, LayeredCache, RefusedEntryListener, Serializer, StampedeLock, StampedePrevention, TagAwareCache |
 | `Core/Adapter/` | ArrayAdapter, ApcuAdapter, FilesystemAdapter, NullAdapter, RedisAdapter |
 | `Core/Clock/` | SystemClock |
 | `Core/Compression/` | NullCompressor, ZlibCompressor |
@@ -134,7 +134,7 @@ Plus `declare(strict_types=1)`, alphabetical imports and no unused imports.
 | Entity — `final class`, mutable state behind methods | LayeredCache, CacheRegistry, CacheWarmerRunner, CacheItemPool, CacheItem, ArrayAdapter, ApcuAdapter, RedisAdapter, FilesystemAdapter, SievePolicy, LruPolicy, LfuPolicy, FifoPolicy, LockingPrevention, SieveNode, LruNode |
 | Stateless service — `final readonly class` | Cache, TagAwareCache, ScopedCache, SimpleCache, PayloadCodec, PhpSerializer, IgbinarySerializer, ZlibCompressor, NullCompressor, XFetchPrevention, NullPrevention, NullEventListener, SystemClock, CacheServiceProvider, RedisConnection (configuration with one behaviour, `open()`) |
 | Stateless service — `final class` | NullAdapter, NullEvictionPolicy (property hook for `capacity`, allowed on non-readonly classes) |
-| Contract | the ten interfaces in `Contract/` |
+| Contract | the twelve interfaces in `Contract/` |
 | Pure enum (E-003) | EvictionStrategy |
 | Exception | marker interface `CacheException` (extends the contract's `ExceptionInterface`) and eighteen final classes, each extending an SPL exception and implementing exactly one contract family |
 
@@ -156,6 +156,8 @@ the PSR-6 methods mandated by an external contract (`CacheItem`).
 | `CacheAdapter` | `read`, `write`, `remove`, `exists`, `flush`, `readMultiple`, `writeMultiple`, `removeMultiple`, `stats`, `name`, `isAvailable` |
 | `EvictionPolicy` | property `$capacity`; `recordAccess`, `recordInsertion`, `recordRemoval`, `evict`, `count`, `clear`, `name` |
 | `StampedePrevention` | `shouldRecompute(key, now, expiry, delta)`, `name` |
+| `StampedeLock` | `StampedePrevention` and `releaseLock(key)`, called once the new value is stored |
+| `RefusedEntryListener` | `onRefused(key, refusal)`, from the adapters that decode |
 | `Serializer` / `Compressor` | `serialize`/`unserialize`, `compress`/`decompress` |
 | `CacheEventListener` | `onHit`, `onMiss`, `onWrite`, `onDelete`, `onEviction`, `onStampedeRecompute` |
 | `CacheWarmer` | `warm`, `isOptional`, `name` |
@@ -184,7 +186,7 @@ the PSR-6 methods mandated by an external contract (`CacheItem`).
 | `ArrayAdapter(maxItems)` | process memory, FIFO overflow | none (by reference) | all entries | — |
 | `ApcuAdapter(prefix)` | APCu shared memory | APCu | prefix; whole segment when no prefix | 8641 if APCu unusable |
 | `RedisAdapter(RedisConnection, prefix, serializer, compressor)` | Redis | Serializer + Compressor | prefix via `SCAN` (`SCAN_RETRY`, escaped pattern); `FLUSHDB` when no prefix | 8610 connect, 8600–8603 operations |
-| `FilesystemAdapter(directory, FilesystemOptions, serializer, compressor)` — options: modes, shardingLevels 0–8, gcProbability, gcDivisor ≥ 1 | one file per key: expiry line, key line, payload | Serializer + Compressor | own files and shard directories only | 8601 write, 8640 options |
+| `FilesystemAdapter(directory, FilesystemOptions, serializer, compressor)` — options: modes, shardingLevels 0–8, gcProbability, gcDivisor ≥ 1, refusals | one file per key: expiry line, key line, payload | Serializer + Compressor | own files and shard directories only | 8601 write, 8640 options |
 | `NullAdapter` | nothing | — | — | — |
 
 `FilesystemAdapter` reads only the two header lines in `exists()` and

@@ -6,6 +6,7 @@ namespace KaririCode\Cache\Core\Tag;
 
 use KaririCode\Cache\Contract\Cache;
 use KaririCode\Cache\Contract\CacheAdapter;
+use KaririCode\Cache\Contract\StampedeLock;
 use KaririCode\Cache\Contract\StampedePrevention;
 use KaririCode\Cache\Contract\TagAwareCache as TagAwareCacheContract;
 use KaririCode\Cache\Core\Clock\SystemClock;
@@ -214,7 +215,7 @@ final readonly class TagAwareCache implements TagAwareCacheContract
         }
 
         $entry = $this->compute(factory: $factory, versions: $this->currentVersions($tags), logicalTtl: $ttl);
-        $this->adapter->write(key: $key, value: $entry, ttl: $ttl);
+        $this->writeComputed(key: $key, entry: $entry, ttl: $ttl);
 
         return $entry->value;
     }
@@ -232,7 +233,7 @@ final readonly class TagAwareCache implements TagAwareCacheContract
         }
 
         $entry = $this->compute(factory: $factory, versions: [], logicalTtl: $freshTtl);
-        $this->adapter->write(key: $key, value: $entry, ttl: $staleTtl);
+        $this->writeComputed(key: $key, entry: $entry, ttl: $staleTtl);
 
         return $entry->value;
     }
@@ -244,6 +245,14 @@ final readonly class TagAwareCache implements TagAwareCacheContract
     }
 
     // ── Internal ─────────────────────────────────────────────────────────
+
+    /** Once the value is there, nobody has to wait for the end of a lock. */
+    private function writeComputed(string $key, TaggedEntry $entry, ?int $ttl): void
+    {
+        if ($this->adapter->write(key: $key, value: $entry, ttl: $ttl) && $this->stampedePrevention instanceof StampedeLock) {
+            $this->stampedePrevention->releaseLock($key);
+        }
+    }
 
     private function validateKey(string $key): void
     {

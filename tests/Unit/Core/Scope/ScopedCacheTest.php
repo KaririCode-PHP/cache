@@ -26,7 +26,36 @@ final class ScopedCacheTest extends TestCase
 
         self::assertSame('A', $tenantA->get('config'));
         self::assertSame('B', $tenantB->get('config'));
-        self::assertSame('A', $cache->get('tenant:a:config'));
+        self::assertSame('A', $cache->get('8:tenant:a::config'));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function twoScopesShareNoKeyWhateverTheirNamesAre(): void
+    {
+        $cache = new Cache(new ArrayAdapter());
+        $names = ['acme', 'acme:eu', 'eu', '4:acme', '4', 'acme:eu:4'];
+        $scopes = ['none' => $cache];
+
+        foreach ($names as $outer) {
+            $scopes[$outer] = $cache->withScope($outer);
+
+            foreach ($names as $inner) {
+                $scopes["{$outer} > {$inner}"] = $cache->withScope($outer)->withScope($inner);
+            }
+        }
+
+        unset($scopes['none']);
+
+        foreach ($scopes as $name => $scope) {
+            foreach (['plan', ':plan', 'eu:plan', 'eu:4:plan', '2:eu:plan', '2:eu::plan'] as $key) {
+                self::assertNull($scope->get($key), "{$name} sees a key of another scope");
+                $scope->set($key, [$name, $key]);
+            }
+        }
+
+        self::assertSame(['acme', 'eu:plan'], $scopes['acme']->get('eu:plan'));
+        self::assertSame(['acme > eu', 'plan'], $scopes['acme > eu']->get('plan'));
     }
 
     #[Test]
@@ -37,7 +66,7 @@ final class ScopedCacheTest extends TestCase
 
         $users->setMultiple(['1' => 'ana', '2' => 'bia']);
 
-        self::assertSame('ana', $cache->get('tenant:1:users:1'));
+        self::assertSame('ana', $cache->get('8:tenant:1:5:users::1'));
         self::assertSame(['1' => 'ana', '2' => 'bia'], $users->getMultiple(['1', '2']));
         self::assertTrue($users->deleteMultiple(['1', '2']));
         self::assertFalse($users->has('1'));
@@ -51,7 +80,7 @@ final class ScopedCacheTest extends TestCase
 
         self::assertSame(1, $scoped->remember('k', static fn(): int => 1, 60));
         self::assertSame(2, $scoped->rememberStale('stale', static fn(): int => 2, 10, 60));
-        self::assertSame(1, $cache->get('s:k'));
+        self::assertSame(1, $cache->get('1:s::k'));
     }
 
     #[Test]

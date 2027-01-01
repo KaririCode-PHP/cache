@@ -57,6 +57,23 @@ implementation returns a `ScopedCache`, so scoping composes with
 - The scope becomes part of every stored key: renaming a scope orphans its
   entries until they expire.
 
+## Amendment — the boundary of a scope (2027-01-01)
+
+Scope and key were joined with `:`, which both may contain: the key `eu:plan` in
+scope `acme` was the key `plan` in scope `acme:eu`, and nested scopes joined
+their names in the same way. The documents asked for scopes of one fixed form.
+
+- From 8.0.0 the stored key is `{length}:{scope}::{key}`, with the length of the
+  scope in bytes. A nested scope adds its own `{length}:{scope}:` in front of
+  the last `:`, which tells a nested scope from a key with the form of one. Where
+  a scope ends no longer depends on what it contains.
+- Entries that 7.x stored under a scope are not found again: each is computed
+  once more, and the old one lapses with its TTL.
+
+Escaping `:` in the scope was the other way. It keeps the key of a scope without
+`:` as it was, but needs a second escape for the escape character, and hides the
+scope from a person who reads the backend.
+
 ## Alternatives Considered
 
 1. **Prefix in the adapter only** — kept for per-tenant `flush()`, but it

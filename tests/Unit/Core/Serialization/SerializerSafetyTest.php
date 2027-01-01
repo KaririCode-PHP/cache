@@ -87,6 +87,34 @@ final class SerializerSafetyTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{string, ?string}>
+     */
+    public static function refusedClasses(): iterable
+    {
+        $unlisted = new WakeupRecorder();
+
+        yield 'the value itself' => [serialize($unlisted), WakeupRecorder::class];
+        yield 'behind listed objects and a text that looks like an object' => [serialize([new PrivateHolder(1), 'O:1:"x"', $unlisted]), WakeupRecorder::class];
+        yield 'as the payload writes it' => ['O:9:"eXcEpTiOn":0:{}', 'eXcEpTiOn'];
+        yield 'a custom format, which names no class that could be listed' => ['C:8:"stdClass":0:{}', null];
+        yield 'no serialized data' => ['O:', null];
+        yield 'an object that ends too soon' => ['O:99:"stdClass":0:{}', null];
+    }
+
+    #[DataProvider('refusedClasses')]
+    #[Test]
+    public function theRefusedClassIsNamedInAPropertyAndNotInTheMessage(string $payload, ?string $class): void
+    {
+        try {
+            (new PhpSerializer([PrivateHolder::class]))->unserialize($payload);
+            self::fail('the payload is not readable');
+        } catch (SerializationFailedException $refusal) {
+            self::assertSame($class, $refusal->refusedClass);
+            self::assertStringNotContainsString($class ?? 'stdClass', $refusal->getMessage());
+        }
+    }
+
+    /**
      * @return iterable<string, array{mixed, list<class-string>}>
      */
     public static function readableValues(): iterable

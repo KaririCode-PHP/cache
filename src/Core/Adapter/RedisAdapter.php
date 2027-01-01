@@ -6,6 +6,7 @@ namespace KaririCode\Cache\Core\Adapter;
 
 use KaririCode\Cache\Configuration\RedisConnection;
 use KaririCode\Cache\Contract\CacheAdapter;
+use KaririCode\Cache\Contract\RefusedEntryListener;
 use KaririCode\Cache\Core\Serialization\PayloadCodec;
 use KaririCode\Cache\Exception\CacheException;
 use KaririCode\Cache\Exception\ConnectionException;
@@ -65,6 +66,7 @@ final class RedisAdapter implements CacheAdapter
         RedisConnection $connection = new RedisConnection(),
         private readonly string $prefix = '',
         private readonly PayloadCodec $codec = new PayloadCodec(),
+        private readonly ?RefusedEntryListener $refusals = null,
     ) {
         $this->redis = $connection->open();
     }
@@ -318,9 +320,10 @@ final class RedisAdapter implements CacheAdapter
     {
         try {
             $value = $this->codec->decode($data);
-        } catch (CacheException) {
+        } catch (CacheException $refusal) {
             $this->remove($key);
             ++$this->misses;
+            $this->refusals?->onRefused($key, $refusal);
 
             return null;
         }
