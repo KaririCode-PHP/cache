@@ -163,7 +163,7 @@ final class RedisAdapterTest extends TestCase
     public function aListenerLearnsWhichClassWasRefused(): void
     {
         $refusals = new RecordingRefusals();
-        $adapter = new RedisAdapter(new RedisConnection($this->host(), $this->port()), 't4r:', refusals: $refusals);
+        $adapter = new RedisAdapter(new RedisConnection($this->host, $this->port, 15), 't4r:', refusals: $refusals);
         $adapter->write('product', new \stdClass());
         $this->raw->set('t4r:bad', 'not a serialized payload');
 
