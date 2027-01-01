@@ -110,9 +110,10 @@ final class FilesystemAdapter implements CacheAdapter
 
         try {
             $value = $this->codec->decode($entry['payload']);
-        } catch (CacheException) {
+        } catch (CacheException $refusal) {
             $this->remove($key);
             ++$this->misses;
+            $this->options->refusals?->onRefused($key, $refusal);
 
             return null;
         }

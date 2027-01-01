@@ -269,7 +269,8 @@ recomputes: XFetch (default) spreads early recomputations, and past the fresh
 time every caller recomputes until one stores the new value; with
 `LockingPrevention` one caller per key recomputes after the fresh horizon
 while the others get the stored value, inside one process (long-running
-workers). Recomputation is synchronous; there is no refresh after the
+workers). The lock is released when the new value is stored; a refresh that
+fails or does not end holds it for `lockDuration`, 10 seconds by default. Recomputation is synchronous; there is no refresh after the
 response.
 
 ## Tags
@@ -314,10 +315,9 @@ assert($otherTenant->get("settings") === null);
 `clear()` on a scope clears the whole underlying cache. To drop one tenant,
 give it its own adapter prefix.
 
-A scope and a key are joined with `:`, and both may contain it, so the key
-`eu:plan` in scope `acme` is the key `plan` in scope `acme:eu`. To keep tenants
-apart, give their scopes one fixed form, such as `tenant:<id>` with an id that
-has no `:`, and do not accept keys from users in a cache without a tenant scope.
+The stored key is the length of the scope, the scope, and the key behind `::`, such as
+`9:tenant:42::settings`, so two scopes share no key whatever their names are. Do
+not accept keys from users in a cache without a tenant scope.
 
 ## Eviction policies
 
@@ -364,7 +364,9 @@ list is empty by default.
 - Scalars, arrays, enums and the package's own envelopes need no entry.
 - A value that holds an object of another class, at any depth, can be written
   but not read: the read is a miss, the entry is deleted, and `remember()`
-  computes the value on every call.
+  computes the value on every call. To find the class you forgot, give
+  `RedisAdapter`, or the `FilesystemOptions` of a `FilesystemAdapter`, a
+  `RefusedEntryListener` in `refusals:`; it gets the key and the exception, whose `refusedClass` names the class.
 
 `IgbinarySerializer` and APCu, which stores values with the serializer of
 `apc.serializer`, have no class list: whatever object is stored is built, and
@@ -633,6 +635,15 @@ marked `@api` keep their names, signatures, properties, constants and enum
 cases within a major version (KaririCode Specification §32.3); `@internal` types
 may change at any time. Message texts, performance and the cache and serialized
 formats are not part of that promise.
+
+### Upgrading to 8.0.0 (unreleased)
+
+A scoped key is stored with the length of its scope: `9:tenant:42::settings` in
+place of `tenant:42:settings`
+([ADR-006](docs/adr/ADR-006-namespace-scoping.md), amendment). Each entry that
+7.x stored under a scope is computed once more, and the old one lapses with its
+TTL. Code that reads or deletes the keys of a scope without `withScope()`, such
+as a script with `SCAN`, needs the new form.
 
 ### Native serialization class policy
 

@@ -8,6 +8,7 @@ use KaririCode\Cache\Contract\Cache as CacheContract;
 use KaririCode\Cache\Contract\CacheAdapter;
 use KaririCode\Cache\Contract\CacheEventListener;
 use KaririCode\Cache\Contract\EvictionPolicy;
+use KaririCode\Cache\Contract\StampedeLock;
 use KaririCode\Cache\Contract\StampedePrevention;
 use KaririCode\Cache\Core\Clock\SystemClock;
 use KaririCode\Cache\Core\Eviction\SievePolicy;
@@ -186,7 +187,7 @@ final readonly class Cache implements CacheContract
 
         $this->announceRecompute($key, $stored);
         $entry = $this->compute(factory: $factory, logicalTtl: $ttl, tags: $tags);
-        $this->store(key: $key, entry: $entry, ttl: $ttl);
+        $this->storeComputed(key: $key, entry: $entry, ttl: $ttl);
 
         return $entry->value;
     }
@@ -209,7 +210,7 @@ final readonly class Cache implements CacheContract
         // (stale) horizon keeps the value servable meanwhile.
         $this->announceRecompute($key, $stored);
         $entry = $this->compute(factory: $factory, logicalTtl: $freshTtl, tags: []);
-        $this->store(key: $key, entry: $entry, ttl: $staleTtl);
+        $this->storeComputed(key: $key, entry: $entry, ttl: $staleTtl);
 
         return $entry->value;
     }
@@ -271,6 +272,14 @@ final readonly class Cache implements CacheContract
         $now = $this->now();
 
         return new CacheEntry(value: $value, createdAt: $now, expiresAt: null === $logicalTtl ? null : $now + (float) $logicalTtl, delta: $delta, tags: $tags);
+    }
+
+    /** Once the value is there, nobody has to wait for the end of a lock. */
+    private function storeComputed(string $key, CacheEntry $entry, ?int $ttl): void
+    {
+        if ($this->store(key: $key, entry: $entry, ttl: $ttl) && $this->stampedePrevention instanceof StampedeLock) {
+            $this->stampedePrevention->releaseLock($key);
+        }
     }
 
     private function store(string $key, CacheEntry $entry, ?int $ttl): bool

@@ -11,9 +11,12 @@ use KaririCode\Cache\Exception\ReservedCharacterException;
 
 /**
  * Namespace-scoped view of another cache: every key becomes
- * "{$scope}:{$key}" (tenant isolation over one backend).
+ * "{$length}:{$scope}::{$key}", with the length of the scope in bytes (tenant
+ * isolation over one backend). The length and the second ":" keep two scopes
+ * apart whatever their names and keys are: the key "eu:plan" of "acme" is not
+ * the key "plan" of "acme:eu", nor of "eu" in "acme".
  *
- * Scopes nest ("tenant:42:users:"). clear() delegates to the inner cache
+ * Scopes nest ("9:tenant:42:5:users::7"). clear() delegates to the inner cache
  * and therefore clears every scope that shares it; deleting one scope needs
  * its own adapter prefix or tags (ADR-006).
  *
@@ -43,10 +46,13 @@ use KaririCode\Cache\Exception\ReservedCharacterException;
  */
 final readonly class ScopedCache implements Cache
 {
-    public function __construct(
-        private Cache $inner,
-        private string $scope,
-    ) {
+    private Cache $inner;
+
+    /** The scopes, the outermost first, each as its length in bytes, ":", its name and ":" */
+    private string $path;
+
+    public function __construct(Cache $inner, string $scope)
+    {
         if ('' === $scope) {
             throw InvalidOptionException::empty('scope');
         }
@@ -56,6 +62,10 @@ final readonly class ScopedCache implements Cache
         } catch (ReservedCharacterException) {
             throw InvalidOptionException::reservedScopeCharacter();
         }
+
+        // A scope in a scope is one path: read as a key of the outer scope, its parts could be another key
+        $this->inner = $inner instanceof self ? $inner->inner : $inner;
+        $this->path = ($inner instanceof self ? $inner->path : '') . strlen($scope) . ':' . $scope . ':';
     }
 
     #[\Override]
@@ -139,13 +149,13 @@ final readonly class ScopedCache implements Cache
     #[\Override]
     public function withScope(string $scope): Cache
     {
-        return new self($this->inner, $this->scope . ':' . $scope);
+        return new self($this, $scope);
     }
 
     private function scoped(string $key): string
     {
         KeyValidator::check($key);
 
-        return $this->scope . ':' . $key;
+        return $this->path . ':' . $key;
     }
 }

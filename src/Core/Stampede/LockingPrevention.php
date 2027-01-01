@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace KaririCode\Cache\Core\Stampede;
 
-use KaririCode\Cache\Contract\StampedePrevention;
+use KaririCode\Cache\Contract\StampedeLock;
 use KaririCode\Cache\Exception\InvalidOptionException;
 
 /**
  * Per-key, process-local lock: after the logical expiry, the first caller
- * of a key recomputes and later callers keep the stored value until the
- * lock window ends.
+ * of a key recomputes and later callers keep the stored value until the new
+ * one is stored, which releases the lock, or the lock window ends, when the
+ * refresh failed or did not end.
  *
  * Effective with rememberStale(), where the value outlives its logical
  * expiry. With remember() the entry is physically gone at expiry, so the
@@ -40,7 +41,7 @@ use KaririCode\Cache\Exception\InvalidOptionException;
  *
  * @api
  */
-final class LockingPrevention implements StampedePrevention
+final class LockingPrevention implements StampedeLock
 {
     /** @var array<string, float> key => lock expiry timestamp */
     private array $locks = [];
@@ -83,6 +84,7 @@ final class LockingPrevention implements StampedePrevention
         return true;
     }
 
+    #[\Override]
     public function releaseLock(string $key): void
     {
         unset($this->locks[$key]);

@@ -112,9 +112,7 @@ final readonly class PhpSerializer implements Serializer
         });
 
         try {
-            if (!$this->admits($data)) {
-                throw SerializationFailedException::notUnserializable();
-            }
+            $this->refuseUnlistedObjects($data);
 
             $value = \unserialize($data, ['allowed_classes' => $this->allowedClasses]);
         } catch (SerializationFailedException $e) {
@@ -141,13 +139,15 @@ final readonly class PhpSerializer implements Serializer
     // ── Internal ─────────────────────────────────────────────────────────
 
     /**
-     * Whether PHP can restore every object of the payload. Reading the text
+     * Refuses a payload with an object that PHP may not restore. Reading the text
      * finds the objects that a walk over the decoded value cannot reach
      * (inside SplObjectStorage, for example), and costs one pattern match
      * when there is no object but the envelope. One match is held at a time:
      * a cached text may read like millions of objects.
+     *
+     * @throws SerializationFailedException with the class, when it is not listed
      */
-    private function admits(string $data): bool
+    private function refuseUnlistedObjects(string $data): void
     {
         $offset = 0;
         $readable = [];
@@ -155,8 +155,12 @@ final readonly class PhpSerializer implements Serializer
         do {
             $found = preg_match(self::OBJECT, $data, $object, PREG_OFFSET_CAPTURE, $offset);
 
-            if (1 !== $found) {
-                return 0 === $found;
+            if (0 === $found) {
+                return;
+            }
+
+            if (false === $found) {
+                throw SerializationFailedException::notUnserializable();
             }
 
             $class = strtolower($object[1][0]);
@@ -164,7 +168,7 @@ final readonly class PhpSerializer implements Serializer
             $offset = $object[0][1] + strlen($object[0][0]);
         } while ($readable[$class]);
 
-        return $this->hasOnlyReadableObjects($data);
+        $this->refuseUnlistedObjectsOutsideStrings($data);
     }
 
     /**
@@ -172,33 +176,33 @@ final readonly class PhpSerializer implements Serializer
      * object that is not readable: skips the strings, so a cached text that
      * holds serialized data does not count. Custom formats ("C") and escaped
      * strings ("S"), which PHP no longer writes for its own types, are refused.
+     *
+     * @throws SerializationFailedException with the class, when it is not listed
      */
-    private function hasOnlyReadableObjects(string $data): bool
+    private function refuseUnlistedObjectsOutsideStrings(string $data): void
     {
         $offset = 0;
 
         do {
             $found = preg_match(self::HEAD, $data, $head, PREG_OFFSET_CAPTURE, $offset);
 
-            if (1 !== $found) {
-                return 0 === $found;
+            if (0 === $found) {
+                return;
             }
 
-            $start = $head[0][1] + strlen($head[0][0]);
-            $length = (int) $head[2][0];
+            $start = false === $found ? 0 : $head[0][1] + strlen($head[0][0]);
+            $length = false === $found ? 0 : (int) $head[2][0];
+            $type = false === $found ? '' : $head[1][0];
+            $isComplete = $length <= strlen($data) - $start;
+
+            if ('O' === $type && $isComplete && !$this->isReadable(substr($data, $start, $length))) {
+                throw SerializationFailedException::classNotListed(substr($data, $start, $length));
+            }
+
             $offset = $start + $length;
-        } while ($length <= strlen($data) - $start && $this->isSkippable($head[1][0], substr($data, $start, $length)));
+        } while ($isComplete && in_array($type, ['s', 'E', 'O'], true));
 
-        return false;
-    }
-
-    private function isSkippable(string $type, string $content): bool
-    {
-        return match ($type) {
-            's', 'E' => true,
-            'O' => $this->isReadable($content),
-            default => false,
-        };
+        throw SerializationFailedException::notUnserializable();
     }
 
     /**

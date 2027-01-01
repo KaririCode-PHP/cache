@@ -9,6 +9,7 @@ use KaririCode\Cache\Core\Adapter\FilesystemAdapter;
 use KaririCode\Cache\Core\Compression\ZlibCompressor;
 use KaririCode\Cache\Core\Serialization\PayloadCodec;
 use KaririCode\Cache\Exception\InvalidOptionException;
+use KaririCode\Cache\Tests\Fixture\RecordingRefusals;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -108,6 +109,21 @@ final class FilesystemAdapterTest extends TestCase
         self::assertNull($adapter->read('bad'));
         self::assertFileDoesNotExist($this->pathOf('bad'), 'corrupt entry is deleted');
         self::assertNull($adapter->read('real'), 'hash collision guard');
+    }
+
+    #[Test]
+    public function aListenerLearnsWhichClassWasRefused(): void
+    {
+        $refusals = new RecordingRefusals();
+        $adapter = new FilesystemAdapter($this->directory, new FilesystemOptions(shardingLevels: 0, refusals: $refusals));
+        $adapter->write('product', [new \stdClass()]);
+        $adapter->write('bad', 'v');
+        file_put_contents($this->pathOf('bad'), "0\nbad\nnot-a-payload");
+
+        self::assertNull($adapter->read('product'));
+        self::assertNull($adapter->read('product'), 'the entry was deleted, so the second read is an ordinary miss');
+        self::assertNull($adapter->read('bad'));
+        self::assertSame([['product', \stdClass::class], ['bad', null]], $refusals->refused);
     }
 
     #[Test]

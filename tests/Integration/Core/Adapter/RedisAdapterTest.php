@@ -17,6 +17,7 @@ use KaririCode\Cache\Exception\FlushFailedException;
 use KaririCode\Cache\Exception\ReadFailedException;
 use KaririCode\Cache\Exception\SerializationFailedException;
 use KaririCode\Cache\Exception\WriteFailedException;
+use KaririCode\Cache\Tests\Fixture\RecordingRefusals;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -156,6 +157,20 @@ final class RedisAdapterTest extends TestCase
 
         self::assertNull($adapter->read('bad'));
         self::assertSame(0, $this->raw->exists('t4:bad'));
+    }
+
+    #[Test]
+    public function aListenerLearnsWhichClassWasRefused(): void
+    {
+        $refusals = new RecordingRefusals();
+        $adapter = new RedisAdapter(new RedisConnection($this->host, $this->port, 15), 't4r:', refusals: $refusals);
+        $adapter->write('product', new \stdClass());
+        $this->raw->set('t4r:bad', 'not a serialized payload');
+
+        self::assertNull($adapter->read('product'));
+        self::assertNull($adapter->read('bad'));
+        self::assertNull($adapter->read('never written'));
+        self::assertSame([['product', \stdClass::class], ['bad', null]], $refusals->refused);
     }
 
     #[Test]

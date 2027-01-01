@@ -45,6 +45,12 @@ miss path recomputes regardless of the lock.
 3. **Expired locks pruned before acquiring**, so the lock table does not
    grow with keys that are no longer requested.
 
+4. **Released once the value is stored** (2027-01-01). `Cache`, `LayeredCache`
+   and `TagAwareCache` release the lock of a `StampedeLock` strategy after they
+   stored the new value. Until then an entry fresh for 2 s was refreshed once in
+   `lockDuration`. A refresh that fails, is not stored or does not end keeps the
+   lock, so a source that is down is asked once in that time.
+
 ## Consequences
 
 ### Positive
@@ -56,8 +62,8 @@ miss path recomputes regardless of the lock.
 
 - No early recomputation: the first caller after the horizon pays the full
   cost.
-- A lock is not released when the recompute finishes; it expires after
-  `lockDuration`.
+- After a refresh that fails, the others get the stored value until
+  `lockDuration` has passed.
 - No coordination across processes or servers.
 
 ## Alternatives Considered

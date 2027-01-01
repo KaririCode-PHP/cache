@@ -46,6 +46,9 @@ final class SerializationFailedException extends \RuntimeException implements Ca
     /** The warning PHP raised while decoding a payload; never part of the message. */
     public private(set) ?string $warning = null;
 
+    /** The class in a payload that the serializer does not list, or that does not exist; never part of the message. */
+    public private(set) ?string $refusedClass = null;
+
     private function __construct(string $message, ?\Throwable $previous = null)
     {
         parent::__construct(message: $message, code: self::CODE, previous: $previous);
@@ -54,6 +57,14 @@ final class SerializationFailedException extends \RuntimeException implements Ca
     public static function notSerializable(?\Throwable $previous = null): self
     {
         return new self(message: 'A value could not be serialized for the cache.', previous: $previous);
+    }
+
+    public static function classNotListed(string $class): self
+    {
+        $refused = new self('A cached payload holds an object of a class that the serializer does not list, or that does not exist.');
+        $refused->refusedClass = $class;
+
+        return $refused;
     }
 
     public static function notUnserializable(?string $warning = null, ?\Throwable $previous = null): self

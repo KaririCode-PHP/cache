@@ -7,6 +7,7 @@ namespace KaririCode\Cache\Core\Layered;
 use KaririCode\Cache\Contract\Cache;
 use KaririCode\Cache\Contract\CacheAdapter;
 use KaririCode\Cache\Contract\LayeredCache as LayeredCacheContract;
+use KaririCode\Cache\Contract\StampedeLock;
 use KaririCode\Cache\Contract\StampedePrevention;
 use KaririCode\Cache\Core\Clock\SystemClock;
 use KaririCode\Cache\Core\Key\KeyValidator;
@@ -204,7 +205,7 @@ final class LayeredCache implements LayeredCacheContract
         }
 
         $entry = $this->compute(factory: $factory, logicalTtl: $ttl, tags: $tags);
-        $this->writeThrough(key: $key, entry: $entry, ttl: $ttl);
+        $this->writeComputed(key: $key, entry: $entry, ttl: $ttl);
 
         return $entry->value;
     }
@@ -222,7 +223,7 @@ final class LayeredCache implements LayeredCacheContract
         }
 
         $entry = $this->compute(factory: $factory, logicalTtl: $freshTtl, tags: []);
-        $this->writeThrough(key: $key, entry: $entry, ttl: $staleTtl);
+        $this->writeComputed(key: $key, entry: $entry, ttl: $staleTtl);
 
         return $entry->value;
     }
@@ -277,6 +278,14 @@ final class LayeredCache implements LayeredCacheContract
         }
 
         return null;
+    }
+
+    /** Once the value is there, nobody has to wait for the end of a lock. */
+    private function writeComputed(string $key, CacheEntry $entry, ?int $ttl): void
+    {
+        if ($this->writeThrough(key: $key, entry: $entry, ttl: $ttl) && $this->stampedePrevention instanceof StampedeLock) {
+            $this->stampedePrevention->releaseLock($key);
+        }
     }
 
     private function writeThrough(string $key, CacheEntry $entry, ?int $ttl): bool
