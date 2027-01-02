@@ -284,6 +284,12 @@ assert($orders === [7]);
 assert($tagged->get("user:42:profile") === null && $tagged->get("user:42:orders") === null);
 ```
 
+Use `setTagged()` for a value that is already authoritative. When the source can
+change while you read it, call `$tagged->refreshTagged("orders", $load, ["orders"])`.
+It samples tag versions before calling `$load`, even on a hit. If the source
+invalidates a tag during that call, the caller gets the computed value but the
+next reader sees a miss. For cache misses only, use `remember()` with tags.
+
 Each read of an entry with *n* tags costs 1 + *n* backend reads. Keys must
 not start with `__tag_version:`.
 
@@ -299,7 +305,9 @@ assert($layered->layerCount() === 2 && $layered->get("k") === 42);
 
 Hits in a slower layer are copied to the faster ones for
 min(layer TTL, time left on the entry); an explicit TTL is written unchanged
-to every layer.
+to every layer. Deletion and clearing run from the slowest layer to the
+fastest. Reads between these removals cannot refill a cleared layer from a
+slower one. This order does not serialize reads already in flight.
 
 ## Scoping
 

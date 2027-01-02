@@ -19,6 +19,25 @@ use Random\Randomizer;
 final class TagVersionsTest extends TestCase
 {
     #[Test]
+    public function anInvalidationDuringAForcedRefreshWins(): void
+    {
+        $cache = new TagAwareCache(new ArrayAdapter());
+        $cache->setTagged('k', 'old', ['t']);
+        $value = $cache->refreshTagged('k', static function () use ($cache): string {
+            $cache->invalidateTags(['t']);
+
+            return 'stale';
+        }, ['t']);
+        self::assertSame('stale', $value);
+        self::assertFalse($cache->has('k'));
+
+        self::assertSame('fresh', $cache->refreshTagged('k', static fn(): string => 'fresh', ['t'], 60));
+        self::assertSame('fresh', $cache->get('k'));
+        self::assertSame(42, $cache->refreshTagged('k', static fn(): int => 42, ['t'], 0));
+        self::assertFalse($cache->has('k'));
+    }
+
+    #[Test]
     public function entriesSharingATagStayValidUntilItIsInvalidated(): void
     {
         $cache = new TagAwareCache(new ArrayAdapter());

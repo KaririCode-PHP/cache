@@ -8,6 +8,8 @@ All notable changes to this package are documented here. The format follows
 
 ### Added
 
+- `TagAwareCache::refreshTagged()` captures tag versions before a forced refresh reads its source.
+
 - `RefusedEntryListener`, an optional listener of `RedisAdapter` and of
   `FilesystemAdapter` through its options (`refusals:`), learns of an entry that could not be decoded, and
   `SerializationFailedException::$refusedClass` names the class that `PhpSerializer`
@@ -25,6 +27,8 @@ All notable changes to this package are documented here. The format follows
   once more.
 
 ### Fixed
+
+- Layered deletion and clearing remove backing entries before the faster copies.
 
 - The lock of `LockingPrevention` is released once the new value is stored. Before, it
   lasted `lockDuration`, so an entry fresh for 2 seconds was refreshed once in 10.
